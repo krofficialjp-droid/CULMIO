@@ -418,7 +418,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return errorResponse(
       req,
       status,
-      status === 429 ? "ai_rate_limited" : "ai_unavailable",
+      status === 429 ? "ai_rate_limited" : "ai_unavailable_" + geminiResponse.status,
       status === 429
         ? "AIシェフが混み合っています。少し待って試してください。"
         : "AIシェフが答えられませんでした。少し待って試してください。",
