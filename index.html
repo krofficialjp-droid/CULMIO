@@ -4588,6 +4588,7 @@ const RECIPE_ADDITIONS = [
         nutrition: recipe ? calculateNutrition(recipe) : null,
         requested: Boolean(row.requested),
         memo: row.memo || "",
+        cookpadUrl: row.cookpad_url || "",
         version: Number(row.version || 1),
         updatedAt: row.updated_at || ""
       };
@@ -5074,7 +5075,7 @@ const RECIPE_ADDITIONS = [
         if (state.activeGroupId) {
           const groupId = encodeURIComponent(state.activeGroupId);
           const [menuRows, shoppingRows] = await Promise.all([
-            restTablePaged("menu_items", "select=id,group_id,menu_date,meal_slot,recipe_id,dish_name,servings,requested,memo,version,created_at,updated_at&group_id=eq." + groupId + "&order=menu_date.asc,created_at.asc,id.asc", 200),
+            restTablePaged("menu_items", "select=id,group_id,menu_date,meal_slot,recipe_id,dish_name,servings,requested,memo,cookpad_url,version,created_at,updated_at&group_id=eq." + groupId + "&order=menu_date.asc,created_at.asc,id.asc", 200),
             restTablePaged("shopping_items", "select=id,group_id,ingredient_id,ingredient_name,quantity,unit,checked,version,created_at,updated_at&group_id=eq." + groupId + "&order=checked.asc,created_at.asc,id.asc", 200)
           ]);
           if (isStaleFetch()) { groupSyncQueued = true; return; }
@@ -5260,6 +5261,7 @@ const RECIPE_ADDITIONS = [
         servings: entry.servings,
         requested: Boolean(entry.requested),
         memo: entry.memo || "",
+        cookpad_url: entry.cookpadUrl || "",
         updated_by: groupData.user ? groupData.user.id : null
       };
     }
@@ -7440,7 +7442,8 @@ const RECIPE_ADDITIONS = [
         mealSlot: draft.mealSlot || "dinner",
         servings: String(draft.servings),
         requested: Boolean(draft.requested),
-        memo: draft.memo
+        memo: draft.memo,
+        cookpadUrl: draft.cookpadUrl || ""
       });
     }
 
@@ -7478,7 +7481,8 @@ const RECIPE_ADDITIONS = [
         mealSlot: MEAL_LABELS[mealSlot] ? mealSlot : "dinner",
         servings: state.servings,
         requested: false,
-        memo: ""
+        memo: "",
+        cookpadUrl: ""
       });
     }
 
@@ -7502,7 +7506,8 @@ const RECIPE_ADDITIONS = [
         mealSlot: entry.mealSlot || "dinner",
         servings: entry.servings,
         requested: Boolean(entry.requested),
-        memo: typeof entry.memo === "string" ? entry.memo : ""
+        memo: typeof entry.memo === "string" ? entry.memo : "",
+        cookpadUrl: typeof entry.cookpadUrl === "string" ? entry.cookpadUrl : ""
       });
     }
 
@@ -7553,6 +7558,12 @@ const RECIPE_ADDITIONS = [
         return;
       }
 
+      const cookpadUrl = String(draft.cookpadUrl || "").trim();
+      if (cookpadUrl && !/^https:\/\/(www\.)?cookpad\.com\//.test(cookpadUrl)) {
+        setStatus("クックパッドのURLを貼ってください。");
+        focusMenuFormField("menu-cookpad-url");
+        return;
+      }
       let savedEntry = null;
       let originalEntry = null;
       if (draft.mode === "add") {
@@ -7565,7 +7576,8 @@ const RECIPE_ADDITIONS = [
           servings,
           nutrition: null,
           requested: Boolean(draft.requested),
-          memo: draft.memo
+          memo: draft.memo,
+          cookpadUrl: String(draft.cookpadUrl || "").trim()
         };
         if (!isGroupMode()) state.menu.push(savedEntry);
       } else {
@@ -7587,6 +7599,7 @@ const RECIPE_ADDITIONS = [
         savedEntry.servings = servings;
         savedEntry.requested = Boolean(draft.requested);
         savedEntry.memo = String(draft.memo || "").slice(0, 500);
+        savedEntry.cookpadUrl = String(draft.cookpadUrl || "").trim();
         savedEntry.nutrition = recipe
           ? calculateNutrition(recipe)
           : normalizeStoredNutrition(savedEntry.nutrition);
@@ -7685,6 +7698,16 @@ const RECIPE_ADDITIONS = [
       });
       nameLabel.appendChild(nameInput);
       form.appendChild(nameLabel);
+      const urlLabel = createElement("label", "menu-field", "クックパッドURL（任意）");
+      const urlInput = document.createElement("input");
+      urlInput.type = "url";
+      urlInput.name = "menu-cookpad-url";
+      urlInput.value = draft.cookpadUrl || "";
+      urlInput.placeholder = "https://cookpad.com/...";
+      urlInput.autocomplete = "off";
+      urlInput.addEventListener("input", () => { draft.cookpadUrl = urlInput.value; });
+      urlLabel.appendChild(urlInput);
+      form.appendChild(urlLabel);
 
       const grid = createElement("div", "menu-form-grid");
 
@@ -7881,14 +7904,14 @@ const RECIPE_ADDITIONS = [
             return;
           }
 
-          const menuName = createElement("p", "menu-name");
-          const cookpadLink = createElement("a", "", entry.name);
-          cookpadLink.href = "https://cookpad.com/search/" + encodeURIComponent(entry.name);
-          cookpadLink.target = "_blank";
-          cookpadLink.rel = "noopener noreferrer";
-          cookpadLink.setAttribute("aria-label", entry.name + "をクックパッドで検索");
-          menuName.append(cookpadLink, document.createTextNode("（" + entry.servings + "人分）"));
-          item.appendChild(menuName);
+          item.appendChild(createElement("p", "menu-name", entry.name + "（" + entry.servings + "人分）"));
+          if (entry.cookpadUrl) {
+            const cookpadLink = createElement("a", "button secondary", "クックパッドを開く");
+            cookpadLink.href = entry.cookpadUrl;
+            cookpadLink.target = "_blank";
+            cookpadLink.rel = "noopener noreferrer";
+            item.appendChild(cookpadLink);
+          }
 
           if (entry.nutrition) {
             item.appendChild(createElement(
