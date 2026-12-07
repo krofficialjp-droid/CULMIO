@@ -1718,7 +1718,7 @@
           <div class="group-actions"><button class="button" id="save-group-config" type="button">設定を保存</button><button class="button secondary" id="clear-group-config" type="button">初期値に戻す</button><button class="button secondary" id="check-connection" type="button">接続確認</button></div><p class="small" id="connection-check-status" role="status"></p>
           <h3>プッシュ通知の管理者設定</h3>
           <p class="small">管理者だけが使います。作成した秘密鍵はSupabaseのEdge Function Secretsだけに入れ、チャットやスクリーンショットに出さないでください。</p>
-          <div class="group-actions"><button class="button secondary" id="generate-vapid" type="button">通知キーを作成</button></div>
+          <div class="group-actions"><button class="button secondary" id="generate-vapid" type="button">通知キーを作成</button><button class="button secondary" id="generate-cron-secret" type="button">CRON_SECRETだけ作成</button></div>
           <label class="group-field">VAPID_PUBLIC_KEY<input id="vapid-public" type="text" readonly autocomplete="off"></label>
           <div class="group-actions"><button class="button secondary" type="button" data-copy-secret="vapid-public">VAPID_PUBLIC_KEYをコピー</button></div>
           <label class="group-field">VAPID_PRIVATE_KEY<input id="vapid-private" type="password" readonly autocomplete="off"></label>
@@ -10569,6 +10569,12 @@ const RECIPE_ADDITIONS = [
           setStatus("コピーできませんでした。ブラウザの許可を確認してください。");
         }
       });
+    });
+    document.getElementById("generate-cron-secret").addEventListener("click", () => {
+      const random = new Uint8Array(32);
+      crypto.getRandomValues(random);
+      document.getElementById("cron-secret").value = arrayBufferToBase64Url(random.buffer);
+      setStatus("CRON_SECRETを作成しました。Supabaseと定期実行SQLに同じものを入れてください。");
     });
     document.getElementById("generate-vapid").addEventListener("click", async event => {
       await runOnce("generate-vapid", event.currentTarget, "作成中…", async () => {
