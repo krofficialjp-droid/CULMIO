@@ -1899,7 +1899,7 @@
 
     let APP_INFO = { ...window.CULMIO_APP_INFO };
     const APP_INFO_CACHE_KEY = "culmio-app-info-cache-v2";
-    const VERSION_BASELINE_UPDATE_COUNT = 0;
+    const VERSION_BASELINE_UPDATE_COUNT = 15;
     function applyAppInfo(info) {
       if (!info || typeof info.version !== "string" || typeof info.build !== "string") return;
       APP_INFO = { ...APP_INFO, version: info.version, build: info.build };
