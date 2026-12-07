@@ -1,0 +1,1 @@
+{"expo":{"name":"CULMIO","slug":"culmio","version":"2.0.0","orientation":"portrait","icon":"./icon.png","android":{"package":"com.krofficialjp.culmio","adaptiveIcon":{"foregroundImage":"./icon.png","backgroundColor":"#06281c"}},"plugins":["expo-notifications"]}}
