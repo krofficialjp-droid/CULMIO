@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#064c3e">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self'">
   <title>CULMIO</title>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/jpeg" href="data:image/jpeg;base64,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">
   <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
   <style>
@@ -1663,7 +1664,7 @@
           <label class="settings-field">アプリ内通知<input id="setting-notifications" type="checkbox"></label>
           <label class="settings-field">アニメーションを減らす<input id="setting-reduce-motion" type="checkbox"></label>
         </div>
-        <p class="small">英語は主要画面と共通の文言を切り替えます。料理名・食材名・手順・入力した内容は日本語のままです。プロフィール公開範囲はログイン時にサーバーへ保存され、自己紹介などの公開範囲に使われます。グループ内ではメンバー一覧のため表示名だけはメンバーに見えます。レシピ公開範囲は、ログインして保存した自分のレシピに適用されます。ゲストの投稿はこの端末だけに保存され、公開されません。</p>
+        <p class="small">英語は主要画面・食材名・料理名・手順を切り替えます。入力した内容はそのままです。プロフィール公開範囲はログイン時にサーバーへ保存され、自己紹介などの公開範囲に使われます。グループ内ではメンバー一覧のため表示名だけはメンバーに見えます。レシピ公開範囲は、ログインして保存した自分のレシピに適用されます。ゲストの投稿はこの端末だけに保存され、公開されません。</p>
         <div class="ai-consent-setting">
           <strong>CULMIO AIシェフ</strong>
           <span class="small" id="ai-consent-status">同意していません。</span>
@@ -1694,6 +1695,7 @@
             <summary>更新内容・変更履歴</summary>
             <h4 data-app-version-label></h4>
             <ul>
+              <li>個人データ同期、お問い合わせ送信、プッシュ通知基盤を追加</li>
               <li>CULMIO AIシェフを追加（ログイン・同意・1日20回まで）</li>
               <li>プロフィール画像の変更・削除・プレビュー・キャンセルに対応</li>
               <li>週間献立を候補確認してから確定できるようにし、同じ条件・seedで再現できるように改善</li>
@@ -1714,6 +1716,13 @@
           </div>
           <p class="small" id="group-config-note">初期値のままで使えます。変更する場合は、公開用の接続情報だけを入れてください。秘密のキーは入れないでください。</p>
           <div class="group-actions"><button class="button" id="save-group-config" type="button">設定を保存</button><button class="button secondary" id="clear-group-config" type="button">初期値に戻す</button><button class="button secondary" id="check-connection" type="button">接続確認</button></div><p class="small" id="connection-check-status" role="status"></p>
+          <h3>プッシュ通知の管理者設定</h3>
+          <p class="small">管理者だけが使います。作成した秘密鍵はSupabaseのEdge Function Secretsだけに入れ、チャットやスクリーンショットに出さないでください。</p>
+          <div class="group-actions"><button class="button secondary" id="generate-vapid" type="button">通知キーを作成</button></div>
+          <label class="group-field">VAPID_PUBLIC_KEY<input id="vapid-public" type="text" readonly autocomplete="off"></label>
+          <label class="group-field">VAPID_PRIVATE_KEY<input id="vapid-private" type="password" readonly autocomplete="off"></label>
+          <label class="group-field">VAPID_SUBJECT<input id="vapid-subject" type="text" readonly autocomplete="off" value="https://krofficialjp-droid.github.io/CULMIO/"></label>
+          <label class="group-field">CRON_SECRET<input id="cron-secret" type="password" readonly autocomplete="off"></label>
         </div>
         </details>
       </section>
@@ -1867,8 +1876,10 @@
           <label><span>アプリ内通知</span><input id="notify-app" type="checkbox" class="toggle-input"></label>
         </div>
         <div class="notification-permission">
-          <button class="button secondary" id="browser-notification" type="button">ブラウザ通知を許可</button>
-          <p class="small" id="browser-notification-status">ブラウザ通知は許可がある場合だけ使います。これはWeb Notification（ブラウザ通知）です。アプリを閉じた状態で届く本格プッシュ通知は未実装です。</p>
+          <button class="button secondary" id="browser-notification" type="button">プッシュ通知を有効にする</button>
+          <button class="button secondary" id="push-test" type="button">テスト通知を送る</button>
+          <button class="button secondary" id="push-disable" type="button">この端末の通知を止める</button>
+          <p class="small" id="browser-notification-status">ログインして許可すると、アプリを閉じていても期限・献立のプッシュ通知を受け取れます。</p>
         </div>
       </section>
 
@@ -1878,15 +1889,16 @@
         <details><summary>使い方ガイド</summary><p>食材を選ぶと作れる候補が出ます。冷蔵庫に在庫と期限を登録すると、期限が近い食材を優先します。献立表では朝・昼・夜を編集でき、買い物リストへ材料をまとめられます。</p></details>
         <details><summary>よくある質問</summary><p>ログインしなくてもゲストモードで使えます。グループ共有にはログインが必要です。価格と栄養は目安です。</p></details>
         <details><summary>利用規約</summary><p>CULMIOは家庭での献立・買い物・調理補助を目的としています。アレルギーや期限は最終的に商品表示と状態を確認してください。</p></details>
-        <details><summary>プライバシーポリシー</summary><p>個人データは原則この端末に保存します。ログイン・グループ共有・レシピ保存を使う場合は、アカウント情報、プロフィール、グループの献立、買い物リスト、在庫・期限、お気に入り、保存したレシピなどが接続先へ送られます。AIシェフでは同意した場合だけ、質問と料理に必要な在庫・期限・アレルギー・苦手な食材・好み・人数を送り、名前・メール・プロフィールは送りません。無料枠では入力内容がGoogleの製品改善に使われる場合があります。パスワードはこの端末に保存しませんが、ログイン状態を保つための認証トークンはこの端末に保存されます。</p></details>
+        <details><summary>プライバシーポリシー</summary><p>ゲスト時は個人データをこの端末に保存します。ログイン中は個人データ、プロフィール、グループの献立、買い物リスト、在庫・期限、お気に入り、保存したレシピ、お問い合わせ、プッシュ通知の宛先情報が接続先へ送られます。AIシェフでは同意した場合だけ、質問と料理に必要な在庫・期限・アレルギー・苦手な食材・好み・人数を送り、名前・メール・プロフィールは送りません。無料枠では入力内容がGoogleの製品改善に使われる場合があります。パスワードはこの端末に保存しませんが、ログイン状態を保つための認証トークンはこの端末に保存されます。</p></details>
         <h3 style="margin-top:16px">お問い合わせ・不具合報告</h3>
         <label class="settings-field">種類<select id="support-kind"><option>お問い合わせ</option><option>不具合報告</option><option>要望</option></select></label>
         <label class="settings-field" style="margin-top:10px">内容<textarea id="support-body" rows="4" maxlength="2000"></textarea></label>
         <div class="button-row">
+          <button class="button" id="support-send" type="button">送信する</button>
           <button class="button secondary" id="support-copy" type="button">内容をコピー</button>
           <a class="button secondary" id="support-mail" href="mailto:?subject=CULMIO%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B">メールアプリを開く</a>
         </div>
-        <p class="small">送信先サーバーは未接続です。コピーするか、メールアプリで送信を完了してください。</p>
+        <p class="small" id="support-status">ログイン中はCULMIOのサーバーへ送信できます。ゲスト時はコピーかメールを使ってください。</p>
         <h3 style="margin-top:18px">単位変換</h3>
         <div class="settings-grid">
           <label class="settings-field">量<input id="unit-amount" type="number" min="0" step="0.1" value="1"></label>
@@ -1902,6 +1914,12 @@
           <input id="data-import" type="file" accept="application/json,.json" hidden>
         </div>
         <p class="small">書き出しにはパスワードや認証トークンを含めません。</p>
+        <p class="small" id="personal-sync-status">ログインすると個人データをアカウントへ同期します。</p>
+        <div class="button-row">
+          <button class="button secondary" id="personal-sync-now" type="button">今すぐ個人データを同期</button>
+          <button class="button secondary" id="personal-sync-upload" type="button" hidden>端末データをアカウントへ保存</button>
+          <button class="button secondary" id="personal-sync-download" type="button" hidden>アカウントデータを読み込む</button>
+        </div>
         <h3 style="margin-top:18px">CULMIOについて</h3>
         <div class="app-info-card">
           <div class="app-info-head">
@@ -1950,7 +1968,7 @@
       <section id="reset" class="screen" data-screen="reset" aria-labelledby="reset-title">
         <div class="screen-head"><button class="screen-back" type="button" data-go="settings" aria-label="設定へ戻る">‹</button><h2 id="reset-title">保存データ</h2></div>
         <div class="reset-area">
-<p>個人用の選択食材、在庫・期限、人数、献立、買い物リスト、お気に入り、登録した料理写真はこの端末のlocalStorageに保存されます。グループモードの献立、買い物リスト、在庫・期限、お気に入りはグループで共有されます。個人用データは端末やブラウザのデータ削除で消えるため、大切なデータはヘルプから書き出して保管してください。</p>
+<p>個人用の選択食材、在庫・期限、人数、献立、買い物リスト、お気に入り、登録した料理写真はこの端末に保存され、ログイン中はアカウントへも同期されます。グループモードの献立、買い物リスト、在庫・期限、お気に入りはグループで共有されます。大切なデータはヘルプからも書き出して保管してください。</p>
           <div class="button-row">
             <button class="button secondary" id="undo-last-action" type="button">直前の操作を取り消す</button>
             <button class="button secondary" id="download-corrupt-backup" type="button">退避した破損データを書き出す</button>
@@ -3240,6 +3258,9 @@ const RECIPE_ADDITIONS = [
     }
 
     function recipeSafetyNote(recipe) {
+      if (state.preferences.language === "en") {
+        return "Cook meat, seafood, and eggs thoroughly as needed. Wash hands, knives, and cutting boards after handling raw ingredients. Check allergens, expiry dates, and the condition of ingredients before cooking.";
+      }
       const items = recipeIngredientObjects(recipe);
       const ids = items.map(item => item.ingredient.id);
       const has = pattern => ids.some(id => pattern.test(id));
@@ -3257,6 +3278,45 @@ const RECIPE_ADDITIONS = [
 
     function recipeSteps(recipe) {
       const meta = recipeMeta(recipe);
+      if (state.preferences.language === "en") {
+        const items = recipeIngredientObjects(recipe);
+        const mains = items.filter(item => !isSeasoningIngredient(item.ingredient));
+        const seasonings = items.filter(item => isSeasoningIngredient(item.ingredient));
+        const names = list => list.map(item => englishDisplayName(item.ingredient.id)).join(", ");
+        const mainNames = names(mains);
+        const seasoningNames = names(seasonings);
+        const steps = [
+          "Preparation: wash, drain, and cut the ingredients into bite-size pieces as needed. Measure " +
+            (seasoningNames || "the seasonings") + ". See the ingredient table for amounts."
+        ];
+        if (meta.method === "炒める") {
+          steps.push("Heat a frying pan over medium heat. Add the ingredients that take longest to cook first, then add " + mainNames + " and stir-fry for 3-5 minutes.");
+          steps.push("When everything is cooked through, add " + (seasoningNames || "the seasonings") + " and toss quickly for 30 seconds to 1 minute.");
+        } else if (meta.method === "煮る") {
+          steps.push("Put " + mainNames + " in a pot with enough cooking water to cover. Bring to a boil, reduce to medium-low heat, and skim any foam.");
+          steps.push("Season with " + (seasoningNames || "the seasonings") + " and simmer until cooked through. Add delicate ingredients near the end.");
+        } else if (meta.method === "焼く") {
+          steps.push("Heat a frying pan or grill over medium heat and cook " + mainNames + " for about 3-5 minutes per side until browned and cooked through.");
+          steps.push("Finish with " + (seasoningNames || "the seasonings") + ". Add sauces that burn easily at the end.");
+        } else if (meta.method === "揚げる") {
+          steps.push("Pat " + mainNames + " dry and coat as shown in the ingredient list.");
+          steps.push("Heat oil to about 170-180°C. Fry for 3-5 minutes until golden and cooked through, then drain.");
+        } else if (meta.method === "蒸す") {
+          steps.push("Bring water to a boil in a steamer or covered pot. Arrange " + mainNames + " on a heatproof plate or steamer tray, cover, and steam for 8-12 minutes.");
+          steps.push("When cooked through, turn off the heat and add " + (seasoningNames || "the seasonings") + ". Open the lid away from you to avoid steam burns.");
+        } else if (meta.method === "和える") {
+          steps.push("Cook any meat, seafood, eggs, or firm vegetables until done, drain, and let cool slightly. Wash raw vegetables and fruit and pat dry.");
+          steps.push("Combine " + mainNames + " in a bowl with " + (seasoningNames || "the seasonings") + " and toss gently just before serving.");
+        } else if (meta.method === "茹でる") {
+          steps.push("Boil plenty of water in a large pot and cook the noodles or main ingredients according to the package time.");
+          steps.push("Cook the toppings until done, season with " + (seasoningNames || "the seasonings") + ", combine, and serve.");
+        } else {
+          steps.push("Cook any meat, seafood, or eggs until done and let cool slightly. Prepare " + mainNames + " in bite-size pieces.");
+          steps.push("Add " + (seasoningNames || "the seasonings") + ", mix or spoon over, taste, adjust, and serve promptly.");
+        }
+        steps.push("Finish: taste and adjust saltiness, sweetness, and acidity. Serve hot dishes hot and cold dishes chilled.");
+        return steps;
+      }
       const items = recipeIngredientObjects(recipe);
       const mains = items.filter(item => !isSeasoningIngredient(item.ingredient));
       const seasonings = items.filter(item => isSeasoningIngredient(item.ingredient));
@@ -3920,6 +3980,332 @@ const RECIPE_ADDITIONS = [
 
     function restTable(table, query, options) {
       return groupFetch("/rest/v1/" + table + (query ? "?" + query : ""), options || {});
+    }
+
+    const PERSONAL_SYNC_OWNER_KEY = "culmio-personal-sync-owner-v1";
+    const PERSONAL_SYNC_VERSION_KEY = "culmio-personal-sync-version-v1";
+    const PERSONAL_SYNC_UPDATED_KEY = "culmio-personal-sync-updated-v1";
+    let personalSyncTimer = null;
+    let personalSyncInFlight = false;
+    let personalSyncQueued = false;
+    let personalSyncConflict = null;
+    let personalSyncLastCheck = 0;
+    let applyingPersonalSnapshot = false;
+    let personalSyncMessage = "ログインすると個人データをアカウントへ同期します。";
+
+    function personalSyncStorageKey(base) {
+      return base + ":" + state.groupConfig.url;
+    }
+    function personalSyncOwner() {
+      return readLocalStorageValue(personalSyncStorageKey(PERSONAL_SYNC_OWNER_KEY));
+    }
+    function personalSyncVersion() {
+      const value = Number(readLocalStorageValue(personalSyncStorageKey(PERSONAL_SYNC_VERSION_KEY)));
+      return Number.isFinite(value) && value > 0 ? value : 0;
+    }
+    function personalSyncUpdatedAt() {
+      const value = Date.parse(readLocalStorageValue(personalSyncStorageKey(PERSONAL_SYNC_UPDATED_KEY)));
+      return Number.isFinite(value) ? value : 0;
+    }
+    function setPersonalSyncMeta(owner, version, updatedAt) {
+      writeLocalStorageValue(personalSyncStorageKey(PERSONAL_SYNC_OWNER_KEY), owner || "");
+      writeLocalStorageValue(personalSyncStorageKey(PERSONAL_SYNC_VERSION_KEY), version ? String(version) : "");
+      writeLocalStorageValue(
+        personalSyncStorageKey(PERSONAL_SYNC_UPDATED_KEY),
+        updatedAt ? new Date(updatedAt).toISOString() : ""
+      );
+    }
+    function renderPersonalSyncStatus() {
+      const status = document.getElementById("personal-sync-status");
+      const upload = document.getElementById("personal-sync-upload");
+      const download = document.getElementById("personal-sync-download");
+      if (status) status.textContent = personalSyncMessage;
+      if (upload) upload.hidden = !personalSyncConflict;
+      if (download) download.hidden = !personalSyncConflict;
+    }
+    function personalSnapshotData() {
+      return cloneJson({
+        selected: state.selected,
+        servings: state.servings,
+        menu: state.menu,
+        shopping: state.shopping,
+        ingredientUsage: state.ingredientUsage,
+        inventory: state.inventory,
+        planner: state.planner,
+        preferences: state.preferences,
+        profile: { name: state.profile.name, bio: state.profile.bio, image: "" },
+        favorites: state.favorites,
+        favoriteMeta: state.favoriteMeta,
+        viewedRecipes: state.viewedRecipes,
+        myRecipes: state.myRecipes.filter(recipe => !recipe.serverId),
+        cookingHistory: state.cookingHistory,
+        reviews: state.reviews,
+        readNotifications: state.readNotifications,
+        recipePhotos: state.recipePhotos,
+        changeHistory: state.changeHistory,
+        undoStack: state.undoStack
+      });
+    }
+    function hasMeaningfulPersonalData(data) {
+      const value = data || personalSnapshotData();
+      const arrays = ["selected","menu","shopping","inventory","favorites","viewedRecipes","myRecipes","cookingHistory","reviews"];
+      if (arrays.some(key => Array.isArray(value[key]) && value[key].length)) return true;
+      if (value.profile && (value.profile.name || value.profile.bio)) return true;
+      if (value.recipePhotos && Object.keys(value.recipePhotos).length) return true;
+      const prefs = value.preferences || {};
+      return Boolean(
+        (prefs.allergies && prefs.allergies.length) ||
+        (prefs.dislikes && prefs.dislikes.length) ||
+        (prefs.favoriteGenres && prefs.favoriteGenres.length)
+      );
+    }
+    function applyPersonalSnapshot(data) {
+      const currentServerRecipes = state.myRecipes.filter(recipe => recipe.serverId);
+      const incoming = data && typeof data === "object" ? data : {};
+      const normalized = normalizeStateObject({
+        ...state,
+        ...incoming,
+        profile: {
+          ...(incoming.profile || {}),
+          image: state.profile.image
+        },
+        groupConfig: state.groupConfig,
+        activeGroupId: state.activeGroupId
+      });
+      const localRecipes = normalized.myRecipes.filter(recipe => !recipe.serverId);
+      const serverIds = new Set(currentServerRecipes.map(recipe => recipe.serverId));
+      normalized.myRecipes = [
+        ...currentServerRecipes,
+        ...localRecipes.filter(recipe => !serverIds.has(recipe.serverId))
+      ].slice(0, 200);
+      applyingPersonalSnapshot = true;
+      try {
+        state = normalized;
+        saveState();
+      } finally {
+        applyingPersonalSnapshot = false;
+      }
+      renderAll();
+      applyAppearancePreferences();
+    }
+    async function fetchPersonalSnapshotRow(userId) {
+      const rows = await restTable(
+        "personal_data_snapshots",
+        "select=user_id,data,schema_version,client_updated_at,version,updated_at&user_id=eq." +
+          encodeURIComponent(userId)
+      );
+      return Array.isArray(rows) && rows.length ? rows[0] : null;
+    }
+    async function uploadPersonalSnapshot(userId, expectedVersion) {
+      const updatedAt = new Date(Math.max(Date.now(), personalSyncUpdatedAt())).toISOString();
+      const rows = await rpc("save_personal_snapshot", {
+        p_data: personalSnapshotData(),
+        p_schema_version: STATE_SCHEMA_VERSION,
+        p_client_updated_at: updatedAt,
+        p_expected_version: expectedVersion || 0
+      });
+      const row = Array.isArray(rows) ? rows[0] : rows;
+      if (!row || !row.version) throw new Error("個人データを同期できませんでした。");
+      setPersonalSyncMeta(userId, Number(row.version), row.client_updated_at || updatedAt);
+      personalSyncConflict = null;
+      personalSyncMessage = "個人データをアカウントへ同期しました。";
+      renderPersonalSyncStatus();
+      return row;
+    }
+    async function syncPersonalData(options) {
+      const force = Boolean(options && options.force);
+      if (!groupSession || !state.groupConfig.url) {
+        personalSyncMessage = "ログインすると個人データをアカウントへ同期します。";
+        renderPersonalSyncStatus();
+        return;
+      }
+      if (personalSyncInFlight) {
+        personalSyncQueued = true;
+        return;
+      }
+      if (!force && Date.now() - personalSyncLastCheck < 60000) return;
+      personalSyncInFlight = true;
+      personalSyncLastCheck = Date.now();
+      try {
+        const user = groupData.user || await groupFetch("/auth/v1/user", { method: "GET" });
+        if (!user || !user.id) return;
+        const row = await fetchPersonalSnapshotRow(user.id);
+        const owner = personalSyncOwner();
+        const localVersion = personalSyncVersion();
+        const localUpdated = personalSyncUpdatedAt();
+        if (!row) {
+          await uploadPersonalSnapshot(user.id, 0);
+          return;
+        }
+        const serverVersion = Number(row.version || 0);
+        const serverUpdated = Date.parse(row.client_updated_at || row.updated_at || "") || 0;
+        if (owner !== user.id) {
+          if (hasMeaningfulPersonalData()) {
+            personalSyncConflict = row;
+            personalSyncMessage = "この端末とアカウントの両方に個人データがあります。どちらを使うか選んでください。";
+            renderPersonalSyncStatus();
+            return;
+          }
+          applyPersonalSnapshot(row.data);
+          setPersonalSyncMeta(user.id, serverVersion, serverUpdated || Date.now());
+          personalSyncConflict = null;
+          personalSyncMessage = "アカウントの個人データを読み込みました。";
+          renderPersonalSyncStatus();
+          return;
+        }
+        if (serverVersion > localVersion && serverUpdated >= localUpdated) {
+          applyPersonalSnapshot(row.data);
+          setPersonalSyncMeta(user.id, serverVersion, serverUpdated || Date.now());
+          personalSyncMessage = "アカウントの個人データを同期しました。";
+        } else if (localUpdated > serverUpdated || serverVersion !== localVersion) {
+          await uploadPersonalSnapshot(user.id, serverVersion);
+        } else {
+          personalSyncMessage = "個人データは同期済みです。";
+        }
+        personalSyncConflict = null;
+        renderPersonalSyncStatus();
+      } catch (error) {
+        const message = String((error && (error.code + " " + error.message)) || error || "");
+        if (/personal_data_snapshots|save_personal_snapshot|schema cache|PGRST/i.test(message)) {
+          personalSyncMessage = "個人データ同期はサーバー設定の反映待ちです。端末内データはそのまま残ります。";
+        } else if (/conflict|40001/i.test(message)) {
+          personalSyncMessage = "別の端末で個人データが更新されました。同期し直してください。";
+          personalSyncLastCheck = 0;
+        } else {
+          personalSyncMessage = friendlyErrorMessage(error, "個人データを同期できませんでした。端末内データは残っています。");
+        }
+        renderPersonalSyncStatus();
+      } finally {
+        personalSyncInFlight = false;
+        if (personalSyncQueued) {
+          personalSyncQueued = false;
+          window.setTimeout(() => syncPersonalData({ force: true }), 0);
+        }
+      }
+    }
+    function schedulePersonalSync() {
+      if (applyingPersonalSnapshot || !groupSession) return;
+      const userId = groupData.user && groupData.user.id;
+      if (!userId || personalSyncOwner() !== userId || personalSyncConflict) return;
+      writeLocalStorageValue(
+        personalSyncStorageKey(PERSONAL_SYNC_UPDATED_KEY),
+        new Date().toISOString()
+      );
+      if (personalSyncTimer) window.clearTimeout(personalSyncTimer);
+      personalSyncTimer = window.setTimeout(() => {
+        personalSyncLastCheck = 0;
+        syncPersonalData({ force: true });
+      }, 2500);
+    }
+    async function resolvePersonalSyncConflict(useDeviceData) {
+      if (!personalSyncConflict || !groupData.user) return;
+      const row = personalSyncConflict;
+      if (useDeviceData) {
+        await uploadPersonalSnapshot(groupData.user.id, Number(row.version || 0));
+      } else {
+        applyPersonalSnapshot(row.data);
+        setPersonalSyncMeta(
+          groupData.user.id,
+          Number(row.version || 0),
+          Date.parse(row.client_updated_at || row.updated_at || "") || Date.now()
+        );
+        personalSyncConflict = null;
+        personalSyncMessage = "アカウントの個人データを読み込みました。";
+        renderPersonalSyncStatus();
+      }
+    }
+
+    function urlBase64ToUint8Array(value) {
+      const padding = "=".repeat((4 - value.length % 4) % 4);
+      const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const raw = window.atob(base64);
+      const output = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) output[i] = raw.charCodeAt(i);
+      return output;
+    }
+    function arrayBufferToBase64Url(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+      bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+      return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    }
+    async function pushFunction(action) {
+      if (!groupSession) throw new Error("プッシュ通知にはログインが必要です。");
+      return groupFetch("/functions/v1/culmio-push", {
+        method: "POST",
+        body: JSON.stringify({ action })
+      });
+    }
+    async function registerPushSubscription() {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        throw new Error("このブラウザはプッシュ通知に対応していません。");
+      }
+      if (!groupSession) throw new Error("プッシュ通知にはログインが必要です。");
+      const config = await pushFunction("config");
+      if (!config || !config.publicKey) {
+        throw new Error("プッシュ通知はサーバー設定の反映待ちです。");
+      }
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") throw new Error("通知が許可されませんでした。");
+      const registration = await navigator.serviceWorker.register("sw.js", { scope: "./" });
+      await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(config.publicKey)
+        });
+      }
+      const json = subscription.toJSON();
+      if (!json.endpoint || !json.keys || !json.keys.p256dh || !json.keys.auth) {
+        throw new Error("通知の宛先を作成できませんでした。");
+      }
+      if (!groupData.user) await fetchGroupData({ force: true });
+      await restTable("push_subscriptions?on_conflict=user_id,endpoint", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({
+          user_id: groupData.user.id,
+          endpoint: json.endpoint,
+          p256dh: json.keys.p256dh,
+          auth: json.keys.auth,
+          user_agent: navigator.userAgent.slice(0, 300),
+          enabled: true,
+          updated_at: new Date().toISOString()
+        })
+      });
+      return subscription;
+    }
+    async function disablePushSubscription() {
+      if (!("serviceWorker" in navigator)) return;
+      const registration = await navigator.serviceWorker.getRegistration("./");
+      const subscription = registration && await registration.pushManager.getSubscription();
+      if (subscription) {
+        if (groupSession) {
+          await restTable(
+            "push_subscriptions?endpoint=eq." + encodeURIComponent(subscription.endpoint),
+            { method: "DELETE", headers: { Prefer: "return=minimal" } }
+          );
+        }
+        await subscription.unsubscribe();
+      }
+    }
+    function renderPushStatus(message) {
+      const status = document.getElementById("browser-notification-status");
+      if (!status) return;
+      if (message) {
+        status.textContent = message;
+        return;
+      }
+      if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+        status.textContent = "このブラウザはプッシュ通知に対応していません。";
+      } else if (Notification.permission === "granted") {
+        status.textContent = "通知は許可済みです。ログイン中は期限・献立のプッシュ通知を受け取れます。";
+      } else if (Notification.permission === "denied") {
+        status.textContent = "通知はブロック中です。ブラウザ設定から許可してください。";
+      } else {
+        status.textContent = "ログインして許可すると、アプリを閉じていても期限・献立のプッシュ通知を受け取れます。";
+      }
     }
 
     const AI_CONSENT_KEY = "culmio-ai-consent-v1";
@@ -4596,6 +4982,7 @@ const RECIPE_ADDITIONS = [
         const user = await groupFetch("/auth/v1/user", { method: "GET" });
         if (isStaleFetch()) { groupSyncQueued = true; return; }
         groupData.user = user;
+        syncPersonalData();
         if (groupData.profileUserId && groupData.profileUserId !== user.id) {
           groupData.profileDisplayName = "";
           groupData.profileBio = "";
@@ -6225,6 +6612,7 @@ const RECIPE_ADDITIONS = [
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         lastSaveError = "";
+        if (typeof schedulePersonalSync === "function") schedulePersonalSync();
         return true;
       } catch (error) {
         // 破損データ退避・読み込み前バックアップ・写真・献立は勝手に消さない。
@@ -7788,6 +8176,192 @@ const RECIPE_ADDITIONS = [
       "朝食":"Breakfast",
       "ヘルプ・サポート":"Help & support"
     });
+    const ENGLISH_NAME_OVERRIDES = {
+      rice: "Cooked rice", bread: "White bread", hakusai: "Napa cabbage",
+      moyashi: "Bean sprouts", negi: "Green onions", mikan: "Mandarin orange",
+      satoimo: "Taro", nagaimo: "Chinese yam", yamaimo: "Japanese mountain yam",
+      konnyaku: "Konnyaku", shirataki: "Shirataki noodles", kikuimo: "Jerusalem artichoke",
+      komatsuna: "Komatsuna greens", mizuna: "Mizuna greens", chingensai: "Bok choy",
+      shungiku: "Garland chrysanthemum greens", nira: "Garlic chives",
+      kabocha: "Kabocha squash", renkon: "Lotus root", takenoko: "Bamboo shoots",
+      goya: "Bitter melon", daikon: "Daikon radish", shiitake: "Shiitake mushrooms",
+      shimeji: "Shimeji mushrooms", enoki: "Enoki mushrooms", maitake: "Maitake mushrooms",
+      eringi: "King oyster mushrooms", nameko: "Nameko mushrooms",
+      wakame: "Dried wakame seaweed", hijiki: "Hijiki seaweed", nori: "Nori seaweed",
+      kombu: "Kombu seaweed", mozuku: "Mozuku seaweed", mekabu: "Mekabu seaweed",
+      atsuage: "Thick fried tofu", aburaage: "Fried tofu pouch", yakiTofu: "Grilled tofu",
+      "yaki-tofu": "Grilled tofu", "koya-tofu-dried": "Freeze-dried tofu",
+      ganmodoki: "Fried tofu patties", okara: "Soy pulp",
+      chicken: "Chicken", pork: "Pork", beef: "Beef", "ground-meat": "Ground meat",
+      salmon: "Salmon", mackerel: "Mackerel", tuna: "Canned tuna",
+      "tuna-fresh": "Fresh tuna", egg: "Eggs", milk: "Milk",
+      "soy-sauce": "Soy sauce", miso: "Miso", dashi: "Dashi stock powder",
+      mirin: "Mirin", sake: "Sake", vinegar: "Vinegar", ponzu: "Ponzu sauce",
+      "sesame-oil": "Sesame oil", sesame: "Sesame seeds",
+      oyakodon: "Oyakodon chicken and egg rice bowl",
+      nikujaga: "Nikujaga beef and potato stew",
+      karaage: "Japanese fried chicken",
+      "miso-soup": "Tofu and wakame miso soup",
+      omurice: "Omurice omelette rice",
+      "yaki-udon": "Yaki udon stir-fried noodles",
+      "niku-udon": "Beef udon",
+      "tsukimi-soba": "Tsukimi soba with egg",
+      napolitan: "Napolitan pasta",
+      "spinach-ohitashi": "Spinach ohitashi",
+      "komatsuna-ohitashi": "Komatsuna ohitashi",
+      "kabocha-nimono": "Simmered kabocha",
+      "renkon-kinpira": "Lotus root kinpira",
+      niratama: "Garlic chives and egg stir-fry",
+      "goya-champuru": "Goya champuru stir-fry",
+      gyoza: "Gyoza dumplings",
+      "satoimo-nimono": "Simmered taro",
+      "hijiki-nimono": "Simmered hijiki",
+      "okra-ohitashi": "Okra ohitashi"
+    };
+    function englishDisplayName(id) {
+      if (ENGLISH_NAME_OVERRIDES[id]) return ENGLISH_NAME_OVERRIDES[id];
+      return String(id || "")
+        .split("-")
+        .filter(Boolean)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+    }
+    INGREDIENTS.forEach(ingredient => {
+      if (!I18N_EN[ingredient.name]) {
+        I18N_EN[ingredient.name] = englishDisplayName(ingredient.id);
+      }
+    });
+    RECIPES.forEach(recipe => {
+      if (!I18N_EN[recipe.name]) {
+        I18N_EN[recipe.name] = englishDisplayName(recipe.id);
+      }
+    });
+    Object.assign(I18N_EN, {
+      "穀類・麺・パン・粉": "Grains, noodles, bread & flour",
+      "いも・こんにゃく": "Potatoes & konnyaku",
+      "葉野菜・香味野菜": "Leafy & aromatic vegetables",
+      "根菜・果菜・その他の野菜": "Root, fruit & other vegetables",
+      "きのこ・海藻": "Mushrooms & seaweed",
+      "果物": "Fruit",
+      "豆・大豆製品": "Beans & soy products",
+      "肉類": "Meat",
+      "魚介": "Seafood",
+      "卵・乳製品": "Eggs & dairy",
+      "冷凍食品": "Frozen foods",
+      "加工品・漬物": "Processed foods & pickles",
+      "缶詰・乾物": "Canned & dried foods",
+      "調味料": "Seasonings",
+      "香辛料・ソース": "Spices & sauces",
+      "炒める": "Stir-fry",
+      "煮る": "Simmer",
+      "焼く": "Grill / pan-fry",
+      "揚げる": "Deep-fry",
+      "蒸す": "Steam",
+      "和える": "Dress / toss",
+      "茹でる": "Boil",
+      "混ぜる": "Mix",
+      "かんたん": "Easy",
+      "ふつう": "Medium",
+      "少し手間": "A little effort",
+      "月曜日": "Monday", "火曜日": "Tuesday", "水曜日": "Wednesday",
+      "木曜日": "Thursday", "金曜日": "Friday", "土曜日": "Saturday",
+      "日曜日": "Sunday",
+      "月": "Mon", "火": "Tue", "水": "Wed", "木": "Thu",
+      "金": "Fri", "土": "Sat", "日": "Sun",
+      "冷蔵": "Refrigerated", "冷凍": "Frozen", "常温": "Room temperature",
+      "野菜室": "Vegetable drawer",
+      "AIシェフに相談": "Ask AI Chef",
+      "AIシェフを使う前に確認してください": "Before using AI Chef",
+      "同意してAIシェフを使う": "Agree and use AI Chef",
+      "同意せず冷蔵庫おまかせを見る": "Use fridge suggestions instead",
+      "期限が近いものを消費": "Use ingredients expiring soon",
+      "質問": "Question",
+      "送る": "Send",
+      "考え中…": "Thinking…",
+      "プッシュ通知を有効にする": "Enable push notifications",
+      "テスト通知を送る": "Send a test notification",
+      "この端末の通知を止める": "Stop notifications on this device",
+      "ログインして許可すると、アプリを閉じていても期限・献立のプッシュ通知を受け取れます。":
+        "Log in and allow notifications to receive expiry and meal-plan push notifications even when the app is closed.",
+      "送信する": "Send",
+      "ログイン中はCULMIOのサーバーへ送信できます。ゲスト時はコピーかメールを使ってください。":
+        "While logged in, you can send this to the CULMIO server. As a guest, please copy it or use email.",
+      "今すぐ個人データを同期": "Sync personal data now",
+      "端末データをアカウントへ保存": "Save device data to account",
+      "アカウントデータを読み込む": "Load account data",
+      "ログインすると個人データをアカウントへ同期します。":
+        "Log in to sync personal data to your account.",
+      "個人データ同期、お問い合わせ送信、プッシュ通知基盤を追加":
+        "Added personal-data sync, support messages, and push-notification infrastructure",
+      "プッシュ通知の管理者設定": "Push notification admin settings",
+      "通知キーを作成": "Create notification keys",
+      "管理者だけが使います。作成した秘密鍵はSupabaseのEdge Function Secretsだけに入れ、チャットやスクリーンショットに出さないでください。":
+        "For administrators only. Put the private key only in Supabase Edge Function Secrets; do not put it in chat or screenshots.",
+      "アカウントを完全に削除": "Permanently delete account",
+      "アカウントを削除する": "Delete account",
+      "確認のため「削除する」と入力": "Type the confirmation phrase",
+      "現在のパスワード": "Current password",
+      "変更をキャンセル": "Cancel changes",
+      "画像を変更": "Change image",
+      "画像を削除": "Delete image",
+      "候補番号（同じ条件・同じ番号なら同じ候補）":
+        "Candidate number (same settings and number give the same candidates)",
+      "献立候補を確認する": "Review meal-plan candidates",
+      "まだ作っていません。候補を確認してから確定します。":
+        "Not created yet. Review the candidates before confirming.",
+      "みんなの公開・グループ限定レシピ": "Public and group-only recipes",
+      "ログイン時に、全体公開と参加グループ限定のレシピだけを表示します。":
+        "When logged in, only public recipes and recipes for your groups are shown.",
+      "ゲストの投稿はこの端末だけに保存され、公開されません。ログインすると、非公開・グループ限定・全体公開を選んでサーバーへ保存できます。":
+        "Guest posts stay on this device and are not published. When logged in, you can save recipes to the server as private, group-only, or public.",
+      "英語は主要画面と共通の文言を切り替えます。料理名・食材名・手順・入力した内容は日本語のままです。プロフィール公開範囲はログイン時にサーバーへ保存され、自己紹介などの公開範囲に使われます。グループ内ではメンバー一覧のため表示名だけはメンバーに見えます。レシピ公開範囲は、ログインして保存した自分のレシピに適用されます。ゲストの投稿はこの端末だけに保存され、公開されません。":
+        "English translates the main screens, ingredients, dishes, and cooking steps. Your own entries remain as entered. Profile visibility is saved to the server when logged in. Group members can see display names in the member list. Recipe visibility applies to recipes you save while logged in. Guest posts stay on this device and are not published.",
+      "個人用の選択食材、在庫・期限、人数、献立、買い物リスト、お気に入り、登録した料理写真はこの端末に保存され、ログイン中はアカウントへも同期されます。グループモードの献立、買い物リスト、在庫・期限、お気に入りはグループで共有されます。大切なデータはヘルプからも書き出して保管してください。":
+        "Personal ingredients, stock, expiry dates, servings, meal plans, shopping lists, favorites, and dish photos are saved on this device and synced to your account while logged in. In group mode, meal plans, shopping lists, stock, expiry dates, and favorites are shared. Export important data from Help as a backup.",
+      "この端末の個人データの履歴です。最新50件まで保存します。グループ共有データの変更は取り消し対象ではありません。":
+        "History for personal data on this device. The latest 50 entries are kept. Group-shared changes cannot be undone here.",
+      "個人データをアカウントへ同期しました。": "Personal data synced to your account.",
+      "個人データは同期済みです。": "Personal data is already synced.",
+      "アカウントの個人データを読み込みました。": "Loaded personal data from your account.",
+      "アカウントの個人データを同期しました。": "Synced personal data from your account.",
+      "この端末とアカウントの両方に個人データがあります。どちらを使うか選んでください。":
+        "Both this device and your account have personal data. Choose which to use.",
+      "お問い合わせを送信しました。": "Support message sent.",
+      "送信しました。ありがとうございます。": "Sent. Thank you.",
+      "内容を入力してください。": "Please enter a message.",
+      "プッシュ通知を有効にしました。": "Push notifications enabled.",
+      "テスト通知を送りました。": "Test notification sent.",
+      "この端末のプッシュ通知を止めました。": "Push notifications stopped on this device."
+    });
+    const I18N_EN_TERMS = Object.entries(I18N_EN)
+      .filter(([ja]) => ja.length >= 2 && /[ぁ-んァ-ヶ一-龠]/.test(ja))
+      .sort((a, b) => b[0].length - a[0].length);
+    function translateEnglishText(text) {
+      let result = String(text || "");
+      if (I18N_EN[result.trim()]) return result.replace(result.trim(), I18N_EN[result.trim()]);
+      I18N_EN_TERMS.forEach(([ja, en]) => {
+        if (result.includes(ja)) result = result.split(ja).join(en);
+      });
+      result = result
+        .replace(/(\d+)人分/g, "$1 servings")
+        .replace(/(\d+)種類/g, "$1 types")
+        .replace(/(\d+)件/g, "$1 items")
+        .replace(/(\d+)分/g, "$1 min")
+        .replace(/(\d+)時間/g, "$1 hours")
+        .replace(/(\d+)日/g, "$1 days")
+        .replace(/(\d+)円/g, "¥$1")
+        .replace(/(\d+)月(\d+)日/g, "$1/$2")
+        .replace(/期限なし/g, "No expiry date")
+        .replace(/今日まで/g, "Expires today")
+        .replace(/明日まで/g, "Expires tomorrow")
+        .replace(/あと/g, "in ")
+        .replace(/まで/g, " remaining")
+        .replace(/、/g, ", ")
+        .replace(/。/g, ". ")
+        .replace(/（/g, " (")
+        .replace(/）/g, ")");
+      return result;
+    }
     const I18N_JA = Object.fromEntries(Object.entries(I18N_EN).map(([ja,en]) => [en,ja]));
     const i18nOriginalText = new WeakMap();
     const i18nOriginalAttrs = new WeakMap();
@@ -7797,7 +8371,8 @@ const RECIPE_ADDITIONS = [
       const text = String(value || "");
       const trimmed = text.trim();
       if (!trimmed) return text;
-      const translated = en ? I18N_EN[trimmed] : I18N_JA[trimmed];
+      if (en) return translateEnglishText(text);
+      const translated = I18N_JA[trimmed];
       if (!translated) return text;
       return text.replace(trimmed, translated);
     }
@@ -7816,7 +8391,7 @@ const RECIPE_ADDITIONS = [
         while (walker.nextNode()) nodes.push(walker.currentNode);
         nodes.forEach(node => {
           const current = String(node.nodeValue || "");
-          if (I18N_EN[current.trim()]) i18nOriginalText.set(node, current);
+          if (/[ぁ-んァ-ヶ一-龠]/.test(current)) i18nOriginalText.set(node, current);
           const original = i18nOriginalText.get(node);
           const next = en ? translatedValue(current, true) : (original || translatedValue(current, false));
           if (next !== node.nodeValue) node.nodeValue = next;
@@ -7828,7 +8403,7 @@ const RECIPE_ADDITIONS = [
               const current = element.getAttribute(attr);
               let originals = i18nOriginalAttrs.get(element);
               if (!originals) { originals = {}; i18nOriginalAttrs.set(element, originals); }
-              if (I18N_EN[String(current || "").trim()]) originals[attr] = current;
+              if (/[ぁ-んァ-ヶ一-龠]/.test(String(current || ""))) originals[attr] = current;
               const next = en ? translatedValue(current, true) : (originals[attr] || translatedValue(current, false));
               if (next !== current) element.setAttribute(attr, next);
             }
@@ -9192,24 +9767,15 @@ const RECIPE_ADDITIONS = [
       const settings = state.preferences.notificationSettings || { expiry: true, menu: true, shopping: true };
       [["notify-expiry", settings.expiry], ["notify-menu", settings.menu], ["notify-shopping", settings.shopping], ["notify-app", state.preferences.notifications]]
         .forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.checked = Boolean(value); });
-      const permissionStatus = document.getElementById("browser-notification-status");
       const permissionButton = document.getElementById("browser-notification");
       if (permissionButton) {
         const permission = "Notification" in window ? Notification.permission : "unsupported";
-        permissionButton.textContent = permission === "granted" ? "ブラウザ通知は許可済み" :
-          permission === "denied" ? "ブラウザ通知はブロック中" :
-          permission === "unsupported" ? "このブラウザは通知に対応していません" : "ブラウザ通知を許可";
+        permissionButton.textContent = permission === "granted" ? "プッシュ通知を有効にする" :
+          permission === "denied" ? "通知はブロック中" :
+          permission === "unsupported" ? "このブラウザは通知に対応していません" : "プッシュ通知を有効にする";
         permissionButton.disabled = permission === "unsupported";
       }
-      if (permissionStatus) {
-        const permission = "Notification" in window ? Notification.permission : "unsupported";
-        permissionStatus.textContent =
-          (permission === "granted" ? "ブラウザ通知は許可されています。" :
-           permission === "denied" ? "ブラウザ通知はブロックされています。ブラウザ設定から変更できます。" :
-           permission === "unsupported" ? "このブラウザは通知に対応していません。" :
-           "ブラウザ通知は許可がある場合だけ使います。") +
-          " これはWeb Notification（ブラウザ通知）です。アプリを閉じた状態で届く本格プッシュ通知は未実装です。";
-      }
+      renderPushStatus();
       if (!list) return;
       list.replaceChildren();
       const notifications = buildNotifications();
@@ -9653,6 +10219,8 @@ const RECIPE_ADDITIONS = [
             groupData.profileAvatarUrl = "";
           }
           await rpc("delete_my_account", { p_confirmation: confirmation });
+          setPersonalSyncMeta("", 0, 0);
+          personalSyncConflict = null;
           clearAccountProfileFromDevice();
           invalidateGroupDataView();
           saveGroupSession(null);
@@ -9904,12 +10472,69 @@ const RECIPE_ADDITIONS = [
       });
       saveState(); renderNotifications();
     });
-    document.getElementById("browser-notification").addEventListener("click", async () => {
-      if (!("Notification" in window)) { setStatus("このブラウザは通知に対応していません。"); return; }
-      const permission = await Notification.requestPermission();
-      renderNotifications();
-      setStatus(permission === "granted" ? "ブラウザ通知が許可されました。" : "ブラウザ通知は許可されませんでした。");
-      if (permission === "granted") maybeShowBrowserNotifications();
+    document.getElementById("browser-notification").addEventListener("click", async event => {
+      await runOnce("push-enable", event.currentTarget, "設定中…", async () => {
+        try {
+          await registerPushSubscription();
+          renderPushStatus("プッシュ通知を有効にしました。アプリを閉じていても期限・献立の通知を受け取れます。");
+          setStatus("プッシュ通知を有効にしました。");
+        } catch (error) {
+          renderPushStatus(friendlyErrorMessage(error, error && error.message ? error.message : "プッシュ通知を設定できませんでした。"));
+          setStatus(friendlyErrorMessage(error, "プッシュ通知を設定できませんでした。"));
+        }
+      });
+    });
+    document.getElementById("push-test").addEventListener("click", async event => {
+      await runOnce("push-test", event.currentTarget, "送信中…", async () => {
+        try {
+          await registerPushSubscription();
+          const result = await pushFunction("test");
+          if (!result || !result.sent) throw new Error("テスト通知を送れませんでした。通知設定を確認してください。");
+          renderPushStatus("テスト通知を送りました。届くか確認してください。");
+          setStatus("テスト通知を送りました。");
+        } catch (error) {
+          renderPushStatus(friendlyErrorMessage(error, error && error.message ? error.message : "テスト通知を送れませんでした。"));
+          setStatus(friendlyErrorMessage(error, "テスト通知を送れませんでした。"));
+        }
+      });
+    });
+    document.getElementById("push-disable").addEventListener("click", async event => {
+      await runOnce("push-disable", event.currentTarget, "停止中…", async () => {
+        try {
+          await disablePushSubscription();
+          renderPushStatus("この端末のプッシュ通知を止めました。");
+          setStatus("この端末のプッシュ通知を止めました。");
+        } catch (error) {
+          setStatus(friendlyErrorMessage(error, "通知を止められませんでした。"));
+        }
+      });
+    });
+    document.getElementById("personal-sync-now").addEventListener("click", async event => {
+      await runOnce("personal-sync-now", event.currentTarget, "同期中…", async () => {
+        personalSyncLastCheck = 0;
+        await syncPersonalData({ force: true });
+        setStatus(personalSyncMessage);
+      });
+    });
+    document.getElementById("personal-sync-upload").addEventListener("click", async event => {
+      await runOnce("personal-sync-upload", event.currentTarget, "保存中…", async () => {
+        try {
+          await resolvePersonalSyncConflict(true);
+          setStatus(personalSyncMessage);
+        } catch (error) {
+          setStatus(friendlyErrorMessage(error, "端末データをアカウントへ保存できませんでした。"));
+        }
+      });
+    });
+    document.getElementById("personal-sync-download").addEventListener("click", async event => {
+      await runOnce("personal-sync-download", event.currentTarget, "読み込み中…", async () => {
+        try {
+          await resolvePersonalSyncConflict(false);
+          setStatus(personalSyncMessage);
+        } catch (error) {
+          setStatus(friendlyErrorMessage(error, "アカウントデータを読み込めませんでした。"));
+        }
+      });
     });
     const updateSupportMail = () => {
       const kind = document.getElementById("support-kind").value;
@@ -9922,6 +10547,59 @@ const RECIPE_ADDITIONS = [
       document.getElementById(id).addEventListener("change", updateSupportMail);
     });
     updateSupportMail();
+    document.getElementById("generate-vapid").addEventListener("click", async event => {
+      await runOnce("generate-vapid", event.currentTarget, "作成中…", async () => {
+        try {
+          const pair = await crypto.subtle.generateKey(
+            { name: "ECDH", namedCurve: "P-256" },
+            true,
+            ["deriveBits"]
+          );
+          const publicRaw = await crypto.subtle.exportKey("raw", pair.publicKey);
+          const privateJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+          const random = new Uint8Array(32);
+          crypto.getRandomValues(random);
+          document.getElementById("vapid-public").value = arrayBufferToBase64Url(publicRaw);
+          document.getElementById("vapid-private").value = privateJwk.d || "";
+          document.getElementById("cron-secret").value = arrayBufferToBase64Url(random.buffer);
+          setStatus("通知キーを作成しました。秘密鍵はSupabaseだけに入れてください。");
+        } catch (error) {
+          setStatus("通知キーを作成できませんでした。");
+        }
+      });
+    });
+    document.getElementById("support-send").addEventListener("click", async event => {
+      const kind = document.getElementById("support-kind").value;
+      const body = document.getElementById("support-body").value.trim();
+      const status = document.getElementById("support-status");
+      if (!body) { status.textContent = "内容を入力してください。"; return; }
+      if (!groupSession) {
+        status.textContent = "サーバー送信にはログインが必要です。ゲスト時はコピーかメールを使ってください。";
+        return;
+      }
+      await runOnce("support-send", event.currentTarget, "送信中…", async () => {
+        try {
+          if (!groupData.user) await fetchGroupData({ force: true });
+          await restTable("support_messages", {
+            method: "POST",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({
+              user_id: groupData.user.id,
+              kind,
+              body,
+              app_version: APP_INFO.version || "",
+              app_build: APP_INFO.build || ""
+            })
+          });
+          document.getElementById("support-body").value = "";
+          status.textContent = "送信しました。ありがとうございます。";
+          setStatus("お問い合わせを送信しました。");
+        } catch (error) {
+          status.textContent = friendlyErrorMessage(error, "送信できませんでした。内容は残しています。コピーかメールも使えます。");
+          setStatus(friendlyErrorMessage(error, "お問い合わせを送信できませんでした。"));
+        }
+      });
+    });
     document.getElementById("support-copy").addEventListener("click", async () => {
       const text = document.getElementById("support-kind").value + "\n" + document.getElementById("support-body").value;
       try {
