@@ -10764,7 +10764,7 @@ const RECIPE_ADDITIONS = [
           setStatus("お問い合わせを送信しました。");
         } catch (error) {
           status.textContent = friendlyErrorMessage(error, "送信できませんでした。内容は残しています。コピーかメールも使えます。");
-          setStatus(friendlyErrorMessage(error, "お問い合わせを送信できませんでした。"));
+          setStatus(friendlyErrorMessage(error, "お問い合わせを送信できませんでした。") + "（" + String(error && error.message || error).slice(0,120) + "）");
         }
       });
     });
