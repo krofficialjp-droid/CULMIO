@@ -1720,9 +1720,13 @@
           <p class="small">管理者だけが使います。作成した秘密鍵はSupabaseのEdge Function Secretsだけに入れ、チャットやスクリーンショットに出さないでください。</p>
           <div class="group-actions"><button class="button secondary" id="generate-vapid" type="button">通知キーを作成</button></div>
           <label class="group-field">VAPID_PUBLIC_KEY<input id="vapid-public" type="text" readonly autocomplete="off"></label>
+          <div class="group-actions"><button class="button secondary" type="button" data-copy-secret="vapid-public">VAPID_PUBLIC_KEYをコピー</button></div>
           <label class="group-field">VAPID_PRIVATE_KEY<input id="vapid-private" type="password" readonly autocomplete="off"></label>
+          <div class="group-actions"><button class="button secondary" type="button" data-copy-secret="vapid-private">VAPID_PRIVATE_KEYをコピー</button></div>
           <label class="group-field">VAPID_SUBJECT<input id="vapid-subject" type="text" readonly autocomplete="off" value="https://krofficialjp-droid.github.io/CULMIO/"></label>
+          <div class="group-actions"><button class="button secondary" type="button" data-copy-secret="vapid-subject">VAPID_SUBJECTをコピー</button></div>
           <label class="group-field">CRON_SECRET<input id="cron-secret" type="password" readonly autocomplete="off"></label>
+          <div class="group-actions"><button class="button secondary" type="button" data-copy-secret="cron-secret">CRON_SECRETをコピー</button></div>
         </div>
         </details>
       </section>
@@ -10547,6 +10551,18 @@ const RECIPE_ADDITIONS = [
       document.getElementById(id).addEventListener("change", updateSupportMail);
     });
     updateSupportMail();
+    document.querySelectorAll("[data-copy-secret]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const input = document.getElementById(button.dataset.copySecret);
+        if (!input || !input.value) { setStatus("先に通知キーを作成してください。"); return; }
+        try {
+          await navigator.clipboard.writeText(input.value);
+          setStatus("コピーしました。SupabaseのValueに貼ってください。");
+        } catch (error) {
+          setStatus("コピーできませんでした。ブラウザの許可を確認してください。");
+        }
+      });
+    });
     document.getElementById("generate-vapid").addEventListener("click", async event => {
       await runOnce("generate-vapid", event.currentTarget, "作成中…", async () => {
         try {
