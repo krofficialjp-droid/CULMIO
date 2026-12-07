@@ -3491,6 +3491,90 @@ const RECIPE_ADDITIONS = [
     const RECIPE_GENRES = ["ごはん・丼", "麺", "パン・粉もの", "主菜", "副菜", "汁物", "デザート"];
     const RECIPE_METHODS = ["炒める", "煮る", "焼く", "揚げる", "蒸す", "和える", "茹でる", "混ぜる"];
     const RECIPE_DIFFICULTIES = ["かんたん", "ふつう", "少し手間"];
+    // FOOD MASTER PHASE 2: allergens (name/category based, unknown stays unknown), 40 categories, ingredient meta fields
+    const ALLERGEN_DEFS = [
+      ["卵", /卵|ピータン|マヨネーズ/],
+      ["乳", /牛乳|低脂肪乳|無脂肪乳|生クリーム|バター|チーズ|ヨーグルト|練乳|スキムミルク|サワークリーム|モッツァレラ|チェダー|カマンベール|ゴーダ/],
+      ["小麦", /小麦|強力粉|薄力粉|中力粉|うどん|パスタ|スパゲ|そうめん|焼きそば|ラーメン|パン粉|食パン|フランスパン|クロワッサン|餃子の皮|春巻きの皮|ワンタンの皮|天ぷら粉|お好み焼き粉|ホットケーキミックス/],
+      ["そば", /そば|蕎麦/],
+      ["落花生", /落花生|ピーナッツ/],
+      ["えび", /えび|エビ|海老/],
+      ["かに", /かに|カニ|蟹/],
+      ["くるみ", /くるみ|クルミ/],
+      ["大豆", /大豆|豆腐|納豆|味噌|みそ|醤油|しょうゆ|油揚げ|厚揚げ|豆乳|おから|湯葉|がんも|きな粉|枝豆|黒豆|塩麹/],
+      ["ごま", /ごま|ゴマ|胡麻/],
+      ["その他ナッツ", /アーモンド|カシューナッツ|ピスタチオ|マカダミア|ヘーゼルナッツ|松の実/],
+      ["魚介", /魚|鮭|さば|鯖|あじ|鯵|いわし|鰯|さんま|秋刀魚|ぶり|鰤|たい|鯛|たら|鱈|かつお|鰹|うなぎ|鰻|あなご|穴子|いか|イカ|たこ|タコ|貝|あさり|しじみ|はまぐり|ほたて|牡蠣|かき|さざえ|あわび|うに|いくら|たらこ|明太子|しらす|ちりめん|かつお節|煮干し|ツナ|まぐろ|マグロ|サーモン|はまち|かんぱち|ひらめ|かれい|さわら|にしん|ししゃも|ほっけ|きす|すずき|ふぐ|あゆ|わかさぎ|白子|からすみ|なまこ|ほや|くらげ|数の子|筋子|キャビア|魚卵|かまぼこ|ちくわ|はんぺん|さつま揚げ/]
+    ];
+    const ALLERGEN_UNKNOWN_CATEGORIES = new Set(["加工品・漬物", "香辛料・ソース", "缶詰・乾物", "調味料"]);
+    INGREDIENTS.forEach(ingredient => {
+      const cleanName = ingredient.name.replace(/【[^】]*】/g, "");
+      ingredient.allergens = ALLERGEN_DEFS.filter(([, pattern]) => pattern.test(cleanName)).map(([name]) => name);
+      ingredient.allergenUnknown = ALLERGEN_UNKNOWN_CATEGORIES.has(ingredient.category);
+      ingredient.meta = { englishName: "", season: "", storage: "", origin: "", ediblePart: "", variety: "", part: "", processedState: "" };
+    });
+    function recipeAllergens(recipe) {
+      const found = new Set(); let unknown = false;
+      recipe.ingredients.forEach(([id]) => { const ing = INGREDIENT_BY_ID.get(id); if (!ing) { unknown = true; return; } (ing.allergens || []).forEach(a => found.add(a)); if (ing.allergenUnknown) unknown = true; });
+      return { contains: [...found], unknown };
+    }
+    const RECIPE_CATEGORIES40 = ["和食","郷土料理","家庭料理","洋食","イタリア料理","フランス料理","スペイン料理","中華料理","韓国料理","タイ料理","インド料理","ベトナム料理","メキシコ料理","アメリカ料理","世界料理","麺料理","ご飯料理","丼料理","汁物","鍋料理","焼き物","揚げ物","蒸し料理","煮物","炒め物","サラダ","お弁当","おつまみ","パン","ピザ","パスタ","ケーキ","焼き菓子","和菓子","デザート","アイス・冷菓","ドリンク","発酵料理","保存食","介護食"];
+    function recipeCategories(recipe) {
+      const name = recipe.name; const cats = new Set();
+      const genre = recipeGenre(recipe);
+      if (genre === "汁物") cats.add("汁物");
+      if (genre === "麺") cats.add("麺料理");
+      if (genre === "ごはん・丼") { cats.add("ご飯料理"); if (/丼/.test(name)) cats.add("丼料理"); }
+      if (genre === "パン・粉もの") cats.add("パン");
+      if (genre === "デザート") cats.add("デザート");
+      const method = recipeMethod(recipe);
+      if (method === "煮る") cats.add("煮物");
+      if (method === "炒める") cats.add("炒め物");
+      if (method === "揚げる") cats.add("揚げ物");
+      if (method === "蒸す") cats.add("蒸し料理");
+      if (method === "焼く") cats.add("焼き物");
+      if (/サラダ|和え|おひたし/.test(name)) cats.add("サラダ");
+      if (/鍋|すき焼き|しゃぶしゃぶ|水炊き|おでん|チゲ|スンドゥブ/.test(name)) cats.add("鍋料理");
+      if (/パスタ|スパゲ|カルボナーラ|ナポリタン|ラザニア/.test(name)) { cats.add("パスタ"); cats.add("イタリア料理"); }
+      if (/ピザ/.test(name)) cats.add("ピザ");
+      if (/餃子|焼売|麻婆|回鍋肉|青椒肉絲|酢豚|八宝菜|天津飯|エビチリ|油淋鶏|春巻き|担々麺|酸辣湯|チャーハン|中華/.test(name)) cats.add("中華料理");
+      if (/ビビンバ|プルコギ|キンパ|チヂミ|キムチ|スンドゥブ|チャプチェ|ヤンニョム|冷麺|サムギョプサル/.test(name)) cats.add("韓国料理");
+      if (/ガパオ|グリーンカレー|パッタイ/.test(name)) cats.add("タイ料理");
+      if (/バターチキン|キーマカレー|カレー/.test(name)) cats.add("インド料理");
+      if (/フォー/.test(name)) cats.add("ベトナム料理");
+      if (/タコス|ブリトー/.test(name)) cats.add("メキシコ料理");
+      if (/パエリア/.test(name)) cats.add("スペイン料理");
+      if (/ラタトゥイユ/.test(name)) cats.add("フランス料理");
+      if (/ハンバーグ|オムライス|シチュー|グラタン|ドリア|エビフライ|コロッケ|ポテトサラダ|ロールキャベツ|ステーキ|ローストビーフ|ミネストローネ|ナポリタン/.test(name)) cats.add("洋食");
+      if (/ケーキ|ガトー|シフォン/.test(name)) cats.add("ケーキ");
+      if (/クッキー|マフィン|ドーナツ/.test(name)) cats.add("焼き菓子");
+      if (/どら焼き|大福|団子|たい焼き|羊羹|わらび餅|白玉|おはぎ|まんじゅう/.test(name)) cats.add("和菓子");
+      if (/アイス|シャーベット|かき氷/.test(name)) cats.add("アイス・冷菓");
+      if (/茶|コーヒー|ラテ|レモネード|ジュース|スムージー/.test(name)) cats.add("ドリンク");
+      if (/味噌|みそ|納豆|キムチ|漬け|甘酒|塩麹/.test(name)) cats.add("発酵料理");
+      if (/佃煮|ジャム|ピクルス|干し/.test(name)) cats.add("保存食");
+      if (/おにぎり|弁当|卵焼き|だし巻き/.test(name)) cats.add("お弁当");
+      if (/枝豆|冷奴|おつまみ|唐揚げ|焼き鳥/.test(name)) cats.add("おつまみ");
+      if (!cats.size) cats.add("家庭料理");
+      if ([...cats].some(c => ["中華料理","韓国料理","タイ料理","インド料理","ベトナム料理","メキシコ料理","スペイン料理","フランス料理","イタリア料理"].includes(c))) cats.add("世界料理");
+      else cats.add("和食");
+      return [...cats].filter(c => RECIPE_CATEGORIES40.includes(c));
+    }
+    function findRecipeByDishName(name) {
+      const norm = t => String(t || "").replace(/[\s　・]/g, "").toLowerCase();
+      const target = norm(name); if (!target) return null;
+      return RECIPES.find(r => norm(r.name) === target) || RECIPES.find(r => target.includes(norm(r.name)) || norm(r.name).includes(target)) || null;
+    }
+    function parseAiNutrition(text) {
+      const t = String(text || "");
+      const num = pattern => { const m = t.match(pattern); return m ? Number(m[1]) : null; };
+      const kcal = num(/(\d+(?:\.\d+)?)\s*(?:kcal|キロカロリー|カロリー)/i);
+      if (kcal === null) return null;
+      return { kcal, protein: num(/たんぱく質[^0-9]*(\d+(?:\.\d+)?)\s*g/) || 0, fat: 0, carbs: 0, sugar: 0,
+        fiber: num(/食物繊維[^0-9]*(\d+(?:\.\d+)?)\s*g/) || 0,
+        salt: num(/塩分[^0-9]*(\d+(?:\.\d+)?)\s*g/) || 0, iron: 0, calcium: 0 };
+    }
+
 
     const RECIPE_CUSTOM_NOTES = {
       "oyakodon": "卵は一度に流し切らず、半分入れて半熟になったら残りを加えると、とろっとした部分と火の通った部分が両方できます。",
@@ -4754,7 +4838,7 @@ const RECIPE_ADDITIONS = [
         });
         const read=document.createElement("button");read.className="button secondary";read.type="button";read.textContent="読み上げ";read.addEventListener("click",()=>{if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text));}});
         const good=document.createElement("button");good.className="button secondary";good.type="button";good.textContent="役に立った";good.addEventListener("click",()=>{good.textContent="ありがとう";});
-        const toMenu=document.createElement("button");toMenu.className="button secondary";toMenu.type="button";toMenu.textContent="献立に入れる";toMenu.addEventListener("click",()=>{const m=String(text).match(/\*\*([^*]{2,40})\*\*/);let dish=m?m[1].replace(/^\d+[.、]\s*/,"").trim():"";if(!dish)dish=(window.prompt("献立に入れる料理名を入れてください")||"").trim();if(!dish)return;showScreen("menu");startAddMenu(formatDateKey(new Date()),"dinner");if(editingMenuDraft){editingMenuDraft.name=dish;renderMenu();}});actions.append(regen, report, read, good, toMenu);
+        const toMenu=document.createElement("button");toMenu.className="button secondary";toMenu.type="button";toMenu.textContent="献立に入れる";toMenu.addEventListener("click",()=>{const m=String(text).match(/\*\*([^*]{2,40})\*\*/);let dish=m?m[1].replace(/^\d+[.、]\s*/,"").trim():"";if(!dish)dish=(window.prompt("献立に入れる料理名を入れてください")||"").trim();if(!dish)return;showScreen("menu");startAddMenu(formatDateKey(new Date()),"dinner");if(editingMenuDraft){editingMenuDraft.name=dish;editingMenuDraft.nutrition=parseAiNutrition(text);renderMenu();}});actions.append(regen, report, read, good, toMenu);
         message.appendChild(actions);
       }
       if (showFallback) {
@@ -4937,6 +5021,7 @@ const RECIPE_ADDITIONS = [
         requested: Boolean(row.requested),
         memo: row.memo || "",
         cookpadUrl: row.cookpad_url || "",
+        nutrition: row.nutrition || null,
         version: Number(row.version || 1),
         updatedAt: row.updated_at || ""
       };
@@ -5423,7 +5508,7 @@ const RECIPE_ADDITIONS = [
         if (state.activeGroupId) {
           const groupId = encodeURIComponent(state.activeGroupId);
           const [menuRows, shoppingRows] = await Promise.all([
-            restTablePaged("menu_items", "select=id,group_id,menu_date,meal_slot,recipe_id,dish_name,servings,requested,memo,cookpad_url,version,created_at,updated_at&group_id=eq." + groupId + "&order=menu_date.asc,created_at.asc,id.asc", 200),
+            restTablePaged("menu_items", "select=id,group_id,menu_date,meal_slot,recipe_id,dish_name,servings,requested,memo,cookpad_url,nutrition,version,created_at,updated_at&group_id=eq." + groupId + "&order=menu_date.asc,created_at.asc,id.asc", 200),
             restTablePaged("shopping_items", "select=id,group_id,ingredient_id,ingredient_name,quantity,unit,checked,version,created_at,updated_at&group_id=eq." + groupId + "&order=checked.asc,created_at.asc,id.asc", 200)
           ]);
           if (isStaleFetch()) { groupSyncQueued = true; return; }
@@ -5610,6 +5695,7 @@ const RECIPE_ADDITIONS = [
         requested: Boolean(entry.requested),
         memo: entry.memo || "",
         cookpad_url: entry.cookpadUrl || "",
+        nutrition: entry.nutrition || null,
         updated_by: groupData.user ? groupData.user.id : null
       };
     }
@@ -7290,7 +7376,7 @@ const RECIPE_ADDITIONS = [
           ].join(" "));
           if (!searchText.includes(search)) return false;
         }
-        if (recipeFilters.genre && meta.genre !== recipeFilters.genre) return false;
+        if (recipeFilters.genre && meta.genre !== recipeFilters.genre && !recipeCategories(recipe).includes(recipeFilters.genre)) return false;
         if (recipeFilters.method && meta.method !== recipeFilters.method) return false;
         if (recipeFilters.time === "15" && meta.minutes > 15) return false;
         if (recipeFilters.time === "30" && meta.minutes > 30) return false;
@@ -7591,6 +7677,8 @@ const RECIPE_ADDITIONS = [
       detail.appendChild(haveMissing);
 
       detail.appendChild(renderNutrition(nutrition));
+      const ra = recipeAllergens(recipe);
+      detail.appendChild(createElement("p", "small", "カテゴリー：" + recipeCategories(recipe).join("、") + "／アレルゲン：" + (ra.contains.length ? ra.contains.join("、") : "材料名からは確認できません") + (ra.unknown ? "（加工品など不明な材料を含むため、表示を確認してください）" : "")));
 
       const actions = createElement("div", "candidate-actions");
       const daySelect = document.createElement("select");
@@ -7791,7 +7879,8 @@ const RECIPE_ADDITIONS = [
         servings: String(draft.servings),
         requested: Boolean(draft.requested),
         memo: draft.memo,
-        cookpadUrl: draft.cookpadUrl || ""
+        cookpadUrl: draft.cookpadUrl || "",
+        nutrition: draft.nutrition || null
       });
     }
 
@@ -7830,7 +7919,8 @@ const RECIPE_ADDITIONS = [
         servings: state.servings,
         requested: false,
         memo: "",
-        cookpadUrl: ""
+        cookpadUrl: "",
+        nutrition: null
       });
     }
 
@@ -7919,10 +8009,10 @@ const RECIPE_ADDITIONS = [
           id: makeUuid(),
           dateKey: draft.dateKey,
           mealSlot: MEAL_LABELS[draft.mealSlot] ? draft.mealSlot : "dinner",
-          recipeId: null,
+          recipeId: (findRecipeByDishName(name) || {}).id || null,
           name,
           servings,
-          nutrition: null,
+          nutrition: normalizeStoredNutrition(draft.nutrition) || (findRecipeByDishName(name) ? calculateNutrition(findRecipeByDishName(name)) : null),
           requested: Boolean(draft.requested),
           memo: draft.memo,
           cookpadUrl: String(draft.cookpadUrl || "").trim()
@@ -7948,9 +8038,9 @@ const RECIPE_ADDITIONS = [
         savedEntry.requested = Boolean(draft.requested);
         savedEntry.memo = String(draft.memo || "").slice(0, 500);
         savedEntry.cookpadUrl = String(draft.cookpadUrl || "").trim();
-        savedEntry.nutrition = recipe
+        savedEntry.nutrition = normalizeStoredNutrition(draft.nutrition) || (recipe
           ? calculateNutrition(recipe)
-          : normalizeStoredNutrition(savedEntry.nutrition);
+          : (findRecipeByDishName(name) ? calculateNutrition(findRecipeByDishName(name)) : normalizeStoredNutrition(savedEntry.nutrition)));
       }
 
       if (isGroupMode()) {
@@ -8494,7 +8584,11 @@ const RECIPE_ADDITIONS = [
 
     function recipeHasAllergy(recipe) {
       const allergies = new Set(state.preferences.allergies);
-      return recipe.ingredients.some(([id]) => allergies.has(id));
+      if (recipe.ingredients.some(([id]) => allergies.has(id))) return true;
+      const allergenNames = new Set();
+      allergies.forEach(id => { const ing = INGREDIENT_BY_ID.get(id); if (ing) (ing.allergens || []).forEach(a => allergenNames.add(a)); });
+      if (!allergenNames.size) return false;
+      return recipeAllergens(recipe).contains.some(a => allergenNames.has(a));
     }
     function preferenceScore(recipe) {
       if (recipeHasAllergy(recipe)) return -100000;
@@ -10503,7 +10597,7 @@ const RECIPE_ADDITIONS = [
           select.appendChild(option);
         });
       };
-      addOptions(els.recipeGenreFilter, RECIPE_GENRES);
+      addOptions(els.recipeGenreFilter, [...RECIPE_GENRES, ...RECIPE_CATEGORIES40]);
       addOptions(els.recipeMethodFilter, RECIPE_METHODS);
       addOptions(els.recipeDifficultyFilter, RECIPE_DIFFICULTIES);
       const bind = (element, key) => {
