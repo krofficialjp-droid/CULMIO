@@ -971,7 +971,9 @@
     .auth-overlay { position:fixed; inset:0; z-index:200; overflow-y:auto; background:radial-gradient(circle at 88% 8%,rgba(217,45,32,.28),transparent 18rem),radial-gradient(circle at 8% 0%,rgba(126,231,160,.34),transparent 24rem),linear-gradient(160deg,#032f28,#075e4b 62%,#0b7a5c); }
     .auth-overlay[hidden], .auth-screen[hidden] { display:none !important; }
     .auth-screen { min-height:100dvh; width:min(100%,560px); margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; }
-    .auth-back { align-self:flex-start; min-height:44px; border:1px solid rgba(255,255,255,.35); border-radius:14px; background:rgba(255,255,255,.13); color:#fff; font-weight:900; padding:8px 14px; cursor:pointer; }
+    .onboarding { z-index:220; }
+    .auth-back { align-self:flex-start; min-height:44px; border:1px solid rgba(255,255,255,.72); border-radius:14px; background:rgba(3,47,40,.72); color:#fff; font-weight:900; padding:8px 14px; cursor:pointer; box-shadow:0 8px 22px rgba(0,0,0,.24); }
+    .auth-back[hidden] { display:none !important; }
     .auth-card {
       margin:auto 0; padding:26px 22px; border:1px solid rgba(255,255,255,.55); border-radius:30px;
       background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(235,248,239,.96));
@@ -995,6 +997,7 @@
     .auth-switch { display:flex; justify-content:center; align-items:center; gap:6px; margin-top:16px; color:var(--muted); }
     .auth-switch button { border:0; background:transparent; color:var(--accent-dark); font-weight:950; cursor:pointer; padding:8px 4px; }
     .auth-guest { margin-top:8px; }
+    .auth-onboarding { margin-top:2px; }
     body.auth-open, body.onboarding-open { overflow:hidden; }
     body.auth-open .bottom-bar { display:none; }
     .app-list { display:grid; gap:8px; margin:14px 0; }
@@ -1163,6 +1166,7 @@
         <button class="text-button" type="button" data-auth-open="reset">パスワードを忘れた</button>
         <div class="auth-switch"><span>はじめての方は</span><button type="button" data-auth-open="signup">新規登録</button></div>
         <button class="text-button auth-guest" type="button" data-auth-guest>ゲストで使う</button>
+        <button class="text-button auth-onboarding" id="auth-onboarding-open" type="button">CULMIOの使い方を見る</button>
       </div>
     </section>
 
@@ -3676,6 +3680,24 @@ const RECIPE_ADDITIONS = [
     let authReturnScreen = "home";
     let authPendingEmail = "";
     let authSubmitting = false;
+    let authIsInitial = false;
+    let authEntryMode = "login";
+    let authCurrentMode = "login";
+
+    function updateAuthOnboardingEntry() {
+      const button = document.getElementById("auth-onboarding-open");
+      if (!button) return;
+      let done = false;
+      try { done = localStorage.getItem("culmio-onboarding-v1") === "done"; } catch (error) {}
+      button.hidden = done;
+    }
+    function updateAuthBackButtons() {
+      document.querySelectorAll("[data-auth-screen]").forEach(screen => {
+        const back = screen.querySelector("[data-auth-back]");
+        if (!back) return;
+        back.hidden = authIsInitial && (screen.dataset.authScreen === "login" || screen.dataset.authScreen === "new-password");
+      });
+    }
 
     function setAuthError(mode, message) {
       const el = document.getElementById("auth-" + mode + "-error");
@@ -3689,22 +3711,38 @@ const RECIPE_ADDITIONS = [
       el.textContent = message || "";
       el.hidden = !message;
     }
-    function openAuth(mode, returnScreen) {
-      if (returnScreen) authReturnScreen = returnScreen;
-      else if (typeof currentScreen === "string" && currentScreen) authReturnScreen = currentScreen;
+    function openAuth(mode, returnScreen, options = {}) {
       const overlay = document.getElementById("auth-overlay");
+      const wasOpen = !overlay.hidden;
+      if (!wasOpen) {
+        authReturnScreen = returnScreen || (typeof currentScreen === "string" && currentScreen ? currentScreen : "home");
+        authIsInitial = Boolean(options.initial);
+        authEntryMode = mode;
+      } else if (options.initial) {
+        authIsInitial = true;
+        authReturnScreen = returnScreen || "home";
+      }
+      authCurrentMode = mode;
       overlay.hidden = false;
       document.body.classList.add("auth-open");
       document.querySelectorAll("[data-auth-screen]").forEach(screen => {
         screen.hidden = screen.dataset.authScreen !== mode;
       });
+      updateAuthBackButtons();
+      updateAuthOnboardingEntry();
       ["login","signup","reset","verify","new-password"].forEach(name => setAuthError(name, ""));
-      const first = overlay.querySelector('[data-auth-screen="' + mode + '"] input');
-      window.setTimeout(() => { if (first) first.focus(); }, 30);
+      if (options.focus !== false) {
+        const first = overlay.querySelector('[data-auth-screen="' + mode + '"] input');
+        window.setTimeout(() => { if (first) first.focus(); }, 30);
+      }
     }
     function closeAuth(destination) {
       document.getElementById("auth-overlay").hidden = true;
       document.body.classList.remove("auth-open");
+      authIsInitial = false;
+      authEntryMode = "login";
+      authCurrentMode = "login";
+      updateAuthBackButtons();
       ["auth-login-password","auth-signup-password","auth-signup-password-confirm","auth-new-password","auth-new-password-confirm"]
         .forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
       if (destination !== null) showScreen(destination || authReturnScreen || "home", { instant: true });
@@ -7403,6 +7441,7 @@ const RECIPE_ADDITIONS = [
     let screenStack = [];
     let onboardingIndex = 0;
     let onboardingReturnScreen = "home";
+    let onboardingReturnToAuth = false;
 
     function showScreen(screen, options = {}) {
       const nextScreen = SCREEN_BY_TARGET[screen] || screen || "home";
@@ -7563,19 +7602,28 @@ const RECIPE_ADDITIONS = [
       document.getElementById("onboarding-next").hidden = onboardingIndex === slides.length - 1;
       document.getElementById("onboarding-skip").hidden = onboardingIndex === slides.length - 1;
     }
-    function openOnboarding(returnScreen = currentScreen) {
+    function openOnboarding(returnScreen = currentScreen, returnToAuth = false) {
       onboardingReturnScreen = returnScreen || "home";
+      onboardingReturnToAuth = Boolean(returnToAuth);
       onboardingIndex = 0;
       document.getElementById("onboarding").hidden = false;
       document.body.classList.add("onboarding-open");
       renderOnboarding();
       document.getElementById("onboarding-next").focus();
     }
-    function closeOnboarding(destination = onboardingReturnScreen, targetId = "") {
+    function closeOnboarding(destination = onboardingReturnScreen, targetId = "", options = {}) {
       try { localStorage.setItem(ONBOARDING_KEY, "done"); } catch (error) {}
       document.getElementById("onboarding").hidden = true;
       document.body.classList.remove("onboarding-open");
-      showScreen(destination || "home", { targetId, instant: true, replace: true });
+      const returnToAuth = onboardingReturnToAuth;
+      onboardingReturnToAuth = false;
+      updateAuthOnboardingEntry();
+      if (returnToAuth && !options.exitAuth) {
+        openAuth("login", "home", { initial: true, focus: false });
+        return;
+      }
+      if (options.exitAuth) closeAuth(destination || "home");
+      else showScreen(destination || "home", { targetId, instant: true, replace: true });
     }
     function setupScreenNavigation() {
       document.addEventListener("click", event => {
@@ -7588,7 +7636,11 @@ const RECIPE_ADDITIONS = [
         const authBack = event.target.closest("[data-auth-back]");
         if (authBack) {
           event.preventDefault();
-          closeAuth(authReturnScreen || "home");
+          if (authIsInitial && authCurrentMode !== "login" && authCurrentMode !== "new-password") {
+            openAuth("login", "home", { initial: true, focus: false });
+          } else {
+            closeAuth(authReturnScreen || "home");
+          }
           return;
         }
         const authGuest = event.target.closest("[data-auth-guest]");
@@ -7643,26 +7695,33 @@ const RECIPE_ADDITIONS = [
         onboardingIndex = Math.max(0, onboardingIndex - 1);
         renderOnboarding();
       });
-      document.getElementById("onboarding-skip").addEventListener("click", () => closeOnboarding("home"));
+      document.getElementById("onboarding-skip").addEventListener("click", () => closeOnboarding());
       document.getElementById("onboarding-guest").addEventListener("click", () => {
-        closeOnboarding("home");
+        closeOnboarding("home", "", { exitAuth: true });
         setStatus("ゲストモードです。ログインしなくても使えます。");
       });
       document.getElementById("onboarding-login").addEventListener("click", () => {
         try { localStorage.setItem(ONBOARDING_KEY, "done"); } catch (error) {}
         document.getElementById("onboarding").hidden = true;
         document.body.classList.remove("onboarding-open");
-        showScreen("home", { instant: true, replace: true });
-        openAuth("login", "home");
+        const returnToAuth = onboardingReturnToAuth;
+        onboardingReturnToAuth = false;
+        updateAuthOnboardingEntry();
+        if (!returnToAuth) showScreen("home", { instant: true, replace: true });
+        openAuth("login", "home", returnToAuth ? { initial: true, focus: false } : {});
       });
       document.getElementById("onboarding-signup").addEventListener("click", () => {
         try { localStorage.setItem(ONBOARDING_KEY, "done"); } catch (error) {}
         document.getElementById("onboarding").hidden = true;
         document.body.classList.remove("onboarding-open");
-        showScreen("home", { instant: true, replace: true });
-        openAuth("signup", "home");
+        const returnToAuth = onboardingReturnToAuth;
+        onboardingReturnToAuth = false;
+        updateAuthOnboardingEntry();
+        if (!returnToAuth) showScreen("home", { instant: true, replace: true });
+        openAuth("signup", "home", returnToAuth ? { initial: true } : {});
       });
       document.getElementById("onboarding-replay").addEventListener("click", () => openOnboarding(currentScreen));
+      document.getElementById("auth-onboarding-open").addEventListener("click", () => openOnboarding("home", true));
     }
 
     function renderAll() {
@@ -7689,21 +7748,15 @@ const RECIPE_ADDITIONS = [
     setupScreenNavigation();
     const authCallbackType = parseAuthCallback();
     renderAll();
-    const initialTargetId = decodeURIComponent(location.hash.replace(/^#/, ""));
-    const initialTarget = initialTargetId ? document.getElementById(initialTargetId) : null;
-    const initialScreenElement = initialTarget ? initialTarget.closest("[data-screen]") : null;
-    showScreen(initialScreenElement ? initialScreenElement.dataset.screen : (SCREEN_BY_TARGET[initialTargetId] || "home"),
-      { targetId: initialTargetId, instant: true, replace: true });
-    let onboardingDone = false;
-    try { onboardingDone = localStorage.getItem(ONBOARDING_KEY) === "done"; } catch (error) {}
+    showScreen("home", { instant: true, replace: true });
     if (authCallbackType === "recovery") {
-      openAuth("new-password", "account");
+      openAuth("new-password", "home", { initial: true, focus: false });
       if (groupSession && state.groupConfig.url) fetchGroupData({ force: true });
     } else if (authCallbackType) {
       setStatus("メール認証が完了しました。");
       if (groupSession && state.groupConfig.url) fetchGroupData({ force: true });
-    } else if (!onboardingDone) {
-      openOnboarding(currentScreen);
+    } else if (!groupSession) {
+      openAuth("login", "home", { initial: true, focus: false });
     }
     window.setTimeout(() => {
       const splash = document.getElementById("splash");
