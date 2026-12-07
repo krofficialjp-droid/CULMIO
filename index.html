@@ -1651,6 +1651,7 @@
             <button type="button" data-ai-example="1週間分の献立を提案して">1週間献立</button>
           </div>
           <div class="ai-chat" id="ai-chat" aria-live="polite" aria-label="AIシェフとの会話"></div>
+          <div class="group-actions"><button class="button secondary" id="ai-new-chat" type="button">新しい会話</button><button class="button secondary" id="ai-delete-history" type="button">履歴を削除</button><button class="button secondary" id="ai-voice" type="button">音声入力</button><label class="button secondary">食材写真<input id="ai-image" type="file" accept="image/*" capture="environment" hidden></label></div><p class="small" id="ai-image-status"></p>
           <form class="ai-form" id="ai-form">
             <label>質問<textarea id="ai-input" maxlength="1000" placeholder="料理の相談だけ入力できます。例：鶏肉と玉ねぎで、15分くらいで作れる夕飯は？"></textarea></label>
             <button class="button" id="ai-send" type="submit">AIシェフに聞く</button>
@@ -4412,7 +4413,9 @@ const RECIPE_ADDITIONS = [
           if (body) body.value = "AIシェフの回答について\n質問：" + lastAiQuestion + "\n気になった点：";
           if (body) body.focus();
         });
-        actions.append(regen, report);
+        const read=document.createElement("button");read.className="button secondary";read.type="button";read.textContent="読み上げ";read.addEventListener("click",()=>{if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text));}});
+        const good=document.createElement("button");good.className="button secondary";good.type="button";good.textContent="役に立った";good.addEventListener("click",()=>{good.textContent="ありがとう";});
+        actions.append(regen, report, read, good);
         message.appendChild(actions);
       }
       if (showFallback) {
@@ -4511,7 +4514,7 @@ const RECIPE_ADDITIONS = [
           body: JSON.stringify({
             message: text,
             context: buildAiContext(),
-            history: aiChatHistory.slice(-6)
+            history: aiChatHistory.slice(-6), image: window.__culmioAiImage || null
           })
         });
         const answer = data && typeof data.answer === "string" ? data.answer.trim() : "";
@@ -4522,7 +4525,7 @@ const RECIPE_ADDITIONS = [
           { role: "user", text },
           { role: "assistant", text: answer.slice(0, 1000) }
         );
-        aiChatHistory = aiChatHistory.slice(-6);
+        aiChatHistory = aiChatHistory.slice(-12); try{localStorage.setItem("culmio-ai-history",JSON.stringify(aiChatHistory));}catch(_){} window.__culmioAiImage=null;
         const remaining = document.getElementById("ai-remaining");
         if (remaining && Number.isFinite(Number(data.remaining))) {
           remaining.textContent = "今日あと" + Math.max(0, Number(data.remaining)) + "回";
@@ -11446,5 +11449,12 @@ window.addEventListener('offline',function(){var e=document.getElementById('stat
 window.addEventListener('online',function(){var e=document.getElementById('status');if(e)e.textContent='オンラインに戻りました。同期を再開します。';});
 </script><script>
 document.getElementById('change-history-search')?.addEventListener('input',function(){if(typeof renderChangeHistory==='function')renderChangeHistory();});
+</script><script>
+(function(){var chat=document.getElementById('ai-chat');try{JSON.parse(localStorage.getItem('culmio-ai-history')||'[]').forEach(function(m){var d=document.createElement('div');d.className='ai-message '+(m.role==='assistant'?'assistant':'user');d.textContent=m.text;chat.appendChild(d);});}catch(e){}
+document.getElementById('ai-new-chat')?.addEventListener('click',function(){chat.innerHTML='';localStorage.removeItem('culmio-ai-history');});
+document.getElementById('ai-delete-history')?.addEventListener('click',function(){if(confirm('AI会話履歴を削除しますか？')){chat.innerHTML='';localStorage.removeItem('culmio-ai-history');}});
+document.getElementById('ai-voice')?.addEventListener('click',function(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('この端末では音声入力を使えません');return;}var r=new R();r.lang='ja-JP';r.onresult=function(e){document.getElementById('ai-input').value=e.results[0][0].transcript;};r.start();});
+document.getElementById('ai-image')?.addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;if(f.size>2000000){alert('写真は2MB以下にしてください');return;}var rd=new FileReader();rd.onload=function(){window.__culmioAiImage={mime:f.type,data:String(rd.result).split(',')[1]};document.getElementById('ai-image-status').textContent='写真を選びました。質問を送ると食材候補を推測します。在庫登録前に確認してください。';document.getElementById('ai-input').value='この写真の食材候補と、作れる料理を提案して';};rd.readAsDataURL(f);});
+})();
 </script></body>
 </html>
