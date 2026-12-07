@@ -4481,7 +4481,7 @@ const RECIPE_ADDITIONS = [
       if (status === 504 || code === "ai_timeout") {
         return "AIシェフの回答が間に合いませんでした。少し待って試してください。";
       }
-      return friendlyErrorMessage(error, "AIシェフが答えられませんでした。少し待って試してください。");
+      return friendlyErrorMessage(error, "AIシェフが答えられませんでした。少し待って試してください。") + (code||status ? "（"+(code||status)+"）" : "");
     }
     let lastAiQuestion = "";
     async function sendAiQuestion(question) {
