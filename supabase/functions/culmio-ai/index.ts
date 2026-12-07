@@ -26,6 +26,7 @@ type InventoryItem = {
 type AiContext = {
   servings: number;
   inventory: InventoryItem[];
+  registeredRecipes: { name: string; ingredients: string[] }[];
   allergies: string[];
   dislikes: string[];
   favoriteGenres: string[];
@@ -147,8 +148,15 @@ function sanitizeContext(value: unknown): AiContext {
     });
   }
 
+  const rawRecipes = Array.isArray(context.registeredRecipes) ? context.registeredRecipes.slice(0, 8) : [];
+  const registeredRecipes = rawRecipes.flatMap((raw) => {
+    const item = asObject(raw);
+    const name = cleanText(item.name, 60);
+    return name ? [{ name, ingredients: cleanStringList(item.ingredients, 12) }] : [];
+  });
   const servings = Number(context.servings);
   return {
+    registeredRecipes,
     servings: Number.isFinite(servings)
       ? Math.min(20, Math.max(1, Math.round(servings)))
       : 2,
@@ -250,7 +258,7 @@ function buildPrompt(message: string, context: AiContext): string {
     "料理提案に使ってよい情報（JSON）:",
     JSON.stringify(context),
     "",
-    "回答は、提案理由を短く示し、料理名、材料、不足材料、手順を分かりやすくまとめてください。",
+    "registeredRecipesはアプリに登録済みの料理候補です。登録外の料理をデータベースに存在するように言わないでください。AIが考えた料理は『AI生成』と明示してください。回答は、提案理由を短く示し、料理名、材料、不足材料、手順を分かりやすくまとめてください。",
   ].join("\n");
 }
 
