@@ -1,0 +1,7 @@
+# テスト環境専用。コピーして .env.test を作り、テスト専用プロジェクトの値を入れる。
+# .env.test は .gitignore 対象。本番の値を絶対に入れない。
+# ローカルSupabaseの場合は CULMIO_TEST_PROJECT_REF=local とし、
+# ALLOWLIST にも local を入れる。
+CULMIO_TEST_PROJECT_REF=
+CULMIO_TEST_PROJECT_ALLOWLIST=
+CULMIO_TEST_DB_URL=

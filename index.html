@@ -1666,7 +1666,7 @@
       <section id="preferences" class="screen" data-screen="settings" aria-labelledby="preferences-title">
         <div class="screen-head"><button class="screen-back" type="button" data-go="mypage" aria-label="マイページへ戻る">‹</button><h2 id="preferences-title">設定</h2></div>
         <p class="section-lead">好みや表示を自分に合わせられます。変更は自動で保存されます。</p>
-        <p class="notice">アレルギー食材を含む料理は候補から外します。アレルゲン判定は安全率ではありません。加工品・調味料など不明なものは安全と扱わず、商品ラベル・メーカー情報を必ず確認してください。</p>
+        <p class="notice">アレルギー食材を含む料理は候補から外します。アレルゲンは「含有確認済み（出典あり）／含有可能性あり（食材名判定）／未確認／非含有確認済み（対象商品・出典あり）」の4状態で管理します。現在は出典付き確認・非含有確認は未収録で、食材名判定は確定情報ではありません。判定は安全率ではなく、加工品・調味料など不明なものは安全と扱わず、商品ラベル・メーカー情報を必ず確認してください。交差接触（製造ライン等）も未確認です。</p>
         <div class="settings-grid">
           <label class="settings-field">アレルギー食材を追加<select id="allergy-ingredient"></select></label>
           <label class="settings-field">苦手な食材を追加<select id="dislike-ingredient"></select></label>
@@ -1698,6 +1698,19 @@
           <div class="group-actions">
             <button class="button secondary" type="button" data-go="ai-chef">AIシェフを開く</button>
             <button class="button secondary" id="ai-consent-revoke" type="button" hidden>同意を取り消す</button>
+          </div>
+        </div>
+        <h3 class="settings-group-title">CULMIO ADMIN CENTER（準備中）</h3>
+        <div class="ai-consent-setting">
+          <strong>食材712件・レシピ330件のデータ管理</strong>
+          <span class="small">管理者権限は画面の表示では与えられません。サーバー側で確認できた管理者だけが将来編集できます。一般ユーザーがマスターデータを書き換えることはできません。書き込み機能は、サーバー側検証・監査ログ・バックアップ復元の確認が終わるまで無効です。</span>
+          <span class="small" id="admin-dashboard-local">この端末の登録データを確認中…</span>
+          <span class="small">サーバー側の情報（ユーザー数・AIシェフ利用状況・エラー・API利用・稼働状況・通知配信・サポート・データ更新）は未接続です。仮の数字は表示しません。</span>
+          <span class="small" id="admin-role-status" role="status">管理者権限は未確認です。</span>
+          <div class="group-actions">
+            <button class="button secondary" id="admin-check-role" type="button">管理者権限をサーバーで確認</button>
+            <button class="button secondary" type="button" disabled>食材・レシピを編集（書き込み未開放）</button>
+            <button class="button secondary" type="button" disabled>出典・確認日を編集（書き込み未開放）</button>
           </div>
         </div>
         <h3 class="settings-group-title">その他</h3>
@@ -3490,7 +3503,9 @@ const RECIPE_ADDITIONS = [
     RECIPES.push(...RECIPE_ADDITIONS);
 
     const RECIPE_BY_ID = new Map(RECIPES.map(recipe => [recipe.id, recipe]));
-    RECIPES.forEach(recipe => { recipe.stepsStatus = recipe.stepsStatus || "generated"; recipe.detailMeta = recipe.detailMeta || { englishName: "", prepMinutes: null, tools: "", heat: "", temperature: "", storage: "", freezing: "unknown", source: "", verifiedAt: "" }; });
+    // FINAL MASTER PHASE D: all 330 recipes machine-checked 2026-12-08 (refs/amounts/nutrition/allergen/heating-note presence).
+    // Machine check alone never promotes to reviewed/verified; actual cooking verification is still pending.
+    RECIPES.forEach(recipe => { recipe.stepsStatus = recipe.stepsStatus || "generated"; recipe.verification = recipe.verification || { status: "generated", machineCheckedAt: "2026-12-08", scope: "材料参照・分量形式・栄養計算・アレルゲン4状態・加熱注意の有無", cookingVerified: false }; recipe.detailMeta = recipe.detailMeta || { englishName: "", prepMinutes: null, tools: "", heat: "", temperature: "", storage: "", freezing: "unknown", source: "", verifiedAt: "" }; });
 
     const RECIPE_GENRES = ["ごはん・丼", "麺", "パン・粉もの", "主菜", "副菜", "汁物", "デザート"];
     const RECIPE_METHODS = ["炒める", "煮る", "焼く", "揚げる", "蒸す", "和える", "茹でる", "混ぜる"];
@@ -3498,8 +3513,8 @@ const RECIPE_ADDITIONS = [
     // FOOD MASTER PHASE 2: allergens (name/category based, unknown stays unknown), 40 categories, ingredient meta fields
     const ALLERGEN_DEFS = [
       ["卵", /卵|ピータン|マヨネーズ/],
-      ["乳", /牛乳|低脂肪乳|無脂肪乳|生クリーム|バター|チーズ|ヨーグルト|練乳|スキムミルク|サワークリーム|モッツァレラ|チェダー|カマンベール|ゴーダ/],
-      ["小麦", /小麦|強力粉|薄力粉|中力粉|うどん|パスタ|スパゲ|そうめん|焼きそば|ラーメン|パン粉|食パン|フランスパン|クロワッサン|餃子の皮|春巻きの皮|ワンタンの皮|天ぷら粉|お好み焼き粉|ホットケーキミックス/],
+      ["乳", /牛乳|低脂肪乳|無脂肪乳|生クリーム|バター|チーズ|ヨーグルト|練乳|スキムミルク|サワークリーム|モッツァレラ|チェダー|カマンベール|ゴーダ|アイスクリーム|乳酸菌飲料/],
+      ["小麦", /小麦|強力粉|薄力粉|中力粉|うどん|パスタ|スパゲ|そうめん|焼きそば|ラーメン|パン粉|食パン|フランスパン|クロワッサン|餃子の皮|春巻きの皮|ワンタンの皮|天ぷら粉|お好み焼き粉|ホットケーキミックス|中華麺|マカロニ|ベーグル|ロールパン|全粒粉パン|ライ麦パン|ピザ生地|冷凍餃子|冷凍シュウマイ/],
       ["そば", /そば|蕎麦/],
       ["落花生", /落花生|ピーナッツ/],
       ["えび", /えび|エビ|海老/],
@@ -3511,45 +3526,259 @@ const RECIPE_ADDITIONS = [
       ["魚介", /魚|鮭|さば|鯖|あじ|鯵|いわし|鰯|さんま|秋刀魚|ぶり|鰤|たい|鯛|たら|鱈|かつお|鰹|うなぎ|鰻|あなご|穴子|いか|イカ|たこ|タコ|貝|あさり|しじみ|はまぐり|ほたて|牡蠣|かき|さざえ|あわび|うに|いくら|たらこ|明太子|しらす|ちりめん|かつお節|煮干し|ツナ|まぐろ|マグロ|サーモン|はまち|かんぱち|ひらめ|かれい|さわら|にしん|ししゃも|ほっけ|きす|すずき|ふぐ|あゆ|わかさぎ|白子|からすみ|なまこ|ほや|くらげ|数の子|筋子|キャビア|魚卵|かまぼこ|ちくわ|はんぺん|さつま揚げ/]
     ];
     const ALLERGEN_UNKNOWN_CATEGORIES = new Set(["加工品・漬物", "香辛料・ソース", "缶詰・乾物", "調味料"]);
+    // FINAL MASTER PHASE C: 4 allergen states. Name inference is "possible", never source-confirmed.
+    // confirmed_present / confirmed_absent require target + evidence + https source URL + verified date.
+    const ALLERGEN_STATUS_LABELS = {
+      confirmed_present: "含有確認済み（出典あり）",
+      possible: "含有可能性あり（食材名判定・出典未確認）",
+      unknown: "未確認",
+      confirmed_absent: "非含有確認済み（対象商品・出典あり）"
+    };
+    function allergenRecordIsSourceBacked(record) {
+      return Boolean(record && /^https:\/\//.test(record.sourceUrl || "") &&
+        /^\d{4}-\d{2}-\d{2}$/.test(record.verifiedAt || "") && record.evidence && record.target);
+    }
+    function normalizeAllergenRecord(record) {
+      // Quality gate: a confirmed state without a source is downgraded, never displayed as confirmed.
+      if ((record.status === "confirmed_present" || record.status === "confirmed_absent") && !allergenRecordIsSourceBacked(record)) {
+        return { ...record, status: record.status === "confirmed_present" ? "possible" : "unknown", basis: "downgraded_no_source" };
+      }
+      return record;
+    }
+    // Product-level record schema (manufacturer/label based). No records collected yet; never infer from ingredient name.
+    const ALLERGEN_PRODUCT_RECORD_FIELDS = ["ingredientId", "productName", "manufacturer", "ingredientsLabel", "allergen", "status", "crossContact", "sourceUrl", "verifiedAt", "recheckBy", "evidence", "history"];
     INGREDIENTS.forEach(ingredient => {
       const cleanName = ingredient.name.replace(/【[^】]*】/g, "");
       ingredient.allergens = ALLERGEN_DEFS.filter(([, pattern]) => pattern.test(cleanName)).map(([name]) => name);
       ingredient.allergenUnknown = ALLERGEN_UNKNOWN_CATEGORIES.has(ingredient.category);
-      // PHASE 3: present only when name clearly indicates it; never infer absent.
-      ingredient.allergenInfo = ALLERGEN_DEFS.map(([name]) => ({
+      ingredient.allergenInfo = ALLERGEN_DEFS.map(([name]) => normalizeAllergenRecord({
+        ingredientId: ingredient.id,
         allergen: name,
-        status: ingredient.allergens.includes(name) ? "present" : "unknown",
-        evidenceSource: ingredient.allergens.includes(name) ? "食材名からの判定（出典資料なし）" : "",
-        sourceUrl: "", verifiedAt: "", confidence: ingredient.allergens.includes(name) ? "name-only" : "unknown",
+        status: ingredient.allergens.includes(name) ? "possible" : "unknown",
+        basis: ingredient.allergens.includes(name) ? "name_inference" : "none",
+        target: "", productName: "", manufacturer: "", ingredientsLabel: "",
+        evidence: ingredient.allergens.includes(name) ? "食材名からの判定（出典資料なし・確定ではない）" : "",
+        sourceUrl: "", verifiedAt: "", recheckBy: "", history: [],
         crossContact: "unknown"
       }));
       ingredient.nutritionKind = ingredient.nutrition && Number.isFinite(ingredient.nutrition.kcal) ? "estimated" : "unknown";
       ingredient.nutritionSource = ingredient.nutritionKind === "estimated" ? "出典未記録の100gあたり概算" : "";
       // PHASE 4 provenance: official only with verified food number/source/date (none recorded yet).
       ingredient.nutritionProvenance = { kind: ingredient.nutritionKind, foodNumber: "", sourceName: "", sourceUrl: "", verifiedAt: "", basis: "100g", foodState: "不明", ediblePart: "不明" };
+      // PHASE 5: MEXT matching state. exact_match only after food number/state/edible part verified; none verified yet.
+      ingredient.nutritionMatch = { status: "unknown", candidateFoodNumber: "", candidateName: "", candidateState: "", sourceName: "文部科学省 食品成分データベース", sourceUrl: "https://fooddb.mext.go.jp/", checkedAt: "" };
+      // PHASE C: product-level allergen records use ALLERGEN_PRODUCT_RECORD_FIELDS. None collected yet (0件).
+      ingredient.allergenProducts = [];
       ingredient.meta = { englishName: "", season: "", storage: "", origin: "", ediblePart: "", variety: "", part: "", processedState: "", description: "", source: "", verifiedAt: "" };
     });
+    // PHASE 6: controlled verification of 50 basic ingredients against MEXT food database (checked 2026-12-08 JST).
+    // Candidates below were confirmed on official detail pages, but CULMIO names do not specify variety/part/state
+    // enough for exact_match, so they stay possible_match and are NOT official. Estimated values are preserved.
+    const PHASE6_TARGET_IDS = ["rice","brown-rice","mochi-rice","somen","hiyamugi","chinese-noodles","ramen-noodles","pasta","flour","rice-flour","potato-starch","breadcrumbs","buckwheat-flour","oats","barley","wakame","soybeans","egg","milk","potato","onion","carrot","cabbage","spinach","tomato","cucumber","eggplant","pepper","daikon","hakusai","moyashi","apple","banana","mikan","tofu","natto","edamame","shiitake","shimeji","sweet-potato","satoimo","nagaimo","konnyaku","shirataki","komatsuna","lettuce","broccoli","kabocha","renkon","gobo"];
+    const PHASE6_CANDIDATES = {
+      "egg": { candidateFoodNumber: "12004", candidateName: "卵類/鶏卵/全卵/生", candidateState: "全卵・生（CULMIOは状態未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=12_12004_7", candidateNutritionPer100g: { kcal: 142, protein: 12.2, fat: 10.2, carbs: 0.4, fiber: 0, salt: 0.4, sodiumMg: 140, potassiumMg: 130, calciumMg: 46, ironMg: 1.5 } },
+      "rice": { candidateFoodNumber: "01088", candidateName: "穀類/こめ/［水稲めし］/精白米/うるち米", candidateState: "水稲めし・精白米・うるち米（CULMIOは品種未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01088_7&MODE=0&TYPE=print&WEIGHT=100", candidateNutritionPer100g: { kcal: 156, protein: 2.5, fat: 0.3, carbs: 37.1, fiber: 1.5, salt: 0, sodiumMg: 1, potassiumMg: 29, calciumMg: 3, ironMg: 0.1 } },
+      "potato": { candidateFoodNumber: "02017", candidateName: "いも及びでん粉類/＜いも類＞/じゃがいも/塊茎/皮なし/生", candidateState: "塊茎・皮なし・生（CULMIOは皮・状態未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_02017_7", candidateNutritionPer100g: { kcal: 59, protein: 1.8, fat: 0.1, carbs: 17.3, fiber: 8.9, salt: 0, sodiumMg: 1, potassiumMg: 410, calciumMg: 4, ironMg: 0.4 } },
+      "onion": { candidateFoodNumber: "06153", candidateName: "野菜類/（たまねぎ類）/たまねぎ/りん茎/生", candidateState: "りん茎・生（CULMIOは部位・状態未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06153_7", candidateNutritionPer100g: { kcal: 33, protein: 1.0, fat: 0.1, carbs: 8.4, fiber: 1.5, salt: 0, sodiumMg: 2, potassiumMg: 150, calciumMg: 17, ironMg: 0.3 } },
+      "milk": { candidateFoodNumber: "13003", candidateName: "乳類/＜牛乳及び乳製品＞/（液状乳類）/普通牛乳", candidateState: "普通牛乳（CULMIOは種類未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13003_10", candidateNutritionPer100g: { kcal: 61, protein: 3.3, fat: 3.8, carbs: 4.8, fiber: 0, salt: 0.1, sodiumMg: 41, potassiumMg: 150, calciumMg: 110, ironMg: 0 } },
+      "pasta": { candidateFoodNumber: "01063", candidateName: "穀類/こむぎ/［マカロニ・スパゲッティ類］/マカロニ・スパゲッティ/乾", candidateState: "乾（CULMIOは形状未指定。表示重量条件が100gでなかったため候補栄養値は未収録）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01063_7&MODE=0&WEIGHT=2023", candidateNutritionPer100g: null },
+      "wakame": { candidateFoodNumber: "09040", candidateName: "藻類/わかめ/乾燥わかめ/素干し", candidateState: "乾燥わかめ・素干し（CULMIOは乾燥方法未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=9_09040_7", candidateNutritionPer100g: { kcal: 172, protein: 14.4, fat: 2.6, carbs: 39.6, fiber: 29.8, salt: 16.2, sodiumMg: 6400, potassiumMg: 6000, calciumMg: 830, ironMg: 5.8 } },
+      "soybeans": { candidateFoodNumber: "04024", candidateName: "豆類/だいず/［全粒・全粒製品］/全粒/黄大豆/国産/ゆで", candidateState: "全粒・黄大豆・国産・ゆで（CULMIOは色・産地未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04024_7", candidateNutritionPer100g: { kcal: 163, protein: 14.8, fat: 9.8, carbs: 8.4, fiber: 8.5, salt: 0, sodiumMg: 1, potassiumMg: 530, calciumMg: 79, ironMg: 2.2 } }
+    };
+    PHASE6_TARGET_IDS.forEach(id => {
+      const ingredient = INGREDIENT_BY_ID.get(id);
+      if (!ingredient) return;
+      const candidate = PHASE6_CANDIDATES[id];
+      ingredient.nutritionMatch = candidate
+        ? { status: "possible_match", ...candidate, sourceName: "文部科学省 食品成分データベース（日本食品標準成分表（八訂）増補2023年）", checkedAt: "2026-12-08", basis: "可食部100gあたり（候補値・officialではない）" }
+        : { status: "unknown", candidateFoodNumber: "", candidateName: "", candidateState: "", candidateNutritionPer100g: null, sourceName: "文部科学省 食品成分データベース", sourceUrl: "https://fooddb.mext.go.jp/", checkedAt: "", basis: "" };
+    });
+    // PHASE 7: ingredient normalization. Existing ingredients stay as parents (712 kept);
+    // variations are metadata only (not new ingredients) and only for candidates confirmed on official MEXT pages.
+    // CULMIO names still do not specify variety/part/state, so all remain possible_match, never official.
+    const PHASE7_CANDIDATES = {
+      "cabbage": { candidateFoodNumber: "06061", candidateName: "野菜類/（キャベツ類）/キャベツ/結球葉/生", candidateState: "結球葉・生（CULMIOは部位・状態未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06061_6&MODE=0", candidateNutritionPer100g: { kcal: 23, protein: 1.2, fat: 0.1, carbs: 5.2, fiber: 1.8, salt: 0, sodiumMg: 5, potassiumMg: 190, calciumMg: 42, ironMg: 0.3 } },
+      "carrot": { candidateFoodNumber: "06214", candidateName: "野菜類/（にんじん類）/にんじん/根/皮なし/生", candidateState: "根・皮なし・生（CULMIOは皮・状態未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06214_7&MODE=0&TYPE=print&WEIGHT=100", candidateNutritionPer100g: { kcal: 32, protein: 0.7, fat: 0.2, carbs: 8.8, fiber: 2.8, salt: 0.1, sodiumMg: 24, potassiumMg: 300, calciumMg: 24, ironMg: 0.2 } },
+      "spinach": { candidateFoodNumber: "06267", candidateName: "野菜類/ほうれんそう/葉/通年平均/生", candidateState: "葉・通年平均・生（CULMIOは部位・収穫時期・状態未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06267_6&MODE=0&TYPE=print&WEIGHT=100", candidateNutritionPer100g: { kcal: 18, protein: 2.2, fat: 0.4, carbs: 3.1, fiber: 2.8, salt: 0, sodiumMg: 16, potassiumMg: 690, calciumMg: 49, ironMg: 2.0 } },
+      "tomato": { candidateFoodNumber: "06182", candidateName: "野菜類/（トマト類）/赤色トマト/果実/生", candidateState: "赤色・果実・生（CULMIOは色・部位・状態未指定）", sourceUrl: "http://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06182_6", candidateNutritionPer100g: { kcal: 20, protein: 0.7, fat: 0.1, carbs: 4.7, fiber: 1.0, salt: 0, sodiumMg: 3, potassiumMg: 210, calciumMg: 7, ironMg: 0.2 } },
+      "cucumber": { candidateFoodNumber: "06065", candidateName: "野菜類/きゅうり/果実/生", candidateState: "果実・生（CULMIOは部位・状態未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06065_7&MODE=0&WEIGHT=100&TYPE=print", candidateNutritionPer100g: { kcal: 13, protein: 1.0, fat: 0.1, carbs: 3.0, fiber: 1.1, salt: 0, sodiumMg: 1, potassiumMg: 200, calciumMg: 26, ironMg: 0.3 } },
+      "broccoli": { candidateFoodNumber: "06263", candidateName: "野菜類/ブロッコリー/花序/生", candidateState: "花序・生（CULMIOは部位・状態未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_06263_7", candidateNutritionPer100g: { kcal: 37, protein: 5.4, fat: 0.6, carbs: 6.6, fiber: 5.1, salt: 0, sodiumMg: 7, potassiumMg: 460, calciumMg: 50, ironMg: 1.3 } },
+      "apple": { candidateFoodNumber: "07148", candidateName: "果実類/りんご/皮なし/生", candidateState: "皮なし・生（CULMIOは皮・状態・品種未指定）", sourceUrl: "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=7_07148_7&MODE=0&WEIGHT=100&TYPE=print", candidateNutritionPer100g: { kcal: 53, protein: 0.1, fat: 0.2, carbs: 15.5, fiber: 1.4, salt: 0, sodiumMg: null, potassiumMg: 120, calciumMg: 3, ironMg: 0.1 } }
+    };
+    Object.entries(PHASE7_CANDIDATES).forEach(([id, candidate]) => {
+      const ingredient = INGREDIENT_BY_ID.get(id);
+      if (!ingredient) return;
+      ingredient.nutritionMatch = { status: "possible_match", ...candidate, sourceName: "文部科学省 食品成分データベース（日本食品標準成分表（八訂）増補2023年）", checkedAt: "2026-12-08", basis: "可食部100gあたり（候補値・officialではない）" };
+    });
+    // FINAL MASTER PHASE B: 50 basic ingredients checked against official MEXT detail pages (2026-12-08 JST).
+    // 49 confirmed as possible_match candidates; daikon detail page could not be fetched (429), so it stays unknown.
+    // CULMIO names do not specify variety/part/state enough for exact_match, so none are official. Estimated values preserved.
+    const PHASE_B_CANDIDATES = {
+      "bread": {"candidateFoodNumber": "01026", "candidateName": "穀類/こむぎ/［パン類］/角形食パン/食パン", "candidateState": "公式:角形食パン; CULMIO側:角形/山形・タイプ未指定", "englishName": "CEREALS/Common wheat/bread， white", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01026_6", "candidateNutritionPer100g": {"calciumMg": 22, "carbs": 46.4, "fat": 4.1, "fiber": 4.2, "ironMg": 0.5, "kcal": 248, "potassiumMg": 86, "protein": 8.9, "salt": 1.2, "sodiumMg": 470}},
+      "udon": {"candidateFoodNumber": "01038", "candidateName": "穀類/こむぎ/［うどん・そうめん類］/うどん/生", "candidateState": "公式:生; CULMIO側:生/ゆで/干し/半生未指定", "englishName": "CEREALS/Common wheat/\"Udon\" (thick wheat noodles)， uncooked", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=01_01038_6&MODE=0", "candidateNutritionPer100g": {"calciumMg": 18, "carbs": 56.8, "fat": 0.6, "fiber": 3.6, "ironMg": 0.3, "kcal": 249, "potassiumMg": 90, "protein": 6.1, "salt": 2.5, "sodiumMg": 1000}},
+      "soba": {"candidateFoodNumber": "01127", "candidateName": "穀類/そば/そば/生", "candidateState": "公式:生; CULMIO側:生/ゆで/干し/半生・配合未指定", "englishName": "CEREALS/Buckwheat/wet noodles， uncooked", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01127_7", "candidateNutritionPer100g": {"calciumMg": 18, "carbs": 54.5, "fat": 1.9, "fiber": 6.0, "ironMg": 1.4, "kcal": 271, "potassiumMg": 160, "protein": 9.8, "salt": 0, "sodiumMg": 1}},
+      "chicken-breast": {"candidateFoodNumber": "11219", "candidateName": "肉類/＜鳥肉類＞/にわとり/［若どり・主品目］/むね/皮つき/生", "candidateState": "公式:若どり・主品目/皮つき/生; CULMIO側:皮有無・若どり/親未指定", "englishName": "MEAT/Chicken/broiler， breast， meat with skin， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_11219_7", "candidateNutritionPer100g": {"calciumMg": 4, "carbs": 0.1, "fat": 5.9, "fiber": 0, "ironMg": 0.3, "kcal": 133, "potassiumMg": 340, "protein": 21.3, "salt": 0.1, "sodiumMg": 42}},
+      "chicken-thigh": {"candidateFoodNumber": "11221", "candidateName": "肉類/＜鳥肉類＞/にわとり/［若どり・主品目］/もも/皮つき/生", "candidateState": "公式:若どり・主品目/皮つき/生; CULMIO側:皮有無・若どり/親未指定", "englishName": "MEAT/Chicken/broiler， thigh， meat with skin， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11221_8", "candidateNutritionPer100g": {"calciumMg": 5, "carbs": 0, "fat": 14.2, "fiber": 0, "ironMg": 0.6, "kcal": 190, "potassiumMg": 290, "protein": 16.6, "salt": 0.2, "sodiumMg": 62}},
+      "pork-loin": {"candidateFoodNumber": "11123", "candidateName": "肉類/＜畜肉類＞/ぶた/［大型種肉］/ロース/脂身つき/生", "candidateState": "公式:大型種肉/脂身つき/生; CULMIO側:大型/中型・脂身有無未指定", "englishName": "MEAT/Pork/large type breed， loin， lean and fat， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11123_7", "candidateNutritionPer100g": {"calciumMg": 4, "carbs": 0.2, "fat": 19.2, "fiber": 0, "ironMg": 0.3, "kcal": 248, "potassiumMg": 310, "protein": 19.3, "salt": 0.1, "sodiumMg": 42}},
+      "pork-belly": {"candidateFoodNumber": "11129", "candidateName": "肉類/＜畜肉類＞/ぶた/［大型種肉］/ばら/脂身つき/生", "candidateState": "公式:大型種肉/脂身つき/生; CULMIO側:大型/中型・脂身状態未指定", "englishName": "MEAT/Pork/large type breed， belly， lean and fat， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_11129_7", "candidateNutritionPer100g": {"calciumMg": 3, "carbs": 0.1, "fat": 35.4, "fiber": 0, "ironMg": 0.6, "kcal": 366, "potassiumMg": 240, "protein": 14.4, "salt": 0.1, "sodiumMg": 50}},
+      "salmon": {"candidateFoodNumber": "10134", "candidateName": "魚介類/＜魚類＞/（さけ・ます類）/しろさけ/生", "candidateState": "公式:しろさけ/生; CULMIO側:魚種・皮有無・生/調理状態未指定", "englishName": "FISH, MOLLUSKS AND CRUSTACEANS/Fish/salmon and trout， chum salmon， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10134_7", "candidateNutritionPer100g": {"calciumMg": 14, "carbs": 0.1, "fat": 4.1, "fiber": 0, "ironMg": 0.5, "kcal": 124, "potassiumMg": 350, "protein": 22.3, "salt": 0.2, "sodiumMg": 66}},
+      "mackerel": {"candidateFoodNumber": "10154", "candidateName": "魚介類/＜魚類＞/（さば類）/まさば/生", "candidateState": "公式:まさば/生; CULMIO側:魚種・生/調理状態未指定", "englishName": "FISH, MOLLUSKS AND CRUSTACEANS/Fish/mackerel， chub mackerel*， raw［*Syn. mackerel］", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_10154_7", "candidateNutritionPer100g": {"calciumMg": 6, "carbs": 0.3, "fat": 16.8, "fiber": 0, "ironMg": 1.2, "kcal": 211, "potassiumMg": 330, "protein": 20.6, "salt": 0.3, "sodiumMg": 110}},
+      "banana": {"candidateFoodNumber": "07107", "candidateName": "果実類/バナナ/生", "candidateState": "公式:生; CULMIO側:品種・熟度未指定", "englishName": "FRUITS/Bananas/raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=07_07107_7", "candidateNutritionPer100g": {"calciumMg": 6, "carbs": 22.5, "fat": 0.2, "fiber": 1.1, "ironMg": 0.3, "kcal": 93, "potassiumMg": 360, "protein": 1.1, "salt": 0, "sodiumMg": null}},
+      "mikan": {"candidateFoodNumber": "07027", "candidateName": "果実類/（かんきつ類）/うんしゅうみかん/じょうのう/普通/生", "candidateState": "公式:じょうのう・普通・生; CULMIO未指定:品種、早生/普通、部位", "englishName": "FRUITS/Satsuma mandarins/segments， normal ripening type， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_07027_7&MODE=0", "candidateNutritionPer100g": {"calciumMg": 21, "carbs": 12.0, "fat": 0.1, "fiber": 1.0, "ironMg": 0.2, "kcal": 49, "potassiumMg": 150, "protein": 0.7, "salt": 0, "sodiumMg": 1}},
+      "tofu": {"candidateFoodNumber": "04032", "candidateName": "豆類/だいず/［豆腐・油揚げ類］/木綿豆腐", "candidateState": "公式:木綿豆腐; CULMIO未指定:木綿/絹ごし等の種類、凝固剤", "englishName": "PULSES/Soybeans/tofu， \"Momen-tofu\" (regular tofu)", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04032_10", "candidateNutritionPer100g": {"calciumMg": 93, "carbs": 1.5, "fat": 4.9, "fiber": 1.1, "ironMg": 1.5, "kcal": 73, "potassiumMg": 110, "protein": 7.0, "salt": 0, "sodiumMg": 9}},
+      "natto": {"candidateFoodNumber": "04046", "candidateName": "豆類/だいず/［納豆類］/糸引き納豆", "candidateState": "公式:糸引き納豆; CULMIO未指定:納豆の種類、たれの有無", "englishName": "PULSES/Soybeans/natto， \"Itohiki-natto\" (fermented whole soybean)", "sourceUrl": "http://fooddb.mext.go.jp/details/details.pl?ITEM_NO=04_04046_6", "candidateNutritionPer100g": {"calciumMg": 90, "carbs": 12.1, "fat": 10.0, "fiber": 9.5, "ironMg": 3.3, "kcal": 184, "potassiumMg": 660, "protein": 16.5, "salt": 0, "sodiumMg": 2}},
+      "eggplant": {"candidateFoodNumber": "06191", "candidateName": "野菜類/（なす類）/なす/果実/生", "candidateState": "公式:果実・生; CULMIO未指定:品種、皮むき有無、調理状態", "englishName": "VEGETABLES/Eggplant*/Japanese type， fruit， raw[*Syn. Aubergine]", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06191_6", "candidateNutritionPer100g": {"calciumMg": 18, "carbs": 5.1, "fat": 0.1, "fiber": 2.2, "ironMg": 0.3, "kcal": 18, "potassiumMg": 220, "protein": 1.1, "salt": 0, "sodiumMg": null}},
+      "pepper": {"candidateFoodNumber": "06245", "candidateName": "野菜類/（ピーマン類）/青ピーマン/果実/生", "candidateState": "公式:青ピーマン・果実・生; CULMIO未指定:色、調理状態", "englishName": "VEGETABLES/Sweet peppers/fruit， green， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06245_7&MODE=0", "candidateNutritionPer100g": {"calciumMg": 11, "carbs": 5.1, "fat": 0.2, "fiber": 2.3, "ironMg": 0.4, "kcal": 20, "potassiumMg": 190, "protein": 0.9, "salt": 0, "sodiumMg": 1}},
+      "hakusai": {"candidateFoodNumber": "06233", "candidateName": "野菜類/はくさい/結球葉/生", "candidateState": "公式:結球葉・生; CULMIO未指定:部位、調理状態、漬物かどうか", "englishName": "VEGETABLES/Heading Chinese cabbage/head， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06233_7", "candidateNutritionPer100g": {"calciumMg": 43, "carbs": 3.2, "fat": 0.1, "fiber": 1.3, "ironMg": 0.3, "kcal": 13, "potassiumMg": 220, "protein": 0.8, "salt": 0, "sodiumMg": 6}},
+      "moyashi": {"candidateFoodNumber": "06291", "candidateName": "野菜類/（もやし類）/りょくとうもやし/生", "candidateState": "公式:りょくとうもやし・生; CULMIO未指定:原料豆、調理状態", "englishName": "VEGETABLES/Bean sprouts/mung bean sprouts， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06291_8&MODE=0", "candidateNutritionPer100g": {"calciumMg": 9, "carbs": 2.4, "fat": 0.1, "fiber": 1.3, "ironMg": 0.2, "kcal": 15, "potassiumMg": 79, "protein": 1.8, "salt": 0, "sodiumMg": 3}},
+      "negi": {"candidateFoodNumber": "06226", "candidateName": "野菜類/（ねぎ類）/根深ねぎ/葉/軟白/生", "candidateState": "公式:根深ねぎ・葉・軟白・生; CULMIO未指定:根深/葉ねぎ等の種類、部位、調理状態", "englishName": "VEGETABLES/Welsh onions/\"Nebuka-negi\" (large variety， blanching cultivation)， leaves， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06226_7", "candidateNutritionPer100g": {"calciumMg": 36, "carbs": 8.3, "fat": 0.1, "fiber": 2.5, "ironMg": 0.3, "kcal": 35, "potassiumMg": 200, "protein": 1.4, "salt": 0, "sodiumMg": null}},
+      "shiitake": {"candidateFoodNumber": "08039", "candidateName": "きのこ類/しいたけ/生しいたけ/菌床栽培/生", "candidateState": "公式:生しいたけ・菌床栽培・生; CULMIO未指定:生/乾、栽培方法、調理状態", "englishName": "MUSHROOMS/\"Shiitake\"， bed-log cultivation， fresh， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08039_7&MODE=0", "candidateNutritionPer100g": {"calciumMg": 1, "carbs": 6.4, "fat": 0.3, "fiber": 4.9, "ironMg": 0.4, "kcal": 25, "potassiumMg": 290, "protein": 3.1, "salt": 0, "sodiumMg": 1}},
+      "shimeji": {"candidateFoodNumber": "08016", "candidateName": "きのこ類/（しめじ類）/ぶなしめじ/生", "candidateState": "公式はぶなしめじ・生。CULMIO側はしめじの種類（ぶなしめじ／本しめじ等）と生・加熱状態が未指定", "englishName": "MUSHROOMS/beech mushrooms， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08016_7", "candidateNutritionPer100g": {"kcal": 26, "protein": 2.7, "fat": 0.5, "carbs": 4.8, "fiber": 3.0, "salt": 0, "sodiumMg": 2, "potassiumMg": 370, "calciumMg": 1, "ironMg": 0.5}},
+      "komatsuna": {"candidateFoodNumber": "06086", "candidateName": "野菜類/こまつな/葉/生", "candidateState": "公式は葉・生。CULMIO側は部位と生・加熱状態が未指定", "englishName": "VEGETABLES/Spinach mustard/\"Komatsuna\"， leaves， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06086_7", "candidateNutritionPer100g": {"kcal": 13, "protein": 1.5, "fat": 0.2, "carbs": 2.4, "fiber": 1.9, "salt": 0, "sodiumMg": 15, "potassiumMg": 500, "calciumMg": 170, "ironMg": 2.8}},
+      "lettuce": {"candidateFoodNumber": "06312", "candidateName": "野菜類/（レタス類）/レタス/土耕栽培/結球葉/生", "candidateState": "公式は土耕栽培・結球葉・生。CULMIO側は品種・栽培方法・部位と生・加熱状態が未指定", "englishName": "VEGETABLES/Lettuce/head lettuce， crisp type， soil culture， head， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06312_7", "candidateNutritionPer100g": {"kcal": 11, "protein": 0.6, "fat": 0.1, "carbs": 2.8, "fiber": 1.1, "salt": 0, "sodiumMg": 2, "potassiumMg": 200, "calciumMg": 19, "ironMg": 0.3}},
+      "kabocha": {"candidateFoodNumber": "06048", "candidateName": "野菜類/（かぼちゃ類）/西洋かぼちゃ/果実/生", "candidateState": "公式は西洋かぼちゃ・果実・生。CULMIO側は西洋／日本かぼちゃ等の種類と生・加熱状態が未指定", "englishName": "VEGETABLES/Pumpkin and squash/winter squash*， fruit， raw[*Syn. Pumpkin]", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06048_7", "candidateNutritionPer100g": {"kcal": 78, "protein": 1.9, "fat": 0.3, "carbs": 20.6, "fiber": 3.5, "salt": 0, "sodiumMg": 1, "potassiumMg": 430, "calciumMg": 22, "ironMg": 0.4}},
+      "renkon": {"candidateFoodNumber": "06317", "candidateName": "野菜類/れんこん/根茎/生", "candidateState": "公式は根茎・生。CULMIO側は部位と生・加熱状態が未指定", "englishName": "VEGETABLES/East Indian lotus root/rhizome， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06317_7", "candidateNutritionPer100g": {"kcal": 66, "protein": 1.9, "fat": 0.1, "carbs": 15.5, "fiber": 2.0, "salt": 0.1, "sodiumMg": 24, "potassiumMg": 440, "calciumMg": 20, "ironMg": 0.5}},
+      "gobo": {"candidateFoodNumber": "06084", "candidateName": "野菜類/（ごぼう類）/ごぼう/根/生", "candidateState": "公式は根・生。CULMIO側は部位と生・加熱状態が未指定", "englishName": "VEGETABLES/Edible burdock/root， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06084_7", "candidateNutritionPer100g": {"kcal": 58, "protein": 1.8, "fat": 0.1, "carbs": 15.4, "fiber": 5.7, "salt": 0, "sodiumMg": 18, "potassiumMg": 320, "calciumMg": 46, "ironMg": 0.7}},
+      "satoimo": {"candidateFoodNumber": "02010", "candidateName": "いも及びでん粉類/＜いも類＞/（さといも類）/さといも/球茎/生", "candidateState": "公式はさといも・球茎・生。CULMIO側は品種（さといも／やつがしら／セレベス等）と生・加熱状態が未指定。ナトリウムはTrのためnull", "englishName": "POTATOES AND STARCHES/Taro/\"Satoimo\"， corm， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=2_02010_7&MODE=0", "candidateNutritionPer100g": {"kcal": 53, "protein": 1.5, "fat": 0.1, "carbs": 13.1, "fiber": 2.3, "salt": 0, "sodiumMg": null, "potassiumMg": 640, "calciumMg": 10, "ironMg": 0.5}},
+      "nagaimo": {"candidateFoodNumber": "02023", "candidateName": "いも及びでん粉類/＜いも類＞/（やまのいも類）/ながいも/ながいも/塊根/生", "candidateState": "公式はながいも・塊根・生。CULMIO側はながいも／やまといも等の種類と生・加熱状態が未指定", "englishName": "POTATOES AND STARCHES/Yam/Chinese yam， \"Nagaimo\"， tuberous root， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=2_02023_7", "candidateNutritionPer100g": {"kcal": 64, "protein": 2.2, "fat": 0.3, "carbs": 13.9, "fiber": 1.0, "salt": 0, "sodiumMg": 3, "potassiumMg": 430, "calciumMg": 17, "ironMg": 0.4}},
+      "konnyaku": {"candidateFoodNumber": "02003", "candidateName": "いも及びでん粉類/＜いも類＞/こんにゃく/板こんにゃく/精粉こんにゃく", "candidateState": "公式は板こんにゃく・精粉こんにゃく。CULMIO側は板／糸・しらたき等と精粉／生いも等の原料・形態が未指定。脂質はTrのためnull", "englishName": "POTATOES AND STARCHES/Konjac/block， made from fine powder", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=2_02003_7", "candidateNutritionPer100g": {"kcal": 5, "protein": 0.1, "fat": null, "carbs": 2.3, "fiber": 2.2, "salt": 0, "sodiumMg": 10, "potassiumMg": 33, "calciumMg": 43, "ironMg": 0.4}},
+      "cheese": {"candidateFoodNumber": "13040", "candidateName": "乳類/＜牛乳及び乳製品＞/（チーズ類）/プロセスチーズ", "candidateState": "公式はプロセスチーズ。CULMIO側はプロセス／ナチュラル等の種類が未指定。食物繊維総量は公式表記(0)", "englishName": "MILK AND MILK PRODUCTS/Cheeses/processed", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13040_6&MODE=0", "candidateNutritionPer100g": {"kcal": 313, "protein": 22.7, "fat": 26.0, "carbs": 1.3, "fiber": 0, "salt": 2.8, "sodiumMg": 1100, "potassiumMg": 60, "calciumMg": 630, "ironMg": 0.3}},
+      "yogurt": {"candidateFoodNumber": "13025", "candidateName": "乳類/＜牛乳及び乳製品＞/（発酵乳・乳酸菌飲料）/ヨーグルト/全脂無糖", "candidateState": "全脂無糖；CULMIO側は脂肪分・加糖有無未指定", "englishName": "MILK AND MILK PRODUCTS/Yogurt/whole milk， unsweetened", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13025_7&MODE=0&TYPE=print&WEIGHT=100", "candidateNutritionPer100g": {"calciumMg": 120, "carbs": 4.9, "fat": 3.0, "fiber": 0, "ironMg": null, "kcal": 56, "potassiumMg": 170, "protein": 3.6, "salt": 0.1, "sodiumMg": 48}},
+      "butter": {"candidateFoodNumber": "14017", "candidateName": "油脂類/（バター類）/無発酵バター/有塩バター", "candidateState": "無発酵・有塩；CULMIO側は発酵有無・有塩/無塩未指定", "englishName": "FATS AND OILS/Butter/salted butter", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=14_14017_7&MODE=0", "candidateNutritionPer100g": {"calciumMg": 15, "carbs": 0.2, "fat": 81.0, "fiber": 0, "ironMg": 0.1, "kcal": 700, "potassiumMg": 28, "protein": 0.6, "salt": 1.9, "sodiumMg": 750}},
+      "soy-sauce": {"candidateFoodNumber": "17007", "candidateName": "調味料及び香辛料類/＜調味料類＞/（しょうゆ類）/こいくちしょうゆ", "candidateState": "こいくち；CULMIO側は種類・減塩有無未指定", "englishName": "SEASONINGS AND SPICES/Soy sauce/\"Koikuchi-shoyu\" (common soy sauce)", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17007_7&MODE=0", "candidateNutritionPer100g": {"calciumMg": 29, "carbs": 7.9, "fat": 0, "fiber": null, "ironMg": 1.7, "kcal": 76, "potassiumMg": 390, "protein": 7.7, "salt": 14.5, "sodiumMg": 5700}},
+      "miso": {"candidateFoodNumber": "17045", "candidateName": "調味料及び香辛料類/＜調味料類＞/（みそ類）/米みそ/淡色辛みそ", "candidateState": "米みそ・淡色辛みそ；CULMIO側は原料・色・辛甘未指定", "englishName": "SEASONINGS AND SPICES/Miso/rice-koji miso， light yellow type", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17045_7", "candidateNutritionPer100g": {"calciumMg": 100, "carbs": 21.9, "fat": 6.0, "fiber": 4.9, "ironMg": 4.0, "kcal": 182, "potassiumMg": 380, "protein": 12.5, "salt": 12.4, "sodiumMg": 4900}},
+      "sugar": {"candidateFoodNumber": "03003", "candidateName": "砂糖及び甘味類/（砂糖類）/車糖/上白糖", "candidateState": "車糖・上白糖；CULMIO側は種類未指定", "englishName": "SUGARS AND SWEETENERS/Sugars/soft sugars， white", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=3_03003_7", "candidateNutritionPer100g": {"calciumMg": 1, "carbs": 99.3, "fat": 0, "fiber": 0, "ironMg": null, "kcal": 391, "potassiumMg": 2, "protein": 0, "salt": 0, "sodiumMg": 1}},
+      "salt": {"candidateFoodNumber": "17012", "candidateName": "調味料及び香辛料類/＜調味料類＞/（食塩類）/食塩", "candidateState": "食塩；CULMIO側は種類（食塩/並塩/精製塩等）未指定", "englishName": "SEASONINGS AND SPICES/Edible salt/common salt， sodium chloride ? 99%", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17012_8", "candidateNutritionPer100g": {"calciumMg": 22, "carbs": 0, "fat": 0, "fiber": 0, "ironMg": null, "kcal": 0, "potassiumMg": 100, "protein": 0, "salt": 99.5, "sodiumMg": 39000}},
+      "shrimp": {"candidateFoodNumber": "10415", "candidateName": "魚介類/＜えび・かに類＞/（えび類）/バナメイえび/養殖/生", "candidateState": "バナメイえび・養殖・生；CULMIO側は種類・養殖/天然・生/加熱・殻有無未指定", "englishName": "FISH, MOLLUSKS AND CRUSTACEANS/Crustacean/whiteleg shrimp， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10415_7", "candidateNutritionPer100g": {"calciumMg": 68, "carbs": 0.7, "fat": 0.6, "fiber": 0, "ironMg": 1.4, "kcal": 82, "potassiumMg": 270, "protein": 19.6, "salt": 0.3, "sodiumMg": 140}},
+      "squid": {"candidateFoodNumber": "10345", "candidateName": "魚介類/＜いか・たこ類＞/（いか類）/するめいか/生", "candidateState": "するめいか・生；CULMIO側は種類・部位・皮有無・生/加熱未指定", "englishName": "FISH, MOLLUSKS AND CRUSTACEANS/Mollusks/Japanese common squid*， raw［*Syn. short-finned squid］", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10345_7", "candidateNutritionPer100g": {"calciumMg": 11, "carbs": 0.1, "fat": 0.8, "fiber": 0, "ironMg": 0.1, "kcal": 76, "potassiumMg": 300, "protein": 17.9, "salt": 0.5, "sodiumMg": 210}},
+      "sardine": {"candidateFoodNumber": "10047", "candidateName": "魚介類/＜魚類＞/（いわし類）/まいわし/生", "candidateState": "まいわし・生；CULMIO側は種類・生/加熱・部位未指定", "englishName": "FISH, MOLLUSKS AND CRUSTACEANS/Fish/sardine， Japanese pilchard， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10047_8", "candidateNutritionPer100g": {"calciumMg": 74, "carbs": 0.2, "fat": 9.2, "fiber": 0, "ironMg": 2.1, "kcal": 156, "potassiumMg": 270, "protein": 19.2, "salt": 0.2, "sodiumMg": 81}},
+      "sanma": {"candidateFoodNumber": "10173", "candidateName": "魚介類/＜魚類＞/さんま/皮つき/生", "candidateState": "皮つき・生；CULMIO側は皮有無・生/加熱未指定", "englishName": "FISH, MOLLUSKS AND CRUSTACEANS/Fish/Pacific saury， with integument， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_10173_7", "candidateNutritionPer100g": {"calciumMg": 28, "carbs": 0.1, "fat": 25.6, "fiber": 0, "ironMg": 1.4, "kcal": 287, "potassiumMg": 200, "protein": 18.1, "salt": 0.4, "sodiumMg": 140}},
+      "enoki": {"candidateFoodNumber": "08001", "candidateName": "きのこ類/えのきたけ/生", "candidateState": "公式:生;CULMIO:えのきのみで生/加熱等の状態未指定", "englishName": "MUSHROOMS/winter mushrooms*， raw［*Syn. Enokitake， Enoki］", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08001_7", "candidateNutritionPer100g": {"calciumMg": null, "carbs": 7.6, "fat": 0.2, "fiber": 3.9, "ironMg": 1.1, "kcal": 34, "potassiumMg": 340, "protein": 2.7, "salt": 0, "sodiumMg": 2}},
+      "maitake": {"candidateFoodNumber": "08028", "candidateName": "きのこ類/まいたけ/生", "candidateState": "公式:生;CULMIO:まいたけのみで生/加熱等の状態未指定", "englishName": "MUSHROOMS/\"Maitake\"， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08028_7", "candidateNutritionPer100g": {"calciumMg": null, "carbs": 4.4, "fat": 0.5, "fiber": 3.5, "ironMg": 0.2, "kcal": 22, "potassiumMg": 230, "protein": 2.0, "salt": 0, "sodiumMg": 0}},
+      "eringi": {"candidateFoodNumber": "08025", "candidateName": "きのこ類/（ひらたけ類）/エリンギ/生", "candidateState": "公式:生;CULMIO:エリンギのみで生/加熱等の状態未指定", "englishName": "MUSHROOMS/king oyster mushrooms， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08025_7", "candidateNutritionPer100g": {"calciumMg": null, "carbs": 6.0, "fat": 0.4, "fiber": 3.4, "ironMg": 0.3, "kcal": 31, "potassiumMg": 340, "protein": 2.8, "salt": 0, "sodiumMg": 2}},
+      "pear": {"candidateFoodNumber": "07088", "candidateName": "果実類/（なし類）/日本なし/生", "candidateState": "公式:日本なし/生;CULMIO:梨のみで日本なし/西洋なし/中国なし及び生等の状態未指定", "englishName": "FRUITS/Pears/sand pears*， raw[Syn. Nashi pears]", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=07_07088_7&MODE=0", "candidateNutritionPer100g": {"calciumMg": 2, "carbs": 11.3, "fat": 0.1, "fiber": 0.9, "ironMg": 0, "kcal": 38, "potassiumMg": 140, "protein": 0.3, "salt": 0, "sodiumMg": null}},
+      "strawberry": {"candidateFoodNumber": "07012", "candidateName": "果実類/いちご/生", "candidateState": "公式:生;CULMIO:いちごのみで生/加工等の状態未指定", "englishName": "FRUITS/Strawberries/raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_07012_7&MODE=0", "candidateNutritionPer100g": {"calciumMg": 17, "carbs": 8.5, "fat": 0.1, "fiber": 1.4, "ironMg": 0.3, "kcal": 31, "potassiumMg": 170, "protein": 0.9, "salt": 0, "sodiumMg": null}},
+      "lemon": {"candidateFoodNumber": "07155", "candidateName": "果実類/（かんきつ類）/レモン/全果/生", "candidateState": "公式:全果/生;CULMIO:レモンのみで全果/果汁及び生等の状態未指定", "englishName": "FRUITS/Lemons/whole， raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=7_07155_7&MODE=0", "candidateNutritionPer100g": {"calciumMg": 67, "carbs": 12.5, "fat": 0.7, "fiber": 4.9, "ironMg": 0.2, "kcal": 43, "potassiumMg": 130, "protein": 0.9, "salt": 0, "sodiumMg": 4}},
+      "avocado": {"candidateFoodNumber": "07006", "candidateName": "果実類/アボカド/生", "candidateState": "公式:生;CULMIO:アボカドのみで生等の状態未指定", "englishName": "FRUITS/Avocados/raw", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=7_07006_8&MODE=0", "candidateNutritionPer100g": {"calciumMg": 8, "carbs": 7.9, "fat": 17.5, "fiber": 5.6, "ironMg": 0.6, "kcal": 176, "potassiumMg": 590, "protein": 2.1, "salt": 0, "sodiumMg": 7}},
+      "aburaage": {"candidateFoodNumber": "04040", "candidateName": "豆類/だいず/［豆腐・油揚げ類］/油揚げ/生", "candidateState": "公式:生(油抜き等の調理前);CULMIO:油揚げのみで生/油抜き・焼き・ゆで等の状態未指定", "englishName": "PULSES/Soybeans/tofu， \"Abura-age\" (fried thin slices of pressed tofu) ， uncooked", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04040_7", "candidateNutritionPer100g": {"calciumMg": 310, "carbs": 0.4, "fat": 34.4, "fiber": 1.3, "ironMg": 3.2, "kcal": 377, "potassiumMg": 86, "protein": 23.4, "salt": 0, "sodiumMg": 4}},
+      "atsuage": {"candidateFoodNumber": "04039", "candidateName": "豆類/だいず/［豆腐・油揚げ類］/生揚げ", "candidateState": "公式:生揚げ(厚揚げ表記なし);CULMIO:厚揚げのみで生揚げ/絹生揚げ等の区別未指定", "englishName": "PULSES/Soybeans/tofu， \"Nama-age\" (fried slices of drained tofu)", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04039_8", "candidateNutritionPer100g": {"calciumMg": 240, "carbs": 0.9, "fat": 11.3, "fiber": 0.8, "ironMg": 2.6, "kcal": 143, "potassiumMg": 120, "protein": 10.7, "salt": 0, "sodiumMg": 3}},
+      "soy-milk": {"candidateFoodNumber": "04052", "candidateName": "豆類/だいず/［その他］/豆乳/豆乳", "candidateState": "公式:豆乳/豆乳;CULMIO:豆乳のみで豆乳/調製豆乳/豆乳飲料の区別未指定", "englishName": "PULSES/Soybeans/soy milk， regular", "sourceUrl": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04052_7", "candidateNutritionPer100g": {"calciumMg": 15, "carbs": 2.3, "fat": 2.8, "fiber": 0.9, "ironMg": 1.2, "kcal": 43, "potassiumMg": 190, "protein": 3.6, "salt": 0, "sodiumMg": 2}},
+    };
+    Object.entries(PHASE_B_CANDIDATES).forEach(([id, candidate]) => {
+      const ingredient = INGREDIENT_BY_ID.get(id);
+      if (!ingredient || (ingredient.nutritionMatch || {}).status === "possible_match") return;
+      ingredient.nutritionMatch = { status: "possible_match", ...candidate, sourceName: "文部科学省 食品成分データベース（日本食品標準成分表（八訂）増補2023年）", checkedAt: "2026-12-08", basis: "可食部100gあたり（候補値・officialではない）" };
+      if (candidate.englishName) {
+        ingredient.meta.englishName = candidate.englishName;
+        ingredient.meta.source = "文部科学省 食品成分データベース（候補の英名） " + candidate.sourceUrl;
+        ingredient.meta.verifiedAt = "2026-12-08";
+      }
+    });
+    INGREDIENTS.forEach(ingredient => {
+      const match = ingredient.nutritionMatch || {};
+      const variations = match.candidateFoodNumber ? [{
+        variationId: ingredient.id + "--mext-" + match.candidateFoodNumber,
+        parentId: ingredient.id,
+        label: match.candidateName,
+        variety: "", part: "", skin: "", state: match.candidateState || "",
+        cookingState: "", processing: "", ediblePart: "可食部（候補・未確定）",
+        officialFoodNumber: match.candidateFoodNumber,
+        officialFoodName: match.candidateName,
+        sourceUrl: match.sourceUrl || "", checkedAt: match.checkedAt || "",
+        matchStatus: match.status || "unknown"
+      }] : [];
+      ingredient.classification = {
+        baseName: ingredient.name.replace(/【[^】]*】/g, ""),
+        variety: "", part: "", skin: "", state: "", cookingState: "",
+        processing: "", ediblePart: "", officialFoodState: "",
+        parentId: ingredient.id, variationId: "", variations
+      };
+    });
+    // Quality gate: official requires exact_match + food number + source URL + checked date; otherwise downgrade.
+    INGREDIENTS.forEach(ingredient => {
+      const match = ingredient.nutritionMatch || {};
+      const provenance = ingredient.nutritionProvenance || {};
+      const officialReady = match.status === "exact_match" && provenance.foodNumber && provenance.sourceUrl && provenance.verifiedAt;
+      if (ingredient.nutritionKind === "official" && !officialReady) ingredient.nutritionKind = ingredient.nutrition ? "estimated" : "unknown";
+    });
+    const FOOD_MASTER_QA = (() => {
+      const duplicateCount = values => values.length - new Set(values).size;
+      const foodNumbers = INGREDIENTS.map(i => (i.nutritionMatch || {}).candidateFoodNumber).filter(Boolean);
+      const official = INGREDIENTS.filter(i => i.nutritionKind === "official");
+      return {
+        ingredientCount: INGREDIENTS.length,
+        recipeCount: RECIPES.length,
+        ingredientIdDuplicates: duplicateCount(INGREDIENTS.map(i => i.id)),
+        ingredientNameDuplicates: duplicateCount(INGREDIENTS.map(i => i.name)),
+        recipeIdDuplicates: duplicateCount(RECIPES.map(r => r.id)),
+        candidateFoodNumberDuplicates: duplicateCount(foodNumbers),
+        officialMissingSource: official.filter(i => !(i.nutritionProvenance || {}).sourceUrl || !(i.nutritionProvenance || {}).verifiedAt).length,
+        phase6TargetCount: PHASE6_TARGET_IDS.length,
+        possibleMatchCount: INGREDIENTS.filter(i => (i.nutritionMatch || {}).status === "possible_match").length,
+        exactMatchCount: INGREDIENTS.filter(i => (i.nutritionMatch || {}).status === "exact_match").length,
+        noMatchCount: INGREDIENTS.filter(i => (i.nutritionMatch || {}).status === "no_match").length,
+        unknownMatchCount: INGREDIENTS.filter(i => (i.nutritionMatch || {}).status === "unknown").length,
+        officialNutritionCount: official.length,
+        estimatedNutritionCount: INGREDIENTS.filter(i => i.nutritionKind === "estimated").length,
+        unknownNutritionCount: INGREDIENTS.filter(i => i.nutritionKind === "unknown").length,
+        sourceDetailCount: INGREDIENTS.filter(i => (i.meta || {}).source && (i.meta || {}).verifiedAt).length,
+        allergenRecordCount: INGREDIENTS.reduce((n, i) => n + (i.allergenInfo || []).length, 0),
+        allergenConfirmedPresentRecords: INGREDIENTS.flatMap(i => i.allergenInfo || []).filter(r => r.status === "confirmed_present").length,
+        allergenPossibleRecords: INGREDIENTS.flatMap(i => i.allergenInfo || []).filter(r => r.status === "possible").length,
+        allergenUnknownRecords: INGREDIENTS.flatMap(i => i.allergenInfo || []).filter(r => r.status === "unknown").length,
+        allergenConfirmedAbsentRecords: INGREDIENTS.flatMap(i => i.allergenInfo || []).filter(r => r.status === "confirmed_absent").length,
+        allergenPossibleIngredients: INGREDIENTS.filter(i => (i.allergenInfo || []).some(r => r.status === "possible")).length,
+        allergenUnknownCategoryIngredients: INGREDIENTS.filter(i => i.allergenUnknown).length,
+        allergenSourceBackedRecords: INGREDIENTS.flatMap(i => i.allergenInfo || []).filter(r => allergenRecordIsSourceBacked(r)).length,
+        allergenProductRecords: INGREDIENTS.reduce((n, i) => n + (i.allergenProducts || []).length, 0),
+        allergenRecordDuplicates: duplicateCount(INGREDIENTS.flatMap(i => (i.allergenInfo || []).map(r => r.ingredientId + ":" + r.allergen))),
+        allergenConfirmedWithoutSource: INGREDIENTS.flatMap(i => i.allergenInfo || []).filter(r => (r.status === "confirmed_present" || r.status === "confirmed_absent") && !allergenRecordIsSourceBacked(r)).length,
+        variationCount: INGREDIENTS.reduce((n, i) => n + (((i.classification || {}).variations || []).length), 0),
+        variationIdDuplicates: duplicateCount(INGREDIENTS.flatMap(i => (((i.classification || {}).variations || []).map(v => v.variationId)))),
+        parentRefBroken: INGREDIENTS.flatMap(i => (((i.classification || {}).variations || []))).filter(v => !INGREDIENT_BY_ID.has(v.parentId)).length
+      };
+    })();
     function recipeAllergens(recipe) {
-      const found = new Set(); const unknownIngredients = [];
+      const confirmed = new Set(); const possible = new Set(); const absent = new Set(); const unknownIngredients = [];
       recipe.ingredients.forEach(([id]) => {
         const ing = INGREDIENT_BY_ID.get(id);
         if (!ing) { unknownIngredients.push(id); return; }
-        (ing.allergens || []).forEach(a => found.add(a));
+        (ing.allergenInfo || []).forEach(record => {
+          if (record.status === "confirmed_present" && allergenRecordIsSourceBacked(record)) confirmed.add(record.allergen);
+          else if (record.status === "possible" || record.status === "confirmed_present") possible.add(record.allergen);
+          else if (record.status === "confirmed_absent" && allergenRecordIsSourceBacked(record)) absent.add(record.allergen);
+        });
         if (ing.allergenUnknown) unknownIngredients.push(ing.name);
       });
-      const contains = [...found];
+      // contains stays conservative for exclusion: confirmed + possible. Absence is never inferred.
+      const contains = [...new Set([...confirmed, ...possible])];
       return {
         contains,
+        confirmedContains: [...confirmed],
+        possibleContains: [...possible],
         unknown: unknownIngredients.length > 0,
         unknownIngredients,
-        unconfirmed: ALLERGEN_DEFS.map(([name]) => name).filter(name => !found.has(name)),
-        absentConfirmed: [],
+        unconfirmed: ALLERGEN_DEFS.map(([name]) => name).filter(name => !contains.includes(name)),
+        absentConfirmed: [...absent].filter(name => !contains.includes(name)),
+        crossContact: "unknown",
         evidenceSource: "食材名・カテゴリからの判定のみ（出典資料なし）",
         verifiedAt: ""
       };
     }
+    // PHASE C safety assessment: verdict is never "safe". Unknown stays a warning, not an all-clear.
+    function allergenSafetyAssessment(recipe, userAllergenNames) {
+      const ra = recipeAllergens(recipe);
+      const targets = new Set(userAllergenNames || []);
+      const hitConfirmed = ra.confirmedContains.filter(a => targets.has(a));
+      const hitPossible = ra.possibleContains.filter(a => targets.has(a));
+      if (hitConfirmed.length) return { verdict: "avoid_confirmed", hitConfirmed, hitPossible, unknown: ra.unknown, crossContact: ra.crossContact };
+      if (hitPossible.length) return { verdict: "avoid_possible", hitConfirmed, hitPossible, unknown: ra.unknown, crossContact: ra.crossContact };
+      if (ra.unknown) return { verdict: "warn_unknown", hitConfirmed, hitPossible, unknown: true, crossContact: ra.crossContact };
+      return { verdict: "unconfirmed_not_safe", hitConfirmed, hitPossible, unknown: false, crossContact: ra.crossContact };
+    }
     const NUTRITION_KIND_LABELS = { official: "公的資料由来", calculated: "登録レシピ計算値", estimated: "AI推定値", unknown: "不明" };
     function nutritionKindLabel(kind) { return NUTRITION_KIND_LABELS[kind] || "不明"; }
+    const NUTRITION_MATCH_LABELS = { exact_match: "完全一致（食品番号・状態確認済み）", possible_match: "候補あり（要確認）", no_match: "対応食品なし", unknown: "未照合・不明" };
     function taggedNutrition(nutrition, kind) {
       if (!nutrition || typeof nutrition !== "object") return null;
       return { ...nutrition, kind: NUTRITION_KIND_LABELS[kind] ? kind : (NUTRITION_KIND_LABELS[nutrition.kind] ? nutrition.kind : "unknown") };
@@ -3897,7 +4126,8 @@ const RECIPE_ADDITIONS = [
         steps.push((seasoningNames ? seasoningNames + "を加えて混ぜるかかけ、" : "") + "味を見て整えます。盛り付けたらすぐ食べてください。");
       }
 
-      const custom = recipe.note || RECIPE_CUSTOM_NOTES[recipe.id];
+      const genericNote = "材料の下準備をしてから調理し、肉・魚・卵は中心まで十分に加熱してください。味を見て調味料を調整してください。";
+      const custom = (recipe.note && recipe.note !== genericNote ? recipe.note : "") || RECIPE_CUSTOM_NOTES[recipe.id];
       if (custom) steps.push("ポイント：" + custom);
       steps.push("仕上げ：味見をして塩気・甘み・酸味を整え、温かい料理は温かいうちに、冷たい料理は冷やして盛ります。");
       return steps;
@@ -4826,6 +5056,44 @@ const RECIPE_ADDITIONS = [
         : "同意していません。AIシェフへ質問や在庫などは送られません。";
       revoke.hidden = !accepted;
     }
+    // PHASE F: admin dashboard shows only locally verifiable counts. Server-side
+    // figures stay "未接続" (no placeholder numbers), and role is decided by the
+    // server (culmio_admin_role RPC), never by client-side display state.
+    // Even a confirmed admin cannot edit here until writes are enabled server-side.
+    function renderAdminDashboard() {
+      const el = document.getElementById("admin-dashboard-local");
+      if (!el) return;
+      const generated = RECIPES.filter(r => ((r.verification || {}).status || r.stepsStatus || "generated") === "generated").length;
+      el.textContent = "この端末の登録データ：食材" + FOOD_MASTER_QA.ingredientCount + "件／レシピ" + FOOD_MASTER_QA.recipeCount +
+        "件（generated " + generated + "件）／official栄養" + FOOD_MASTER_QA.officialNutritionCount +
+        "件／estimated栄養" + FOOD_MASTER_QA.estimatedNutritionCount + "件／栄養不明" + FOOD_MASTER_QA.unknownNutritionCount +
+        "件／成分表候補（possible_match）" + FOOD_MASTER_QA.possibleMatchCount +
+        "件／出典付きアレルゲン" + FOOD_MASTER_QA.allergenSourceBackedRecords +
+        "件／商品単位アレルゲン" + FOOD_MASTER_QA.allergenProductRecords + "件。";
+    }
+    async function checkAdminRole() {
+      const status = document.getElementById("admin-role-status");
+      const button = document.getElementById("admin-check-role");
+      if (!status) return;
+      if (!groupSession || !groupSession.access_token) {
+        status.textContent = "管理者権限の確認にはログインが必要です。未ログインでは管理機能は使えません。";
+        return;
+      }
+      if (button) button.disabled = true;
+      status.textContent = "サーバーで管理者権限を確認しています…";
+      try {
+        const role = await rpc("culmio_admin_role", {});
+        if (role === "admin" || role === "editor") {
+          status.textContent = "サーバーで管理者（" + role + "）と確認できました。ただし書き込み機能はまだ開放されていません。";
+        } else {
+          status.textContent = "サーバー確認の結果、このアカウントに管理者権限はありません。";
+        }
+      } catch (error) {
+        status.textContent = "管理者権限を確認できませんでした（サーバー側の管理者確認が未接続の可能性があります）。権限があるとは扱いません。";
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
     function renderAiChef() {
       const loginPanel = document.getElementById("ai-login-panel");
       const consentPanel = document.getElementById("ai-consent-panel");
@@ -4919,18 +5187,27 @@ const RECIPE_ADDITIONS = [
         .filter(item => item.name && item.grams > 0);
       const inventoryIds = new Set(currentInventory().map(item => item.ingredientId));
       const q = String(question || "");
+      // PHASE E: pass verification state and known cautions so AI never presents
+      // generated recipes as verified, oven dishes with frying-pan steps, or
+      // unconfirmed portions as per-person amounts. Lists are from PHASE D.
+      const AI_OVEN_RECIPES = new Set(["食パン","フランスパン","クロワッサン","メロンパン","あんパン","ショートケーキ","チーズケーキ","シフォンケーキ","シュークリーム","ガトーショコラ","ラザニア","ローストビーフ"]);
+      const AI_PORTION_UNCONFIRMED_RECIPES = new Set(["ドリア","豚の角煮","ブリトー","シフォンケーキ","グリーンカレー","ラザニア","ガトーショコラ","カツ丼","バターチキンカレー","ショートケーキ","シュークリーム","チーズケーキ"]);
       const registeredRecipes = RECIPES.filter(recipe => !(state.preferences.allergenUnknownMode === "exclude" && state.preferences.allergies.length && recipeAllergens(recipe).unknown)).map(recipe => {
         const ingredientNames = recipe.ingredients.map(([id]) => { const ing = INGREDIENT_BY_ID.get(id); return ing ? ing.name : id; });
         let score = recipe.ingredients.filter(([id]) => inventoryIds.has(id)).length * 2;
         if (q && q.includes(recipe.name)) score += 10;
         ingredientNames.forEach(name => { if (q && q.includes(name.replace(/【.*】/, ""))) score += 3; });
-        return { name: recipe.name, ingredients: ingredientNames.slice(0, 12), score };
-      }).filter(item => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 8).map(({name, ingredients}) => ({name, ingredients}));
+        const cautions = [];
+        if (AI_OVEN_RECIPES.has(recipe.name)) cautions.push("オーブン調理が想定されるが個別手順・温度・時間は未整備。フライパン手順を提示せず、温度・時間を推測で確定しない");
+        if (AI_PORTION_UNCONFIRMED_RECIPES.has(recipe.name)) cautions.push("分量が何人分相当か未確認。1人分として断定しない");
+        return { name: recipe.name, ingredients: ingredientNames.slice(0, 12), verificationStatus: ((recipe.verification || {}).status || recipe.stepsStatus || "generated") + "（機械チェック済み・実調理未検証）", cautions, score };
+      }).filter(item => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 8).map(({name, ingredients, verificationStatus, cautions}) => ({name, ingredients, verificationStatus, cautions}));
       return {
         servings: clampServings(state.servings),
         inventory,
         registeredRecipes,
         allergies: aiIngredientNames(state.preferences.allergies),
+        allergyAllergens: [...new Set((state.preferences.allergies || []).flatMap(id => { const ing = INGREDIENT_BY_ID.get(id); return ing ? (ing.allergens || []) : []; }))].slice(0, 12),
         dislikes: aiIngredientNames(state.preferences.dislikes),
         allergenUnknownMode: state.preferences.allergenUnknownMode || "warn",
         favoriteGenres: (state.preferences.favoriteGenres || []).slice(0, 10),
@@ -4948,8 +5225,11 @@ const RECIPE_ADDITIONS = [
       if (status === 429 || code === "daily_limit" || code === "ai_rate_limited") {
         return (error && error.message) || "今日のAIシェフ利用上限に達しました。明日また使えます。";
       }
-      if (status === 503 || code === "ai_not_configured" || code === "server_not_configured") {
+      if (code === "ai_not_configured" || code === "server_not_configured") {
         return "AIシェフはまだ設定中です。設定が終わるまでは冷蔵庫おまかせを使ってください。";
+      }
+      if (status === 503 || code === "quota_unavailable" || code.includes("503")) {
+        return "AIシェフが混み合っているか、一時的に使えません。少し待って試してください。";
       }
       if (status === 504 || code === "ai_timeout") {
         return "AIシェフの回答が間に合いませんでした。少し待って試してください。";
@@ -4978,12 +5258,12 @@ const RECIPE_ADDITIONS = [
         sendButton.textContent = "考え中…";
       }
       document.querySelectorAll("[data-ai-example]").forEach(button => { button.disabled = true; });
-      appendAiMessage("user", text, false);
+      if (!retryCount) appendAiMessage("user", text, false);
       const pending = appendAiMessage("assistant", "考え中…", false);
       try {
         const data = await groupFetch("/functions/v1/culmio-ai", {
           method: "POST",
-          timeoutMs: 35000,
+          timeoutMs: 50000,
           body: JSON.stringify({
             message: text,
             context: buildAiContext(text),
@@ -5005,7 +5285,7 @@ const RECIPE_ADDITIONS = [
         }
         if (input) input.value = "";
       } catch (error) {
-        if (String((error && error.code) || "").includes("503") && retryCount < 2) { if (pending) pending.textContent = "混み合っているため、もう一度試しています…"; await new Promise(r => setTimeout(r, 2000 * (retryCount + 1))); aiSending = false; return sendAiQuestion(text, retryCount + 1); }
+        if ((Number(error && error.status) === 503 || String((error && error.code) || "").includes("503")) && retryCount < 2) { if (pending) pending.textContent = "混み合っているため、もう一度試しています…"; await new Promise(r => setTimeout(r, 2000 * (retryCount + 1))); if (pending) pending.remove(); aiSending = false; return sendAiQuestion(text, retryCount + 1); }
         if (pending) pending.remove();
         appendAiMessage("error", aiErrorMessage(error), true);
         renderAiChef();
@@ -5045,6 +5325,9 @@ const RECIPE_ADDITIONS = [
         const input = document.getElementById("ai-input");
         sendAiQuestion(input ? input.value : "");
       });
+      const adminCheck = document.getElementById("admin-check-role");
+      if (adminCheck) adminCheck.addEventListener("click", checkAdminRole);
+      renderAdminDashboard();
       renderAiChef();
     }
 
@@ -7030,6 +7313,7 @@ const RECIPE_ADDITIONS = [
         if (Number.isFinite(value)) hasValue = true;
       });
       normalized.kind = NUTRITION_KIND_LABELS[nutrition.kind] ? nutrition.kind : "unknown";
+      ["knownIngredients","totalIngredients","missingIngredients"].forEach(key => { if (Number.isFinite(Number(nutrition[key]))) normalized[key] = Number(nutrition[key]); });
       return hasValue ? normalized : null;
     }
 
@@ -7208,6 +7492,9 @@ const RECIPE_ADDITIONS = [
       total.kind = known ? "calculated" : "unknown";
       total.knownIngredients = known;
       total.totalIngredients = recipe.ingredients.length;
+      total.missingIngredients = recipe.ingredients.length - known;
+      // PHASE B: all-unknown nutrition must display as unknown, never as 0.
+      if (!known) Object.keys(total).forEach(key => { if (typeof total[key] === "number" && !["knownIngredients","totalIngredients","missingIngredients"].includes(key)) total[key] = null; });
       return total;
     }
 
@@ -7220,7 +7507,10 @@ const RECIPE_ADDITIONS = [
 
     function renderNutrition(nutrition) {
       const box = createElement("div", "nutrition");
-      box.appendChild(createElement("h4", "", "1人分の栄養目安（区分：" + nutritionKindLabel(nutrition && nutrition.kind) + "／栄養不明の材料は含みません）"));
+      const knownNote = nutrition && Number.isFinite(nutrition.knownIngredients) && Number.isFinite(nutrition.totalIngredients)
+        ? "／栄養が分かる材料 " + nutrition.knownIngredients + "/" + nutrition.totalIngredients + "種類分（不明材料は0として計算せず含みません）"
+        : "／栄養不明の材料は含みません";
+      box.appendChild(createElement("h4", "", "1人分の栄養目安（区分：" + nutritionKindLabel(nutrition && nutrition.kind) + knownNote + "）"));
       const grid = createElement("div", "nutrition-grid");
       NUTRITION_FIELDS.forEach(([key, label, unit, digits]) => {
         const item = createElement("div", "nutrition-item");
@@ -7309,12 +7599,18 @@ const RECIPE_ADDITIONS = [
         box.appendChild(createElement("p", "small",
           item.name + "／" + item.category +
           "／別名：" + (item.aliases || "不明") +
-          "／英語名：" + (meta.englishName || "不明") +
+          "／英語名（成分表候補・未確定）：" + (meta.englishName || "不明") +
           "／旬：" + (meta.season || "不明") +
           "／保存：" + (meta.storage || "不明") +
           "／産地：" + (meta.origin || "不明") + "／可食部：" + (meta.ediblePart || "不明") + "／品種：" + (meta.variety || "不明") + "／部位：" + (meta.part || "不明") + "／加工状態：" + (meta.processedState || "不明") +
           "／栄養区分：" + (item.nutritionKind === "estimated" ? "推定値（出典未記録・100gあたり・食品番号未収録）" : "不明") + "／出典：" + (meta.source || "未収録") + "／確認日：" + (meta.verifiedAt || "未収録") +
-          "／アレルゲン含有（食材名判定）：" + (item.allergens.length ? item.allergens.join("、") : "確認できません") +
+          "／成分表照合：" + (NUTRITION_MATCH_LABELS[(item.nutritionMatch || {}).status] || "未照合・不明") +
+          ((item.nutritionMatch || {}).candidateName ? "（候補：" + item.nutritionMatch.candidateName + "／食品番号" + item.nutritionMatch.candidateFoodNumber + "／" + item.nutritionMatch.candidateState + "／確認日" + item.nutritionMatch.checkedAt + "／officialではありません）" : "") +
+          "／分類：基本名" + ((item.classification || {}).baseName || "未確認") + "・品種" + ((item.classification || {}).variety || "未確認") + "・部位" + ((item.classification || {}).part || "未確認") + "・皮" + ((item.classification || {}).skin || "未確認") + "・状態" + ((item.classification || {}).state || "未確認") + "・バリエーション候補" + ((((item.classification || {}).variations || []).length) ? item.classification.variations.map(v => v.label + "（食品番号" + v.officialFoodNumber + "・" + v.matchStatus + "）").join("、") : "未確認") +
+          "／アレルゲン含有確認済み（出典あり）：なし（未収録）" +
+          "／含有可能性あり（食材名判定・出典未確認）：" + (item.allergens.length ? item.allergens.join("、") : "食材名からは判定できません") +
+          "／非含有確認済み：なし（未収録）／交差接触：未確認" +
+          "／商品単位アレルゲン情報：" + ((item.allergenProducts || []).length ? item.allergenProducts.length + "件" : "未収録") +
           "／その他は未確認（非含有ではありません）"));
       });
     }
@@ -7760,11 +8056,12 @@ const RECIPE_ADDITIONS = [
       detail.appendChild(renderNutrition(nutrition));
       const ra = recipeAllergens(recipe);
       detail.appendChild(createElement("p", "small", "カテゴリー：" + recipeCategories(recipe).join("、")));
-      detail.appendChild(createElement("p", "small", "手順の検証状態：" + (recipe.stepsStatus || "unknown") + "（generatedは自動生成手順で、検証済みではありません）／保存・冷凍：不明（根拠未収録）"));
+      detail.appendChild(createElement("p", "small", "レシピ検証状態：" + ((recipe.verification || {}).status || recipe.stepsStatus || "unknown") + "（2026-12-08に材料参照・分量・栄養計算・アレルゲン・加熱注意を機械チェック済み。実調理による検証は未実施で、reviewed／verifiedではありません）／保存・冷凍：不明（根拠未収録）"));
       detail.appendChild(createElement("p", "small", "アレルゲン情報（判定可能率は安全率ではありません）"));
-      detail.appendChild(createElement("p", "small", "含有が確認されたアレルゲン（食材名判定）：" + (ra.contains.length ? ra.contains.join("、") : "材料名からは確認できません")));
+      detail.appendChild(createElement("p", "small", "含有確認済み（出典あり）：" + (ra.confirmedContains.length ? ra.confirmedContains.join("、") : "なし（出典資料による確認は未収録）")));
+      detail.appendChild(createElement("p", "small", "含有可能性あり（食材名判定・出典未確認）：" + (ra.possibleContains.length ? ra.possibleContains.join("、") : "材料名からは判定できません")));
       detail.appendChild(createElement("p", "small", "未確認のアレルゲン：" + ra.unconfirmed.join("、") + (ra.unknownIngredients.length ? "（不明な材料：" + ra.unknownIngredients.join("、") + "）" : "")));
-      detail.appendChild(createElement("p", "small", "非含有を確認できたアレルゲン：なし（出典資料による確認は未収録）／確認日：未収録／出典：" + ra.evidenceSource));
+      detail.appendChild(createElement("p", "small", "非含有確認済み：" + (ra.absentConfirmed.length ? ra.absentConfirmed.join("、") : "なし（未収録）") + "／交差接触（製造ライン等）：未確認／確認日：未収録／出典：" + ra.evidenceSource));
       detail.appendChild(createElement("p", "small", "この情報だけで食物アレルギーの安全性を保証するものではありません。必ず商品ラベル・メーカー情報を確認してください。"));
 
       const actions = createElement("div", "candidate-actions");
@@ -8051,6 +8348,7 @@ const RECIPE_ADDITIONS = [
         scaled[key] = Number.isFinite(nutrition[key]) ? nutrition[key] * servings : null;
       });
       scaled.kind = nutrition.kind || "unknown";
+      ["knownIngredients","totalIngredients","missingIngredients"].forEach(key => { if (Number.isFinite(nutrition[key])) scaled[key] = nutrition[key]; });
       return scaled;
     }
 
