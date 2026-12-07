@@ -1,0 +1,8 @@
+project_id = "CULMIO"
+
+[auth]
+site_url = "https://krofficialjp-droid.github.io/CULMIO/"
+additional_redirect_urls = ["https://krofficialjp-droid.github.io/CULMIO/"]
+
+[auth.email]
+enable_confirmations = true
