@@ -3960,11 +3960,27 @@ const RECIPE_ADDITIONS = [
       chatPanel.hidden = !loggedIn || !accepted;
       renderAiConsentSetting();
     }
+    function renderAiText(body, text) {
+      String(text || "").split(/\n/).forEach((line, index) => {
+        if (index) body.appendChild(document.createElement("br"));
+        const cleanLine = line.replace(/^\s*[-*]\s+/, "・");
+        cleanLine.split(/(\*\*[^*]+\*\*)/g).forEach(part => {
+          if (/^\*\*[^*]+\*\*$/.test(part)) {
+            const strong = document.createElement("strong");
+            strong.textContent = part.slice(2, -2);
+            body.appendChild(strong);
+          } else if (part) {
+            body.appendChild(document.createTextNode(part.replace(/\*\*/g, "")));
+          }
+        });
+      });
+    }
     function appendAiMessage(role, text, showFallback) {
       const chat = document.getElementById("ai-chat");
       if (!chat) return null;
       const message = createElement("div", "ai-message " + role);
-      const body = createElement("div", "", text);
+      const body = createElement("div", "");
+      if (role === "assistant") renderAiText(body, text); else body.textContent = text;
       message.appendChild(body);
       if (showFallback) {
         const fallback = createElement("button", "button secondary", "冷蔵庫おまかせを見る");
