@@ -4,7 +4,7 @@
 // - 名前・メール・プロフィールは受け取りません。料理に必要な最小限のcontextだけを扱います。
 
 const ALLOWED_ORIGIN = "https://krofficialjp-droid.github.io";
-const DAILY_LIMIT = 20;
+const DAILY_LIMIT = 100;
 const MAX_BODY_BYTES = 4_000_000;
 const MAX_MESSAGE_LENGTH = 1_000;
 const MAX_HISTORY_ITEMS = 6;
