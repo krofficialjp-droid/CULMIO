@@ -1651,7 +1651,7 @@
             <button type="button" data-ai-example="1週間分の献立を提案して">1週間献立</button>
           </div>
           <div class="ai-chat" id="ai-chat" aria-live="polite" aria-label="AIシェフとの会話"></div>
-          <div class="group-actions"><button class="button secondary" id="ai-new-chat" type="button">新しい会話</button><button class="button secondary" id="ai-delete-history" type="button">履歴を削除</button><button class="button secondary" id="ai-voice" type="button">音声入力</button><label class="button secondary">食材写真<input id="ai-image" type="file" accept="image/*" capture="environment" hidden></label></div><p class="small" id="ai-image-status"></p>
+          <div class="group-actions"><button class="button secondary" id="ai-new-chat" type="button">新しい会話</button><button class="button secondary" id="ai-delete-history" type="button">履歴を削除</button><button class="button secondary" id="ai-voice" type="button">音声入力</button><label class="button secondary">食材写真<input id="ai-image" type="file" accept="image/*" capture="environment" hidden></label></div><p class="small" id="ai-image-status"></p><div class="group-actions"><input id="ai-candidate-name" placeholder="確認した食材名（修正可）" style="flex:1;min-height:52px;padding:0 12px;border:1px solid var(--line);border-radius:14px"><button class="button secondary" id="ai-to-inventory" type="button">在庫登録へ</button></div>
           <form class="ai-form" id="ai-form">
             <label>質問<textarea id="ai-input" maxlength="1000" placeholder="料理の相談だけ入力できます。例：鶏肉と玉ねぎで、15分くらいで作れる夕飯は？"></textarea></label>
             <button class="button" id="ai-send" type="submit">AIシェフに聞く</button>
@@ -11456,5 +11456,7 @@ document.getElementById('ai-delete-history')?.addEventListener('click',function(
 document.getElementById('ai-voice')?.addEventListener('click',function(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){document.getElementById('ai-image-status').textContent='この端末・ブラウザでは音声入力を使えません。キーボードのマイクを使ってください。';return;}var r=new R();r.lang='ja-JP';r.onresult=function(e){document.getElementById('ai-input').value=e.results[0][0].transcript;};r.onerror=function(){document.getElementById('ai-image-status').textContent='音声を聞き取れませんでした。もう一度試すか、キーボードのマイクを使ってください。';};try{r.start();}catch(e){document.getElementById('ai-image-status').textContent='音声入力を開始できませんでした。キーボードのマイクを使ってください。';}});
 document.getElementById('ai-image')?.addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;if(f.size>2000000){alert('写真は2MB以下にしてください');return;}var rd=new FileReader();rd.onload=function(){window.__culmioAiImage={mime:f.type,data:String(rd.result).split(',')[1]};document.getElementById('ai-image-status').textContent='写真を選びました。質問を送ると食材候補を推測します。在庫登録前に確認してください。';document.getElementById('ai-input').value='この写真の食材候補と、作れる料理を提案して';};rd.readAsDataURL(f);});
 })();
+</script><script>
+document.getElementById('ai-to-inventory')?.addEventListener('click',function(){var name=document.getElementById('ai-candidate-name').value.trim();var sel=document.getElementById('inventory-ingredient');var opt=[...sel.options].find(function(o){return o.textContent.includes(name)});if(!name||!opt){alert('食材名を確認してください');return;}sel.value=opt.value;location.hash='fridge';document.querySelectorAll('.screen').forEach(function(x){x.classList.toggle('active',x.id==='fridge')});});
 </script></body>
 </html>
