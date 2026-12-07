@@ -1585,7 +1585,7 @@
           </div>
           </details>
           <input id="planner-seed" type="hidden" value="1">
-          <div class="planner-actions"><button class="button" id="planner-create" type="button">献立を作る</button></div>
+          <div class="planner-actions"><button class="button" id="planner-create" type="button">献立を作る</button><button class="button secondary" id="planner-another" type="button">別の候補</button></div>
           <div class="planner-result" id="planner-result" aria-live="polite">ボタンを押すと候補が出ます。</div>
           <div class="planner-preview" id="planner-preview" hidden></div>
         </div>
@@ -4395,6 +4395,24 @@ const RECIPE_ADDITIONS = [
       const body = createElement("div", "");
       if (role === "assistant") renderAiText(body, text); else body.textContent = text;
       message.appendChild(body);
+      if (role === "assistant" && text !== "考え中…") {
+        const actions = createElement("div", "group-actions");
+        const regen = createElement("button", "button secondary", "もう一度聞く");
+        regen.type = "button";
+        regen.addEventListener("click", () => { if (lastAiQuestion) sendAiQuestion(lastAiQuestion); });
+        const report = createElement("button", "button secondary", "回答の誤りを報告");
+        report.type = "button";
+        report.addEventListener("click", () => {
+          showScreen("help");
+          const kind = document.getElementById("support-kind");
+          const body = document.getElementById("support-body");
+          if (kind) kind.value = "不具合報告";
+          if (body) body.value = "AIシェフの回答について\n質問：" + lastAiQuestion + "\n気になった点：";
+          if (body) body.focus();
+        });
+        actions.append(regen, report);
+        message.appendChild(actions);
+      }
       if (showFallback) {
         const fallback = createElement("button", "button secondary", "冷蔵庫おまかせを見る");
         fallback.type = "button";
@@ -4460,6 +4478,7 @@ const RECIPE_ADDITIONS = [
       }
       return friendlyErrorMessage(error, "AIシェフが答えられませんでした。少し待って試してください。");
     }
+    let lastAiQuestion = "";
     async function sendAiQuestion(question) {
       const text = String(question || "").trim().slice(0, 1000);
       if (!text || aiSending) return;
@@ -4473,6 +4492,7 @@ const RECIPE_ADDITIONS = [
         return;
       }
       aiSending = true;
+      lastAiQuestion = text;
       const sendButton = document.getElementById("ai-send");
       const input = document.getElementById("ai-input");
       if (sendButton) {
@@ -8522,10 +8542,10 @@ const RECIPE_ADDITIONS = [
       const days = expiryDays(item);
       if (days === null) return "期限なし";
       const type = item.expiryType === "use" ? "消費期限" : "賞味期限";
-      if (days < 0) return type + "切れ（" + Math.abs(days) + "日前）";
-      if (days === 0) return type + "は今日まで";
+      if (days < 0) return "⚠ " + type + "切れ（" + Math.abs(days) + "日前）";
+      if (days === 0) return "◷ " + type + "は今日まで";
       if (days === 1) return type + "は明日まで";
-      return type + "まであと" + days + "日";
+      return (days <= 3 ? "◷ " : "✓ ") + type + "まであと" + days + "日";
     }
 
     function availableInventoryMap(dateKey) {
@@ -11411,5 +11431,9 @@ const RECIPE_ADDITIONS = [
       })();
     }
   </script>
-<script>setInterval(function(){var a=document.getElementById('auth-overlay'),o=document.getElementById('onboarding');if((!a||a.hidden)&&(!o||o.hidden)){document.querySelectorAll('[inert]').forEach(function(e){e.inert=false;e.removeAttribute('aria-hidden');});}},1000);</script></body>
+<script>setInterval(function(){var a=document.getElementById('auth-overlay'),o=document.getElementById('onboarding');if((!a||a.hidden)&&(!o||o.hidden)){document.querySelectorAll('[inert]').forEach(function(e){e.inert=false;e.removeAttribute('aria-hidden');});}},1000);</script><script>
+document.getElementById('planner-another')?.addEventListener('click',function(){var seed=document.getElementById('planner-seed');seed.value=String((Number(seed.value)||1)+1);document.getElementById('planner-create')?.click();});
+window.addEventListener('offline',function(){var e=document.getElementById('status');if(e)e.textContent='オフラインです。変更は端末に保存されます。';});
+window.addEventListener('online',function(){var e=document.getElementById('status');if(e)e.textContent='オンラインに戻りました。同期を再開します。';});
+</script></body>
 </html>
