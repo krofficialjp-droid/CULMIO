@@ -1470,7 +1470,7 @@
 
       <section id="fridge" class="screen" data-screen="fridge" aria-labelledby="fridge-title">
         <h2 id="fridge-title">冷蔵庫・在庫</h2>
-        <p class="section-lead">家にある食材と賞味期限・消費期限を登録できます。在庫はこの端末の個人用データで、グループでは共有されません。期限が近い食材を使う料理を優先して出します。</p>
+        <p class="section-lead">家にある食材と賞味期限・消費期限を登録できます。個人用モードではこの端末の在庫、グループモードではグループ全員で共有する在庫を使います。期限が近い食材を使う料理を優先して出します。</p>
         <form id="inventory-form">
           <input id="inventory-edit-id" type="hidden">
           <div class="inventory-grid">
@@ -1641,7 +1641,7 @@
             <button class="button secondary" type="button" data-auth-open="signup">新規登録</button>
             <button class="text-button" id="guest-mode" type="button">ゲストで続ける</button>
           </div>
-          <p class="small account-note">グループで献立や買い物リストを共有する時だけ、ログインが必要です。</p>
+          <p class="small account-note">グループで献立、買い物リスト、在庫・期限、お気に入りを共有する時だけ、ログインが必要です。</p>
         </div>
         <div id="account-logged-in" hidden>
           <div class="account-hero">
@@ -1665,7 +1665,7 @@
         <div class="confirm-card">
           <h3>削除する前に確認してください</h3>
           <p>サーバー上のプロフィール、設定、お気に入り、自分のレシピ、レビュー、料理履歴、通知、グループ参加情報とログインアカウントを削除します。元に戻せません。</p>
-          <p class="small">自分が管理者のグループは、別のメンバーがいれば最も早く参加した人へ管理者を移します。メンバーが自分だけのグループは、グループの献立・買い物リストごと削除します。この端末だけにある個人データは自動では消えません。</p>
+          <p class="small">自分が管理者のグループは、別のメンバーがいれば最も早く参加した人へ管理者を移します。メンバーが自分だけのグループは、グループの献立・買い物リスト・在庫・お気に入りごと削除します。この端末だけにある個人データは自動では消えません。</p>
           <label class="form-field">現在のパスワード<input id="account-delete-password" type="password" autocomplete="current-password"></label>
           <label class="form-field">確認のため「削除する」と入力<input id="account-delete-confirm" type="text" autocomplete="off" placeholder="削除する"></label>
           <p class="notice" id="account-delete-status" role="status" hidden></p>
@@ -1697,7 +1697,7 @@
           <button type="button" data-go="help"><span class="app-list-icon">?</span><span>ヘルプ</span><span class="app-list-arrow">›</span></button>
         </nav>
         <p class="small" id="mypage-inventory-summary"></p>
-        <p class="small">プロフィール、お気に入り、履歴、投稿は主にこの端末に保存されます。</p>
+        <p class="small">ログイン中のプロフィールはアカウントに保存されます。お気に入りはグループモードではグループで共有され、個人用モードではこの端末に保存されます。</p>
       </section>
 
       <section id="profile-edit" class="screen" data-screen="profile-edit" aria-labelledby="profile-edit-title">
@@ -1717,7 +1717,7 @@
           <label class="form-field">ユーザー名<input id="profile-name" type="text" maxlength="40" placeholder="表示名"></label>
           <label class="form-field">自己紹介<textarea id="profile-bio" maxlength="300" rows="3" placeholder="自己紹介"></textarea></label>
           <button class="button profile-save" id="profile-save" type="button">保存する</button>
-          <p class="small">プロフィールはこの端末に保存されます。</p>
+          <p class="small">ログイン中は名前・自己紹介・アイコンをアカウントに保存し、次回ログインや別端末でも表示します。ゲスト時はこの端末に保存されます。</p>
         </div>
       </section>
 
@@ -1789,7 +1789,7 @@
         <details><summary>使い方ガイド</summary><p>食材を選ぶと作れる候補が出ます。冷蔵庫に在庫と期限を登録すると、期限が近い食材を優先します。献立表では朝・昼・夜を編集でき、買い物リストへ材料をまとめられます。</p></details>
         <details><summary>よくある質問</summary><p>ログインしなくてもゲストモードで使えます。グループ共有にはログインが必要です。価格と栄養は目安です。</p></details>
         <details><summary>利用規約</summary><p>CULMIOは家庭での献立・買い物・調理補助を目的としています。アレルギーや期限は最終的に商品表示と状態を確認してください。</p></details>
-        <details><summary>プライバシーポリシー</summary><p>個人データは原則この端末に保存します。ログイン・グループ共有・レシピ保存を使う場合は、アカウント情報、表示名、グループの献立と買い物リスト、保存したレシピなどが接続先へ送られます。パスワードはこの端末に保存しませんが、ログイン状態を保つための認証トークンはこの端末に保存されます。</p></details>
+        <details><summary>プライバシーポリシー</summary><p>個人データは原則この端末に保存します。ログイン・グループ共有・レシピ保存を使う場合は、アカウント情報、プロフィール、グループの献立、買い物リスト、在庫・期限、お気に入り、保存したレシピなどが接続先へ送られます。パスワードはこの端末に保存しませんが、ログイン状態を保つための認証トークンはこの端末に保存されます。</p></details>
         <h3 style="margin-top:16px">お問い合わせ・不具合報告</h3>
         <label class="settings-field">種類<select id="support-kind"><option>お問い合わせ</option><option>不具合報告</option><option>要望</option></select></label>
         <label class="settings-field" style="margin-top:10px">内容<textarea id="support-body" rows="4" maxlength="2000"></textarea></label>
@@ -1829,7 +1829,7 @@
 
       <section id="group" class="screen" data-screen="group" aria-labelledby="group-title">
         <h2 id="group-title">グループ共有</h2>
-        <p class="section-lead">ログインすると、週間献立と買い物リストをグループで共有できます。ログインしない場合は個人用モードのまま使えます。</p>
+        <p class="section-lead">ログインすると、週間献立、買い物リスト、在庫・期限、お気に入りをグループで共有できます。ログインしない場合は個人用モードのまま使えます。</p>
         <p class="notice" id="group-sync-status" aria-live="polite">ログインするとグループを使えます。</p>
         <div class="group-box group-guest" id="group-auth-box">
           <h3>ログインが必要です</h3>
@@ -1861,7 +1861,7 @@
       <section id="reset" class="screen" data-screen="reset" aria-labelledby="reset-title">
         <div class="screen-head"><button class="screen-back" type="button" data-go="settings" aria-label="設定へ戻る">‹</button><h2 id="reset-title">保存データ</h2></div>
         <div class="reset-area">
-<p>個人用の選択食材、在庫・期限、人数、献立、買い物リスト、登録した料理写真はこの端末のlocalStorageに保存されます。在庫はグループ共有されません。端末やブラウザのデータ削除では消えるため、大切なデータはヘルプから書き出して保管してください。</p>
+<p>個人用の選択食材、在庫・期限、人数、献立、買い物リスト、お気に入り、登録した料理写真はこの端末のlocalStorageに保存されます。グループモードの献立、買い物リスト、在庫・期限、お気に入りはグループで共有されます。個人用データは端末やブラウザのデータ削除で消えるため、大切なデータはヘルプから書き出して保管してください。</p>
           <div class="button-row">
             <button class="button secondary" id="undo-last-action" type="button">直前の操作を取り消す</button>
             <button class="button secondary" id="download-corrupt-backup" type="button">退避した破損データを書き出す</button>
@@ -3454,19 +3454,32 @@ const RECIPE_ADDITIONS = [
 
 
     const GROUP_SESSION_KEY = "kondate-pocket-supabase-session-v1";
-    let groupData = {
-      user: null,
-      profileDisplayName: "",
-      groups: [],
-      members: [],
-      menu: [],
-      shopping: [],
-      lastSync: null,
-      syncing: false,
-      message: "",
-      sharedRecipes: [],
-      recipeSyncMessage: ""
-    };
+    function emptyGroupData() {
+      return {
+        user: null,
+        profileDisplayName: "",
+        profileBio: "",
+        profileAvatarPath: "",
+        profileAvatarUrl: "",
+        profileLoaded: false,
+        profileUserId: "",
+        profileSyncMessage: "",
+        profileMigrationPending: false,
+        groups: [],
+        members: [],
+        menu: [],
+        shopping: [],
+        inventory: [],
+        favorites: [],
+        favoriteMeta: {},
+        lastSync: null,
+        syncing: false,
+        message: "",
+        sharedRecipes: [],
+        recipeSyncMessage: ""
+      };
+    }
+    let groupData = emptyGroupData();
     let groupSession = loadGroupSession();
     let groupPollTimer = null;
     let groupPollFailures = 0;
@@ -3518,6 +3531,17 @@ const RECIPE_ADDITIONS = [
       groupData.members = [];
       groupData.menu = [];
       groupData.shopping = [];
+      groupData.inventory = [];
+      groupData.favorites = [];
+      groupData.favoriteMeta = {};
+      const inventoryEditId = document.getElementById("inventory-edit-id");
+      if (inventoryEditId) inventoryEditId.value = "";
+      const inventorySave = document.getElementById("inventory-save");
+      if (inventorySave) inventorySave.textContent = "在庫に追加";
+      const inventoryCancel = document.getElementById("inventory-cancel");
+      if (inventoryCancel) inventoryCancel.hidden = true;
+      const fridgeSuggestions = document.getElementById("fridge-suggestions");
+      if (fridgeSuggestions) fridgeSuggestions.replaceChildren();
       clearInviteCodeOutput();
     }
     function isGroupMode() {
@@ -3545,6 +3569,18 @@ const RECIPE_ADDITIONS = [
     function setCurrentShopping(shopping) {
       if (isGroupMode()) groupData.shopping = shopping;
       else state.shopping = shopping;
+    }
+
+    function currentInventory() {
+      return isGroupMode() ? groupData.inventory : state.inventory;
+    }
+
+    function currentFavorites() {
+      return isGroupMode() ? groupData.favorites : state.favorites;
+    }
+
+    function currentFavoriteMeta() {
+      return isGroupMode() ? groupData.favoriteMeta : state.favoriteMeta;
     }
 
     function validateGroupConfig(urlValue, keyValue) {
@@ -3791,6 +3827,353 @@ const RECIPE_ADDITIONS = [
         updatedAt: row.updated_at || row.created_at || ""
       };
     }
+    const PROFILE_AVATAR_BUCKET = "profile-avatars";
+    const PROFILE_MIGRATION_KEY_PREFIX = "culmio-profile-migrated-v1:";
+    const PROFILE_OWNER_KEY = "culmio-profile-owner-v1";
+
+    function profileMigrationKey(userId) {
+      return PROFILE_MIGRATION_KEY_PREFIX + state.groupConfig.url + ":" + userId;
+    }
+    function readLocalStorageValue(key) {
+      try { return localStorage.getItem(key) || ""; } catch (error) { return ""; }
+    }
+    function writeLocalStorageValue(key, value) {
+      try {
+        if (value) localStorage.setItem(key, value);
+        else localStorage.removeItem(key);
+      } catch (error) {}
+    }
+    function isProfileAvatarStoragePath(path, userId) {
+      return typeof path === "string" && Boolean(userId) &&
+        path.startsWith(userId + "/") && !path.includes("..") && path.length <= 2048;
+    }
+    function encodeStoragePath(path) {
+      return String(path).split("/").map(encodeURIComponent).join("/");
+    }
+    function dataUrlToBlob(dataUrl) {
+      const match = /^data:(image\/(?:jpeg|png|webp));base64,([a-z0-9+/=]+)$/i.exec(dataUrl || "");
+      if (!match) throw new Error("プロフィール画像の形式を確認してください。");
+      const binary = atob(match[2]);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return { blob: new Blob([bytes], { type: match[1].toLowerCase() }), mimeType: match[1].toLowerCase() };
+    }
+    async function uploadProfileAvatar(userId, dataUrl) {
+      const { blob, mimeType } = dataUrlToBlob(dataUrl);
+      if (blob.size > 1048576) throw new Error("プロフィール画像が大きすぎます。別の画像を選んでください。");
+      const extension = mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "jpg";
+      const path = userId + "/avatar-" + makeUuid() + "." + extension;
+      await groupFetch(
+        "/storage/v1/object/" + PROFILE_AVATAR_BUCKET + "/" + encodeStoragePath(path),
+        {
+          method: "POST",
+          headers: { "Content-Type": mimeType, "x-upsert": "false" },
+          body: blob
+        }
+      );
+      return path;
+    }
+    async function deleteProfileAvatar(path, userId) {
+      if (!isProfileAvatarStoragePath(path, userId)) return;
+      await groupFetch("/storage/v1/object/" + PROFILE_AVATAR_BUCKET, {
+        method: "DELETE",
+        body: JSON.stringify({ prefixes: [path] })
+      });
+    }
+    async function signedProfileAvatarUrl(path, userId) {
+      if (!path) return "";
+      if (/^https:\/\//i.test(path)) return path;
+      if (!isProfileAvatarStoragePath(path, userId)) return "";
+      const data = await groupFetch(
+        "/storage/v1/object/sign/" + PROFILE_AVATAR_BUCKET + "/" + encodeStoragePath(path),
+        { method: "POST", body: JSON.stringify({ expiresIn: 3600 }) }
+      );
+      const signed = data && (data.signedURL || data.signedUrl || data.signed_url);
+      if (!signed || typeof signed !== "string") throw new Error("プロフィール画像の表示URLを取得できませんでした。");
+      if (/^https:\/\//i.test(signed)) return signed;
+      return groupApiBase() + "/storage/v1" + (signed.startsWith("/") ? signed : "/" + signed);
+    }
+    async function patchOwnProfile(userId, payload) {
+      const rows = await restTable("profiles", "id=eq." + encodeURIComponent(userId), {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(payload)
+      });
+      if (!Array.isArray(rows) || !rows.length) {
+        await rpc("ensure_profile", { p_display_name: payload.display_name || null });
+        const retryRows = await restTable("profiles", "id=eq." + encodeURIComponent(userId), {
+          method: "PATCH",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify(payload)
+        });
+        if (!Array.isArray(retryRows) || !retryRows.length) {
+          throw new Error("プロフィールをサーバーへ保存できませんでした。");
+        }
+        return retryRows[0];
+      }
+      return rows[0];
+    }
+    function serverDisplayNameForProfile(name, user) {
+      const trimmed = String(name || "").trim().slice(0, 40);
+      if (trimmed) return trimmed;
+      const emailName = user && typeof user.email === "string" ? user.email.split("@")[0].trim() : "";
+      return (emailName || "メンバー").slice(0, 40);
+    }
+    async function syncProfileToServer(nextProfile, imageAction) {
+      if (!groupSession) throw new Error("ログイン状態を確認してください。");
+      if (!groupData.user) await fetchGroupData({ force: true });
+      const user = groupData.user || groupSession.user;
+      if (!user || !user.id) throw new Error("ログイン中のアカウントを確認できませんでした。もう一度ログインしてください。");
+      let oldAvatarPath = groupData.profileLoaded && groupData.profileUserId === user.id
+        ? groupData.profileAvatarPath : "";
+      if (!groupData.profileLoaded || groupData.profileUserId !== user.id) {
+        const rows = await restTable(
+          "profiles",
+          "select=id,display_name,bio,avatar_url,profile_visibility&id=eq." + encodeURIComponent(user.id)
+        );
+        const ownProfile = Array.isArray(rows) ? rows[0] : null;
+        oldAvatarPath = ownProfile && typeof ownProfile.avatar_url === "string" ? ownProfile.avatar_url : "";
+      }
+      let uploadedPath = "";
+      let nextAvatarPath = oldAvatarPath || null;
+      try {
+        if (imageAction && imageAction.type === "replace") {
+          uploadedPath = await uploadProfileAvatar(user.id, imageAction.dataUrl);
+          nextAvatarPath = uploadedPath;
+        } else if (imageAction && imageAction.type === "delete") {
+          nextAvatarPath = null;
+        }
+        const row = await patchOwnProfile(user.id, {
+          display_name: serverDisplayNameForProfile(nextProfile.name, user),
+          bio: String(nextProfile.bio || "").trim().slice(0, 300),
+          avatar_url: nextAvatarPath
+        });
+        const savedAvatarPath = typeof row.avatar_url === "string" ? row.avatar_url : "";
+        let cleanupError = null;
+        if (oldAvatarPath && oldAvatarPath !== savedAvatarPath) {
+          try { await deleteProfileAvatar(oldAvatarPath, user.id); }
+          catch (error) { cleanupError = error; }
+        }
+        let avatarUrl = "";
+        let signedUrlError = null;
+        if (savedAvatarPath) {
+          try { avatarUrl = await signedProfileAvatarUrl(savedAvatarPath, user.id); }
+          catch (error) { signedUrlError = error; }
+        }
+        const result = {
+          user,
+          displayName: typeof row.display_name === "string" ? row.display_name : serverDisplayNameForProfile(nextProfile.name, user),
+          bio: typeof row.bio === "string" ? row.bio : String(nextProfile.bio || ""),
+          avatarPath: savedAvatarPath,
+          avatarUrl,
+          signedUrlError
+        };
+        if (cleanupError) {
+          const error = new Error("プロフィールは保存しましたが、古いアイコンをサーバーから削除できませんでした。通信を確認してください。");
+          error.partialProfile = result;
+          throw error;
+        }
+        return result;
+      } catch (error) {
+        if (uploadedPath && !error.partialProfile) {
+          try { await deleteProfileAvatar(uploadedPath, user.id); } catch (ignored) {}
+        }
+        throw error;
+      }
+    }
+    function applySyncedProfileToLocal(result, nextProfile) {
+      groupData.profileDisplayName = result.displayName || "";
+      groupData.profileBio = result.bio || "";
+      groupData.profileAvatarPath = result.avatarPath || "";
+      groupData.profileAvatarUrl = result.avatarUrl || "";
+      groupData.profileLoaded = true;
+      groupData.profileUserId = result.user.id;
+      groupData.profileMigrationPending = false;
+      groupData.profileSyncMessage = result.signedUrlError
+        ? "プロフィール画像を取得できませんでした。通信を確認してください。" : "";
+      state.profile.name = result.displayName === "メンバー" ? "" : (result.displayName || "");
+      state.profile.bio = result.bio || "";
+      if (nextProfile && typeof nextProfile.image === "string") state.profile.image = nextProfile.image;
+      writeLocalStorageValue(profileMigrationKey(result.user.id), "done");
+      writeLocalStorageValue(PROFILE_OWNER_KEY, result.user.id);
+    }
+    async function applyServerProfile(user, ownProfile) {
+      const localProfile = cloneJson(state.profile);
+      let serverName = ownProfile && typeof ownProfile.display_name === "string" ? ownProfile.display_name : "";
+      let serverBio = ownProfile && typeof ownProfile.bio === "string" ? ownProfile.bio : "";
+      let serverAvatarPath = ownProfile && typeof ownProfile.avatar_url === "string" ? ownProfile.avatar_url : "";
+      const migrationDone = Boolean(readLocalStorageValue(profileMigrationKey(user.id)));
+      const profileOwner = readLocalStorageValue(PROFILE_OWNER_KEY);
+      const canMigrateLocal = !migrationDone && (!profileOwner || profileOwner === user.id);
+      const migrateName = canMigrateLocal && Boolean(localProfile.name.trim());
+      const migrateBio = canMigrateLocal && Boolean(localProfile.bio.trim());
+      const migrateAvatar = canMigrateLocal && validImageDataUrl(localProfile.image, 700000) && !serverAvatarPath;
+      let migrationError = null;
+      if (migrateName || migrateBio || migrateAvatar) {
+        let uploadedPath = "";
+        try {
+          if (migrateAvatar) uploadedPath = await uploadProfileAvatar(user.id, localProfile.image);
+          const row = await patchOwnProfile(user.id, {
+            display_name: migrateName
+              ? serverDisplayNameForProfile(localProfile.name, user)
+              : serverDisplayNameForProfile(serverName === "メンバー" ? "" : serverName, user),
+            bio: migrateBio ? localProfile.bio.trim().slice(0, 300) : serverBio,
+            avatar_url: uploadedPath || serverAvatarPath || null
+          });
+          serverName = typeof row.display_name === "string" ? row.display_name : serverName;
+          serverBio = typeof row.bio === "string" ? row.bio : serverBio;
+          serverAvatarPath = typeof row.avatar_url === "string" ? row.avatar_url : serverAvatarPath;
+        } catch (error) {
+          migrationError = error;
+          if (uploadedPath) {
+            try { await deleteProfileAvatar(uploadedPath, user.id); } catch (ignored) {}
+          }
+        }
+      }
+      groupData.profileDisplayName = serverName;
+      groupData.profileBio = serverBio;
+      groupData.profileAvatarPath = serverAvatarPath;
+      groupData.profileAvatarUrl = "";
+      groupData.profileLoaded = true;
+      groupData.profileUserId = user.id;
+      groupData.profileMigrationPending = Boolean(migrationError);
+      if (!migrationError) {
+        state.profile.name = serverName === "メンバー" ? "" : serverName;
+        state.profile.bio = serverBio;
+        writeLocalStorageValue(profileMigrationKey(user.id), "done");
+        writeLocalStorageValue(PROFILE_OWNER_KEY, user.id);
+        saveState();
+      }
+      let signedUrlError = null;
+      if (serverAvatarPath) {
+        try { groupData.profileAvatarUrl = await signedProfileAvatarUrl(serverAvatarPath, user.id); }
+        catch (error) { signedUrlError = error; }
+      }
+      groupData.profileSyncMessage = migrationError
+        ? "端末のプロフィールをサーバーへ移行できませんでした。通信を確認して、もう一度同期してください。"
+        : signedUrlError
+          ? "プロフィール画像を取得できませんでした。通信を確認してください。"
+          : "";
+      return { migrationError, signedUrlError };
+    }
+    function clearAccountProfileFromDevice() {
+      const userId = (groupData.user && groupData.user.id) ||
+        (groupSession && groupSession.user && groupSession.user.id) || "";
+      if (!userId || groupData.profileMigrationPending) return;
+      if (readLocalStorageValue(PROFILE_OWNER_KEY) !== userId) return;
+      state.profile = { name: "", bio: "", image: "" };
+      pendingProfileImage = null;
+      profileImageRemoved = false;
+      saveInputDraft("profile", null);
+    }
+    function effectiveProfileImage() {
+      if (pendingProfileImage !== null) return pendingProfileImage;
+      if (profileImageRemoved) return "";
+      const user = groupData.user || (groupSession && groupSession.user) || {};
+      if (groupSession && groupData.profileLoaded && groupData.profileUserId && groupData.profileUserId === user.id) {
+        return groupData.profileAvatarUrl ||
+          ((groupData.profileAvatarPath || groupData.profileMigrationPending) ? state.profile.image : "");
+      }
+      return state.profile.image;
+    }
+    function mapGroupInventoryRow(row) {
+      if (!row || !INGREDIENT_BY_ID.has(row.ingredient_id)) return null;
+      const expiryType = ["best", "use", "none"].includes(row.expiry_type) ? row.expiry_type : "none";
+      const expiryDate = expiryType !== "none" && typeof row.expiry_date === "string" && parseDateKey(row.expiry_date)
+        ? row.expiry_date : "";
+      return {
+        id: row.id,
+        ingredientId: row.ingredient_id,
+        grams: Math.min(100000, Math.max(0.1, Math.round(Number(row.quantity || 0) * 10) / 10)),
+        storage: ["冷蔵", "冷凍", "常温", "野菜室", "その他"].includes(row.storage_location) ? row.storage_location : "冷蔵",
+        expiryType: expiryDate ? expiryType : "none",
+        expiryDate,
+        memo: typeof row.memo === "string" ? row.memo.slice(0, 80) : "",
+        version: Number(row.version || 1),
+        updatedAt: row.updated_at || ""
+      };
+    }
+    function groupInventoryPayload(item) {
+      const ingredient = INGREDIENT_BY_ID.get(item.ingredientId);
+      return {
+        group_id: state.activeGroupId,
+        ingredient_id: item.ingredientId,
+        ingredient_name: ingredient ? ingredient.name : item.ingredientId,
+        quantity: item.grams,
+        storage_location: item.storage,
+        expiry_type: item.expiryType,
+        expiry_date: item.expiryType === "none" ? null : item.expiryDate,
+        memo: item.memo || "",
+        updated_by: groupData.user.id
+      };
+    }
+    async function syncGroupInventoryCreate(item) {
+      const payload = Object.assign(groupInventoryPayload(item), {
+        id: item.id,
+        created_by: groupData.user.id
+      });
+      const rows = await restTable("group_inventory_items", "", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(payload)
+      });
+      if (!Array.isArray(rows) || !rows.length) throw new Error("グループの在庫へ追加できませんでした。");
+      await fetchGroupData({ force: true });
+    }
+    async function syncGroupInventoryUpdate(item) {
+      const payload = groupInventoryPayload(item);
+      delete payload.group_id;
+      await patchGroupRow("group_inventory_items", item.id, item.version, payload);
+      await fetchGroupData({ force: true });
+    }
+    async function syncGroupInventoryDelete(item) {
+      await deleteGroupRow("group_inventory_items", item.id, item.version);
+      await fetchGroupData({ force: true });
+    }
+    async function syncGroupFavorite(recipeId, shouldFavorite) {
+      if (shouldFavorite) {
+        await restTable("group_favorite_recipes", "on_conflict=group_id,recipe_id", {
+          method: "POST",
+          headers: { Prefer: "return=representation,resolution=ignore-duplicates" },
+          body: JSON.stringify({
+            group_id: state.activeGroupId,
+            recipe_id: recipeId,
+            created_by: groupData.user.id,
+            updated_by: groupData.user.id
+          })
+        });
+      } else {
+        await restTable(
+          "group_favorite_recipes",
+          "group_id=eq." + encodeURIComponent(state.activeGroupId) +
+            "&recipe_id=eq." + encodeURIComponent(recipeId),
+          { method: "DELETE", headers: { Prefer: "return=representation" } }
+        );
+      }
+      await fetchGroupData({ force: true });
+    }
+    async function toggleFavorite(recipe) {
+      const favorites = currentFavorites();
+      const shouldFavorite = !favorites.includes(recipe.id);
+      if (isGroupMode()) {
+        await syncGroupFavorite(recipe.id, shouldFavorite);
+      } else if (shouldFavorite) {
+        state.favorites.push(recipe.id);
+        state.favoriteMeta[recipe.id] = new Date().toISOString();
+        saveState();
+      } else {
+        state.favorites = state.favorites.filter(id => id !== recipe.id);
+        delete state.favoriteMeta[recipe.id];
+        saveState();
+      }
+      renderCandidates();
+      renderMyPage();
+      renderHome();
+      setStatus(shouldFavorite
+        ? "「" + recipe.name + "」をお気に入りに追加しました。"
+        : "「" + recipe.name + "」をお気に入りから外しました。");
+    }
+
     async function fetchVisibleRecipes() {
       if (!groupSession) { groupData.sharedRecipes = []; return; }
       const rows = await restTablePaged(
@@ -3842,10 +4225,21 @@ const RECIPE_ADDITIONS = [
         const user = await groupFetch("/auth/v1/user", { method: "GET" });
         if (isStaleFetch()) { groupSyncQueued = true; return; }
         groupData.user = user;
+        if (groupData.profileUserId && groupData.profileUserId !== user.id) {
+          groupData.profileDisplayName = "";
+          groupData.profileBio = "";
+          groupData.profileAvatarPath = "";
+          groupData.profileAvatarUrl = "";
+          groupData.profileLoaded = false;
+          groupData.profileUserId = "";
+          groupData.profileSyncMessage = "";
+          groupData.profileMigrationPending = false;
+        }
         try {
-          const ownProfiles = await restTable("profiles", "select=id,display_name,bio,profile_visibility&id=eq." + encodeURIComponent(user.id));
+          const ownProfiles = await restTable("profiles", "select=id,display_name,bio,avatar_url,profile_visibility&id=eq." + encodeURIComponent(user.id));
           const ownProfile = Array.isArray(ownProfiles) ? ownProfiles[0] : null;
-          groupData.profileDisplayName = ownProfile && typeof ownProfile.display_name === "string" ? ownProfile.display_name : "";
+          await applyServerProfile(user, ownProfile);
+          if (isStaleFetch()) { groupSyncQueued = true; return; }
           if (ownProfile && ["private","group","public"].includes(ownProfile.profile_visibility) &&
               state.preferences.profileVisibility !== ownProfile.profile_visibility) {
             state.preferences.profileVisibility = ownProfile.profile_visibility;
@@ -3853,7 +4247,9 @@ const RECIPE_ADDITIONS = [
             applyAppearancePreferences();
           }
         } catch (profileError) {
-          // プロフィール公開範囲の取得失敗でグループ同期全体は止めない。
+          if (isStaleFetch()) { groupSyncQueued = true; return; }
+          groupData.profileSyncMessage = "プロフィールをサーバーから取得できませんでした。通信を確認してください。";
+          // プロフィール取得失敗でグループ同期全体は止めない。
         }
         const groups = await restTablePaged("groups", "select=id,name,created_by,created_at&order=created_at.asc,id.asc", 200);
         if (isStaleFetch()) { groupSyncQueued = true; return; }
@@ -3871,6 +4267,33 @@ const RECIPE_ADDITIONS = [
           ]);
           if (isStaleFetch()) { groupSyncQueued = true; return; }
           if (menuRows.truncated || shoppingRows.truncated) truncatedWarning = "献立または買い物リストが多すぎるため、一部だけ表示しています。";
+          let inventoryRows = [];
+          let favoriteRows = [];
+          try {
+            const [fetchedInventoryRows, fetchedFavoriteRows] = await Promise.all([
+              restTablePaged("group_inventory_items", "select=id,group_id,ingredient_id,ingredient_name,quantity,storage_location,expiry_type,expiry_date,memo,version,created_at,updated_at&group_id=eq." + groupId + "&order=expiry_date.asc.nullslast,created_at.asc,id.asc", 200),
+              restTablePaged("group_favorite_recipes", "select=group_id,recipe_id,version,created_at,updated_at&group_id=eq." + groupId + "&order=created_at.desc,recipe_id.asc", 200)
+            ]);
+            inventoryRows = fetchedInventoryRows;
+            favoriteRows = fetchedFavoriteRows;
+            if (inventoryRows.truncated || favoriteRows.truncated) {
+              truncatedWarning = "在庫またはお気に入りが多すぎるため、一部だけ表示しています。";
+            }
+          } catch (sharedError) {
+            const message = String((sharedError && (sharedError.code + " " + sharedError.message)) || sharedError || "");
+            if (!/group_inventory_items|group_favorite_recipes|schema cache|relation.*does not exist|PGRST205/i.test(message)) throw sharedError;
+            truncatedWarning = "グループの在庫・お気に入り共有はサーバー設定の反映待ちです。";
+          }
+          if (isStaleFetch()) { groupSyncQueued = true; return; }
+          groupData.inventory = (Array.isArray(inventoryRows) ? inventoryRows : []).map(mapGroupInventoryRow).filter(Boolean);
+          groupData.favorites = [...new Set((Array.isArray(favoriteRows) ? favoriteRows : [])
+            .map(row => row.recipe_id).filter(id => RECIPE_BY_ID.has(id)))];
+          groupData.favoriteMeta = {};
+          (Array.isArray(favoriteRows) ? favoriteRows : []).forEach(row => {
+            if (RECIPE_BY_ID.has(row.recipe_id) && typeof row.created_at === "string") {
+              groupData.favoriteMeta[row.recipe_id] = row.created_at;
+            }
+          });
           let memberRows = null;
           try {
             const memberRpcRows = await rpc("get_group_member_profiles", { p_group_id: state.activeGroupId });
@@ -3909,6 +4332,9 @@ const RECIPE_ADDITIONS = [
           groupData.members = [];
           groupData.menu = [];
           groupData.shopping = [];
+          groupData.inventory = [];
+          groupData.favorites = [];
+          groupData.favoriteMeta = {};
         }
         try {
           await fetchVisibleRecipes();
@@ -3918,7 +4344,7 @@ const RECIPE_ADDITIONS = [
         }
         if (isStaleFetch()) { groupSyncQueued = true; return; }
         groupData.lastSync = new Date();
-        groupData.message = truncatedWarning;
+        groupData.message = [truncatedWarning, groupData.profileSyncMessage].filter(Boolean).join(" ");
         groupPollFailures = 0;
       } catch (error) {
         if (isStaleFetch()) { groupSyncQueued = true; return; }
@@ -3929,6 +4355,12 @@ const RECIPE_ADDITIONS = [
           groupData.members = [];
           groupData.menu = [];
           groupData.shopping = [];
+          groupData.inventory = [];
+          groupData.favorites = [];
+          groupData.favoriteMeta = {};
+          groupData.profileLoaded = false;
+          groupData.profileUserId = "";
+          groupData.profileAvatarUrl = "";
         }
       } finally {
         groupData.syncing = false;
@@ -3939,6 +4371,8 @@ const RECIPE_ADDITIONS = [
         renderGroup();
         renderMenu();
         renderShopping();
+        renderInventory();
+        renderCandidates();
         renderAccountStatus();
         renderHome();
         renderNotifications();
@@ -4115,7 +4549,8 @@ const RECIPE_ADDITIONS = [
       const email = typeof user.email === "string" ? user.email : "";
       const metadataName = user.user_metadata && typeof user.user_metadata.display_name === "string"
         ? user.user_metadata.display_name.trim() : "";
-      const serverName = typeof groupData.profileDisplayName === "string" ? groupData.profileDisplayName.trim() : "";
+      const rawServerName = typeof groupData.profileDisplayName === "string" ? groupData.profileDisplayName.trim() : "";
+      const serverName = rawServerName === "メンバー" ? "" : rawServerName;
       const displayName = state.profile.name || serverName || metadataName || (email ? email.split("@")[0] : "");
       return { user, email, displayName };
     }
@@ -4406,13 +4841,14 @@ const RECIPE_ADDITIONS = [
     }
     async function logoutAccount() {
       try { await groupFetch("/auth/v1/logout", { method: "POST" }, false); } catch (error) {}
+      clearAccountProfileFromDevice();
       invalidateGroupDataView();
       saveGroupSession(null);
       setEntryMode("");
       state.activeGroupId = null;
-      groupData = { user: null, groups: [], members: [], menu: [], shopping: [], lastSync: null, syncing: false, message: "", sharedRecipes: [], recipeSyncMessage: "" };
+      groupData = emptyGroupData();
       saveState();
-      renderGroup(); renderMenu(); renderShopping(); renderAccountStatus(); renderMyPage(); renderHome(); renderNotifications();
+      renderGroup(); renderMenu(); renderShopping(); renderInventory(); renderCandidates(); renderAccountStatus(); renderMyPage(); renderHome(); renderNotifications();
       showScreen("home", { instant: true, replace: true });
       openAuth("login", "home", { initial: true, focus: false });
       setStatus("ログアウトしました。");
@@ -4497,26 +4933,35 @@ const RECIPE_ADDITIONS = [
         }
         state.groupConfig = { url: checked.url, key: checked.key };
         if (changed) {
+          clearAccountProfileFromDevice();
           invalidateGroupDataView();
           saveGroupSession(null);
           state.activeGroupId = null;
-          groupData.groups = [];
+          groupData = emptyGroupData();
         }
         saveState();
-        renderGroup();
+        renderGroup(); renderMenu(); renderShopping(); renderInventory(); renderCandidates();
+        renderAccountStatus(); renderMyPage(); renderHome(); renderNotifications();
         setStatus("グループ共有の設定を保存しました。");
         if (groupSession) await fetchGroupData({ force: true });
       });
       document.getElementById("clear-group-config").addEventListener("click", () => {
         state.groupConfig = { ...DEFAULT_GROUP_CONFIG };
         state.activeGroupId = null;
+        clearAccountProfileFromDevice();
         invalidateGroupDataView();
         saveGroupSession(null);
-        groupData = { user: null, groups: [], members: [], menu: [], shopping: [], lastSync: null, syncing: false, message: "", sharedRecipes: [], recipeSyncMessage: "" };
+        groupData = emptyGroupData();
         saveState();
         renderGroup();
         renderMenu();
         renderShopping();
+        renderInventory();
+        renderCandidates();
+        renderAccountStatus();
+        renderMyPage();
+        renderHome();
+        renderNotifications();
         setStatus("グループ共有の接続先を初期値に戻しました。個人用データは残っています。");
       });
       document.getElementById("group-logout").addEventListener("click", logoutAccount);
@@ -4544,7 +4989,11 @@ const RECIPE_ADDITIONS = [
         if (!displayName) { setGroupMessage("表示名を入れてください。"); return; }
         try {
           await rpc("ensure_profile", { p_display_name: displayName });
+          state.profile.name = displayName.slice(0, 40);
+          saveState();
           await fetchGroupData({ force: true });
+          renderAccountStatus();
+          renderMyPage();
           setStatus("表示名を保存しました。");
         } catch (error) { setGroupMessage(friendlyErrorMessage(error, "表示名を保存できませんでした。")); }
         });
@@ -4896,13 +5345,32 @@ const RECIPE_ADDITIONS = [
         list.appendChild(row);
       });
     }
-    function undoLastPersonalAction() {
+    async function undoLastPersonalAction() {
       const latest = state.undoStack && state.undoStack[0];
       if (!latest) { setStatus("取り消せる操作はありません。"); return; }
       const snapshot = latest.snapshot || {};
+      let syncedProfile = null;
+      if (groupSession && latest.kind === "profile" && snapshot.profile) {
+        const restoredProfile = normalizeProfile(snapshot.profile);
+        const imageAction = restoredProfile.image && restoredProfile.image !== state.profile.image
+          ? { type: "replace", dataUrl: restoredProfile.image }
+          : !restoredProfile.image
+            ? { type: "delete" }
+            : { type: "keep" };
+        try {
+          syncedProfile = await syncProfileToServer(restoredProfile, imageAction);
+        } catch (error) {
+          if (error.partialProfile) syncedProfile = error.partialProfile;
+          else {
+            setStatus(friendlyErrorMessage(error, "プロフィールをサーバーへ戻せませんでした。通信を確認してください。"));
+            return;
+          }
+        }
+      }
       ["menu","shopping","inventory","myRecipes","profile","viewedRecipes"].forEach(key => {
         if (Object.prototype.hasOwnProperty.call(snapshot, key)) state[key] = cloneJson(snapshot[key]);
       });
+      if (syncedProfile) applySyncedProfileToLocal(syncedProfile, normalizeProfile(snapshot.profile));
       state.undoStack = state.undoStack.slice(1);
       state.changeHistory = [{ id: makeMenuEntryId(), at: new Date().toISOString(), kind: "undo", label: "取り消し：" + latest.label }, ...(state.changeHistory || [])].slice(0,50);
       pendingProfileImage = null;
@@ -5833,18 +6301,12 @@ const RECIPE_ADDITIONS = [
       const safety = recipeSafetyNote(recipe);
       if (safety) detail.appendChild(createElement("p", "safety-note", "注意：" + safety));
       const favoriteButton = createElement("button", "button secondary",
-        state.favorites.includes(recipe.id) ? "お気に入り済み" : "お気に入りに追加");
+        currentFavorites().includes(recipe.id) ? "お気に入り済み" : "お気に入りに追加");
       favoriteButton.type = "button";
-      favoriteButton.addEventListener("click", () => {
-        if (state.favorites.includes(recipe.id)) {
-          state.favorites = state.favorites.filter(id => id !== recipe.id);
-          delete state.favoriteMeta[recipe.id];
-        } else {
-          state.favorites.push(recipe.id);
-          state.favoriteMeta[recipe.id] = new Date().toISOString();
-        }
-        saveState(); renderCandidates(); renderMyPage(); renderHome();
-      });
+      favoriteButton.addEventListener("click", () => runOnce("favorite:" + recipe.id, async () => {
+        try { await toggleFavorite(recipe); }
+        catch (error) { setStatus(friendlyErrorMessage(error, "お気に入りを保存できませんでした。通信を確認してください。")); }
+      }));
       detail.appendChild(favoriteButton);
       const reviewBox = createElement("div", "balance-card");
       reviewBox.appendChild(createElement("strong", "", "自分の評価・レビュー"));
@@ -6929,7 +7391,7 @@ const RECIPE_ADDITIONS = [
       if (reduceMotion) reduceMotion.checked = Boolean(state.preferences.reduceMotion);
       applyLanguage();
     }
-    const I18N_EN = {"アプリ情報":"App information","更新内容・変更履歴":"What's new","CULMIOについて":"About CULMIO","バージョン":"Version","ビルド":"Build","食材から考える料理アプリ":"A cooking app that starts with ingredients","食材":"Ingredients","食材から料理を探す":"Find dishes by ingredient","家にあるものや使いたい食材を選ぶと、作れる料理の候補が出ます。全部そろっていなくても大丈夫です。":"Choose ingredients you have at home or want to use, and we'll suggest dishes you can make. It's okay if you don't have everything.","期限":"Expiry dates","冷蔵庫と期限を管理する":"Manage your fridge and expiry dates","在庫と賞味期限・消費期限を登録できます。期限が近い食材を使う料理を優先して提案します。":"You can register stock and best-before / use-by dates. We'll prioritize dishes that use ingredients expiring soon.","献立":"Meal plan","朝・昼・夜の献立と買い物":"Breakfast, lunch, and dinner plans and shopping","1週間の献立を日付ごとに作れます。足りない材料は、買い物リストへまとめられます。":"Create a week of meal plans by date. Missing ingredients can be gathered into your shopping list.","調理":"Cooking","調理中モードで作る":"Cook with Cooking Mode","手順を1つずつ大きな文字で見ながら、材料チェックやタイマーを使って料理できます。":"Follow steps one by one in large text, using ingredient checklists and timers as you cook.","ログイン":"Log in","新規登録":"Sign up","ゲストではじめる":"Start as guest","戻る":"Back","スキップ":"Skip","次へ":"Next","食材から考える":"Start with ingredients","‹ 戻る":"‹ Back","メールアドレス":"Email address","パスワード":"Password","表示":"Show","パスワードを忘れた":"Forgot password","はじめての方は":"New here?","ゲストで使う":"Use as guest","CULMIOの使い方を見る":"See how to use CULMIO","表示名（任意）":"Display name (optional)","パスワード（確認）":"Confirm password","登録済みの方は":"Already registered?","‹ ログインへ戻る":"‹ Back to log in","パスワード再設定":"Reset password","登録したメールアドレスへ、再設定用のリンクを送ります。":"We'll send a reset link to your registered email address.","再設定メールを送る":"Send reset email","メールを確認してください":"Check your email","確認メールを送りました。メール内のリンクを開くと登録が完了します。":"We've sent a confirmation email. Open the link in the email to complete registration.","ログインへ":"Go to log in","確認メールを再送":"Resend confirmation email","新しいパスワード":"New password","新しいパスワード（確認）":"Confirm new password","パスワードを変更":"Change password","通知":"Notifications","設定":"Settings","使いたい食材を選ぶと、その食材を使う料理の候補が出ます。全部そろっていなくても大丈夫です。足りないものや代用できそうなものも分かります。":"Choose ingredients you want to use, and we'll suggest dishes that use them. It's okay if you don't have everything. You can also see what's missing and what could be substituted.","今日の献立・期限・買い物をひと目で":"Today's meals, expiry dates, and shopping at a glance","ホーム":"Home","今日の献立や、期限が近い食材をここで確認できます。":"Check today's meal plan and ingredients expiring soon here.","食材から探す":"Find by ingredients","冷蔵庫":"Fridge","買い物":"Shopping","今日の献立":"Today's meal plan","献立を見る ›":"View meal plan ›","期限が近い食材":"Ingredients expiring soon","冷蔵庫 ›":"Fridge ›","冷蔵庫おまかせ":"Use what's in the fridge","在庫から提案する":"Suggest from what's in stock","買い物リスト":"Shopping list","開く ›":"Open ›","最近見た料理":"Recently viewed dishes","履歴 ›":"History ›","お気に入り":"Favorites","すべて見る ›":"View all ›","食材を選ぶ":"Choose ingredients","日本のスーパーや家庭で買いやすい食材を":"We've included ","種類入れています。検索は「たまねぎ」「ジャガイモ」のような読み方でも探せます。家にあるもの、使いたいものを押して選んでください。":" ingredients that are easy to find at Japanese supermarkets and use at home. You can also search by reading, like “tamanegi” or “jagaimo.” Tap ingredients you have at home or want to use to select them.","食材を検索":"Search ingredients","何人分":"Servings","2人分":"2 servings","カテゴリ":"Category","選択中：0種類":"Selected: 0 types","全部外す":"Deselect all","料理候補を見る":"See dish suggestions","冷蔵庫・在庫":"Fridge & stock","家にある食材と賞味期限・消費期限を登録できます。在庫はこの端末の個人用データで、グループでは共有されません。期限が近い食材を使う料理を優先して出します。":"You can register ingredients at home and their best-before / use-by dates. Stock is personal data on this device and is not shared with your group. We'll prioritize dishes that use ingredients expiring soon.","量（g）":"Amount (g)","保存場所":"Storage location","冷蔵":"Fridge","冷凍":"Freezer","常温":"Room temperature","野菜室":"Vegetable drawer","その他":"Other","期限の種類":"Expiry type","賞味期限":"Best-before date","消費期限":"Use-by date","期限なし":"No expiry date","期限日":"Expiry date","メモ":"Note","在庫に追加":"Add to stock","編集をやめる":"Cancel editing","冷蔵庫おまかせ提案":"Fridge-based suggestions","登録した在庫から、期限の近さ・足りない材料の少なさ・代用できるかを見て提案します。AIではなく、決めたルールで並べる提案です。":"Based on your registered stock, we suggest dishes considering how soon ingredients expire, how few ingredients are missing, and whether substitutions are possible. This is not AI; suggestions are ordered by set rules.","‹ 食材":"‹ Ingredients","料理候補":"Dish suggestions","全部そろっていなくても大丈夫です。選んだ食材を使う料理を、足りないものが少ない順に出します。料理名を押すと、作り方まで詳細が開きます。":"It's okay if you don't have everything. We show dishes using your selected ingredients in order of fewest missing items. Tap a dish name to open details including how to make it.","料理名検索":"Search dish names","ジャンル":"Cuisine","すべて":"All","調理法":"Cooking method","調理時間":"Cooking time","15分以内":"15 min or less","30分以内":"30 min or less","じっくり（31分以上）":"Longer (31+ min)","難しさ":"Difficulty","足りない材料":"Missing ingredients","今あるもの":"What you have","代用すれば作れそう":"Likely makeable with substitutions","あと少し（2種類以内）":"Almost there (2 or fewer missing)","栄養の目安":"Estimated nutrition","軽め（450kcal以下）":"Lighter (450 kcal or less)","塩分控えめ（2g以下）":"Low salt (2g or less)","軽め＋塩分控えめ":"Lighter + low salt","絞り込みを全部外す":"Clear all filters","候補をもっと見る":"Show more suggestions","栄養の数値は概算です。実際の材料、切り方、調味料の量で変わります。":"Nutrition values are estimates. They vary depending on actual ingredients, how they're cut, and amounts of seasonings.","1週間献立":"1-week meal plan","日付ごとに保存されます。各日付の「追加」や献立の「編集」から、料理名・日付・人数・メモを変更できます。新しい週は空の状態から新しく入れられます。過去の週も消えません。":"Saved by date. From “Add” on each date or “Edit” on a meal, you can change the dish name, date, servings, and notes. A new week starts empty for you to fill in. Past weeks are not deleted.","予算で1週間献立を作る":"Create a weekly meal plan within a budget","表示中の週に、朝・昼・夜の献立をまとめて作ります。在庫と期限が近い食材を優先し、同じ料理の繰り返しやジャンルの偏りを避けます。費用は食材価格の目安で、店や地域で変わります。予算は今回作る分の買い足し目安で、既存献立の費用は含みません。":"Creates breakfast, lunch, and dinner plans together for the displayed week. It prioritizes stock and ingredients expiring soon, and avoids repeating the same dishes or skewing toward one cuisine. Costs are based on estimated ingredient prices and vary by store and region.","1週間の予算（円）":"Weekly budget (yen)","作り方":"How to create","空いている枠だけ埋める":"Fill only empty slots","選んだ朝・昼・夜を作り直す":"Recreate selected breakfast, lunch, and dinner","不足分を買い物リストへ入れる":"Add missing items to shopping list","買い物リストへ入れない":"Don't add to shopping list","朝":"Breakfast","昼":"Lunch","夜":"Dinner","表示中の週の献立を作る":"Create meal plan for displayed week","まだ作っていません。":"Not created yet.","前週":"Previous week","今週":"This week","翌週":"Next week","足りない材料を追加すると、選んだ人数分の量で合算されます。":"When you add missing ingredients, amounts are totaled for the selected number of servings.","好みや表示を自分に合わせられます。変更は自動で保存されます。":"Customize preferences and display to suit you. Changes are saved automatically.","アレルギー食材を含む料理は候補から外します。ただし加工品や調味料の中に含まれる成分までは判定できないため、表示や原材料を必ず確認してください。":"Dishes containing allergen ingredients are excluded from suggestions. However, ingredients contained in processed foods and seasonings cannot be detected, so always check labels and ingredient lists.","アレルギー食材を追加":"Add allergen ingredient","苦手な食材を追加":"Add disliked ingredient","優先したいこと":"What to prioritize","標準":"Standard","節約":"Budget-friendly","時短":"Time-saving","栄養バランス":"Nutritional balance","辛さの好み":"Spice preference","辛くない方がいい":"Prefer not spicy","辛い方が好き":"Like it spicy","味付けの好み":"Seasoning preference","あっさり":"Light","しっかり味":"Bold flavor","甘め":"Sweeter","酸っぱめ":"Tangier","アレルギー食材":"Allergen ingredients","苦手な食材":"Disliked ingredients","好きな料理ジャンル":"Favorite cuisines","表示・言語・プライバシー":"Display, language & privacy","テーマ":"Theme","ライト":"Light","ダーク":"Dark","文字サイズ":"Text size","小さめ":"Smaller","大きめ":"Larger","言語":"Language","日本語":"Japanese","English（主要画面）":"English","プロフィール公開範囲":"Profile visibility","自分だけ":"Only me","グループ":"Group","公開":"Public","レシピ公開範囲":"Recipe visibility","アプリ内通知":"In-app notifications","英語は主要な見出しの切替です。料理名・手順など未翻訳の範囲があります。公開範囲はこの端末に保存されます。他の人へ公開されることはありません。":"English switches main headings only. Some areas, such as dish names and steps, remain untranslated. Visibility settings are saved on this device. Nothing will be made public to others.","アカウント":"Account","グループ共有":"Group sharing","ヘルプ":"Help","保存データ":"Saved data","詳細設定":"Advanced settings","接続設定":"Connection settings","通常は変更しません。":"Usually no need to change this.","初期値のままで使えます。変更する場合は、公開用の接続情報だけを入れてください。秘密のキーは入れないでください。":"You can use the defaults. If you change them, enter only public connection information. Do not enter secret keys.","設定を保存":"Save settings","初期値に戻す":"Restore defaults","接続確認":"Test connection","ゲ":"G","ゲストモード":"Guest mode","ログインしなくても、食材・献立・買い物・在庫を使えます。データはこの端末に保存されます。":"Even without logging in, you can use ingredients, meal plans, shopping, and stock. Data is saved on this device.","ゲストで続ける":"Continue as guest","グループで献立や買い物リストを共有する時だけ、ログインが必要です。":"Login is only required when sharing meal plans or shopping lists with a group.","ログイン中":"Logged in","プロフィール編集":"Edit profile","ログアウト":"Log out","アカウント削除について":"About account deletion","アカウント削除":"Delete account","削除する前に確認してください":"Please check before deleting","アカウントを削除すると、グループ共有へログインできなくなります。この画面だけでは削除は完了しません。安全のため、削除手続きはまだアプリ内では行えません。":"If you delete your account, you will no longer be able to log in to group sharing. Deletion is not completed on this screen alone. For safety, the deletion process cannot yet be done in the app.","この端末の個人データだけを消したい場合は、設定の「保存データ」からリセットできます。":"If you only want to delete personal data on this device, you can reset it from “Saved data” in Settings.","保存データを開く":"Open saved data","マイページ":"My page","投稿":"Posts","閲覧履歴・料理履歴":"Viewing history & cooking history","自分のレシピ投稿":"My recipe posts","プロフィール、お気に入り、履歴、投稿は主にこの端末に保存されます。":"Profile, favorites, history, and posts are mainly saved on this device.","プロフィール画像を選ぶ":"Choose profile image","ユーザー名":"Username","自己紹介":"Bio","保存する":"Save","プロフィールはこの端末に保存されます。":"Your profile is saved on this device.","検索":"Search","並び替え":"Sort","新しい順":"Newest first","名前順":"A–Z","短時間順":"Shortest time first","閲覧履歴":"Viewing history","閲覧履歴を消す":"Clear viewing history","料理履歴":"Cooking history","自分の評価・レビュー":"My ratings & reviews","自分のレシピ":"My recipes","投稿は現在この端末だけに保存され、他の人には公開されません。":"Posts are currently saved only on this device and are not made public to others.","料理名":"Dish name","主菜":"Main dish","副菜":"Side dish","ごはん・丼":"Rice & rice bowls","麺":"Noodles","パン・粉もの":"Bread & flour dishes","汁物":"Soups","デザート":"Dessert","公開範囲":"Visibility","材料":"Ingredients","入力を消す":"Clear input","すべて既読":"Mark all as read","期限、今日の献立、買い物リストを確認できます。":"Check expiry dates, today's meal plan, and your shopping list.","通知設定":"Notification settings","期限のお知らせ":"Expiry notifications","ブラウザ通知を許可":"Allow browser notifications","ブラウザ通知は許可がある場合だけ使います。これはWeb Notification（ブラウザ通知）です。アプリを閉じた状態で届く本格プッシュ通知は未実装です。":"Browser notifications are used only with your permission. Push notifications when the app is closed are not supported.","ヘルプ・サポート":"Help","はじめの案内をもう一度見る":"View the introductory guide again","使い方ガイド":"How-to guide","食材を選ぶと作れる候補が出ます。冷蔵庫に在庫と期限を登録すると、期限が近い食材を優先します。献立表では朝・昼・夜を編集でき、買い物リストへ材料をまとめられます。":"Choose ingredients to see dishes you can make. Register stock and expiry dates in the fridge to prioritize ingredients expiring soon. In the meal plan, you can edit breakfast, lunch, and dinner and gather ingredients into your shopping list.","よくある質問":"Frequently asked questions","ログインしなくてもゲストモードで使えます。グループ共有にはログインが必要です。価格と栄養は目安です。":"You can use guest mode without logging in. Group sharing requires login. Prices and nutrition are estimates.","利用規約":"Terms of Use","CULMIOは家庭での献立・買い物・調理補助を目的としています。アレルギーや期限は最終的に商品表示と状態を確認してください。":"CULMIO is intended to help with home meal planning, shopping, and cooking. For allergies and expiry dates, always check product labels and condition as the final check.","プライバシーポリシー":"Privacy Policy","個人データは原則この端末に保存します。グループ共有を使う場合だけ、献立と買い物リストなどが共有先へ送られます。パスワードはこの端末に保存しません。":"Personal data is in principle saved on this device. Only when using group sharing are meal plans, shopping lists, and similar data sent to the shared destination. Passwords are not saved on this device.","お問い合わせ・不具合報告":"Contact & bug reports","種類":"types","お問い合わせ":"Inquiry","不具合報告":"Bug report","要望":"Request","内容":"Message","内容をコピー":"Copy message","メールアプリを開く":"Open email app","送信先サーバーは未接続です。コピーするか、メールアプリで送信を完了してください。":"No destination server is connected. Please copy the text or finish sending it in your email app.","単位変換":"Unit conversion","量":"Amount","単位":"Unit","大さじ":"Tablespoon","小さじ":"Teaspoon","カップ":"Cup","食材の目安":"Ingredient estimates","水・酒・酢":"Water, sake & vinegar","しょうゆ・みりん":"Soy sauce & mirin","砂糖":"Sugar","小麦粉":"Flour","油":"Oil","塩":"Salt","グラム換算は食材で変わる目安です。正確さが必要な場合は計量してください。":"Gram conversions are estimates that vary by ingredient. Weigh ingredients when accuracy is needed.","データ引き継ぎ":"Data transfer","個人データを書き出す":"Export personal data","個人データを読み込む":"Import personal data","書き出しにはパスワードや認証トークンを含めません。":"Exports do not include passwords or authentication tokens.","ログインすると、週間献立と買い物リストをグループで共有できます。ログインしない場合は個人用モードのまま使えます。":"When you log in, you can share weekly meal plans and shopping lists with a group. If you don't log in, you can keep using personal mode.","ログインするとグループを使えます。":"Log in to use groups.","ログインが必要です":"Login required","グループ共有を使うにはログインしてください。個人用の献立や買い物リストは、そのまま使えます。":"Please log in to use group sharing. You can keep using your personal meal plans and shopping lists as they are.","表示名":"Display name","表示名を保存":"Save display name","使うモード":"Mode","個人用モード":"Personal mode","今すぐ同期":"Sync now","新しいグループ名":"New group name","招待コードで参加":"Join with invite code","グループを作る":"Create group","招待コードを作る":"Create invite code","グループから抜ける":"Leave group","招待コードをコピー":"Copy invite code","個人用の選択食材、在庫・期限、人数、献立、買い物リスト、登録した料理写真はこの端末に保存されます。在庫はグループ共有されません。":"Personal selected ingredients, stock & expiry dates, servings, meal plans, shopping lists, and registered dish photos are saved on this device. Stock is not shared with the group.","全部リセット":"Reset everything","料理の作り方とイラストはアプリ内で確認できます。":"You can check how to make dishes and illustrations in the app.","CULMIOアイコン":"CULMIO icon","案内の位置":"Guide position","パスワードを表示":"Show password","8文字以上":"At least 8 characters","もう一度入力":"Enter again","前の画面へ戻る":"Go back to previous screen","通知を開く":"Open notifications","設定を開く":"Open settings","よく使う機能":"Frequently used features","例：たまねぎ、ジャガイモ、とりにく":"e.g. onion, potato, chicken","人数を1人減らす":"Decrease servings by 1","人数を1人増やす":"Increase servings by 1","選択中の食材":"Selected ingredients","例：開封済み":"e.g. Already opened","料理の絞り込み":"Filter dishes","例：カレー、からあげ":"e.g. Curry, karaage","作る食事":"Meal to make","献立表の週を選ぶ":"Choose week for meal plan","マイページへ戻る":"Back to My Page","設定メニュー":"Settings menu","アカウントメニュー":"Account menu","アカウントへ戻る":"Back to account","マイページの件数":"My Page counts","マイページメニュー":"My Page menu","料理名で検索":"Search by dish name","1行に1つ":"One per line","1行に1手順":"One step per line","グループ作成・参加時に使います":"Used when creating or joining a group","例：家ごはん":"e.g. Home meals","招待コード":"Invite code","作った招待コード":"Created invite code","設定へ戻る":"Back to settings","主な画面":"Main screens","保存しました":"Saved","削除":"Delete","編集":"Edit","追加":"Add","キャンセル":"Cancel","期限切れ":"Expired","今日まで":"Expires today","未購入":"Not purchased","ログインしました":"Logged in","通信できませんでした":"Connection failed","削除しました":"Deleted","追加しました":"Added","更新しました":"Updated","作成しました":"Created","コピーしました":"Copied","送信しました":"Sent","完了しました":"Completed","失敗しました":"Failed","エラーが発生しました":"An error occurred","もう一度お試しください":"Please try again","読み込み中…":"Loading…","保存中…":"Saving…","同期中…":"Syncing…","同期しました":"Synced","同期できませんでした":"Couldn't sync","ログアウトしました":"Logged out","登録しました":"Registered","確認してください":"Please check","入力してください":"Please enter","必須です":"Required","選択してください":"Please select","見つかりませんでした":"Not found","結果がありません":"No results","まだありません":"Nothing yet","購入済み":"Purchased","未完了":"Incomplete","完了":"Done","今日":"Today","明日":"Tomorrow","昨日":"Yesterday","あと1日":"1 day left","期限が近い":"Expiring soon","人分":"servings","分":"min","時間":"hours","円":"yen","個":"items","閉じる":"Close","開く":"Open","前へ":"Previous","はい":"Yes","いいえ":"No","削除しますか？":"Delete this?","本当に削除しますか？":"Are you sure you want to delete this?","元に戻せません":"This cannot be undone.","変更を保存":"Save changes","キャンセルしました":"Canceled","お気に入りに追加しました":"Added to favorites","お気に入りから削除しました":"Removed from favorites","買い物リストに追加しました":"Added to shopping list","献立に追加しました":"Added to meal plan","在庫に追加しました":"Added to stock","グループに参加しました":"Joined the group","グループを作成しました":"Created the group","招待コードを作成しました":"Created an invite code","コピーできませんでした":"Couldn't copy","メールを送信しました":"Email sent","パスワードを変更しました":"Password changed","プロフィールを保存しました":"Profile saved","設定を保存しました":"Settings saved","リセットしました":"Reset","すべてリセットしました":"Everything has been reset","通知はありません":"No notifications","既読":"Read","未読":"Unread","朝食":"Breakfast","昼食":"Lunch","夕食":"Dinner","作る":"Cook","作った":"Cooked","評価":"Rating","材料が足りません":"Missing ingredients","全部そろっています":"You have everything","あと少し":"Almost there","買い物完了":"Shopping done","数量":"Quantity","日付":"Date","開始":"Start","一時停止":"Pause","再開":"Resume","終了":"Finish","タイマー":"Timer","残り時間":"Time remaining","手順":"Step","もっと見る":"Show more","絞り込み":"Filter","英語は主要画面と共通の文言を切り替えます。料理名・食材名・手順・入力した内容は日本語のままです。公開範囲はこの端末に保存されます。他の人へ公開されることはありません。":"English translates the main screens and common labels. Dish names, ingredient names, cooking steps, and your own entries remain in Japanese. Visibility settings are stored on this device and are not published to others.","冷蔵庫・在庫と期限":"Fridge & expiry","作れる料理候補":"Recipe ideas","1週間の献立表":"Weekly menu","自分に合わせた設定":"Your settings","ゲストモードです。":"You are in guest mode.","ログアウトしました。":"Logged out.","ログインの有効期限が切れました。もう一度ログインしてください。":"Your session has expired. Please log in again.","メール認証が完了しました。":"Email verification complete.","保存容量が不足しています。設定の保存データから書き出してから、料理写真などを減らしてください。":"Storage is full. Export your data from Settings, then remove some dish photos or other data.","個人データを書き出しました。パスワード、認証トークン、接続設定は含めていません。":"Personal data exported. Passwords, auth tokens, and connection settings are not included.","これはWeb Notification（ブラウザ通知）です。アプリを閉じた状態で届く本格プッシュ通知は未実装です。":"Push notifications while the app is closed are not supported yet."};
+    const I18N_EN = {"アプリ情報":"App information","更新内容・変更履歴":"What's new","CULMIOについて":"About CULMIO","バージョン":"Version","ビルド":"Build","食材から考える料理アプリ":"A cooking app that starts with ingredients","食材":"Ingredients","食材から料理を探す":"Find dishes by ingredient","家にあるものや使いたい食材を選ぶと、作れる料理の候補が出ます。全部そろっていなくても大丈夫です。":"Choose ingredients you have at home or want to use, and we'll suggest dishes you can make. It's okay if you don't have everything.","期限":"Expiry dates","冷蔵庫と期限を管理する":"Manage your fridge and expiry dates","在庫と賞味期限・消費期限を登録できます。期限が近い食材を使う料理を優先して提案します。":"You can register stock and best-before / use-by dates. We'll prioritize dishes that use ingredients expiring soon.","献立":"Meal plan","朝・昼・夜の献立と買い物":"Breakfast, lunch, and dinner plans and shopping","1週間の献立を日付ごとに作れます。足りない材料は、買い物リストへまとめられます。":"Create a week of meal plans by date. Missing ingredients can be gathered into your shopping list.","調理":"Cooking","調理中モードで作る":"Cook with Cooking Mode","手順を1つずつ大きな文字で見ながら、材料チェックやタイマーを使って料理できます。":"Follow steps one by one in large text, using ingredient checklists and timers as you cook.","ログイン":"Log in","新規登録":"Sign up","ゲストではじめる":"Start as guest","戻る":"Back","スキップ":"Skip","次へ":"Next","食材から考える":"Start with ingredients","‹ 戻る":"‹ Back","メールアドレス":"Email address","パスワード":"Password","表示":"Show","パスワードを忘れた":"Forgot password","はじめての方は":"New here?","ゲストで使う":"Use as guest","CULMIOの使い方を見る":"See how to use CULMIO","表示名（任意）":"Display name (optional)","パスワード（確認）":"Confirm password","登録済みの方は":"Already registered?","‹ ログインへ戻る":"‹ Back to log in","パスワード再設定":"Reset password","登録したメールアドレスへ、再設定用のリンクを送ります。":"We'll send a reset link to your registered email address.","再設定メールを送る":"Send reset email","メールを確認してください":"Check your email","確認メールを送りました。メール内のリンクを開くと登録が完了します。":"We've sent a confirmation email. Open the link in the email to complete registration.","ログインへ":"Go to log in","確認メールを再送":"Resend confirmation email","新しいパスワード":"New password","新しいパスワード（確認）":"Confirm new password","パスワードを変更":"Change password","通知":"Notifications","設定":"Settings","使いたい食材を選ぶと、その食材を使う料理の候補が出ます。全部そろっていなくても大丈夫です。足りないものや代用できそうなものも分かります。":"Choose ingredients you want to use, and we'll suggest dishes that use them. It's okay if you don't have everything. You can also see what's missing and what could be substituted.","今日の献立・期限・買い物をひと目で":"Today's meals, expiry dates, and shopping at a glance","ホーム":"Home","今日の献立や、期限が近い食材をここで確認できます。":"Check today's meal plan and ingredients expiring soon here.","食材から探す":"Find by ingredients","冷蔵庫":"Fridge","買い物":"Shopping","今日の献立":"Today's meal plan","献立を見る ›":"View meal plan ›","期限が近い食材":"Ingredients expiring soon","冷蔵庫 ›":"Fridge ›","冷蔵庫おまかせ":"Use what's in the fridge","在庫から提案する":"Suggest from what's in stock","買い物リスト":"Shopping list","開く ›":"Open ›","最近見た料理":"Recently viewed dishes","履歴 ›":"History ›","お気に入り":"Favorites","すべて見る ›":"View all ›","食材を選ぶ":"Choose ingredients","日本のスーパーや家庭で買いやすい食材を":"We've included ","種類入れています。検索は「たまねぎ」「ジャガイモ」のような読み方でも探せます。家にあるもの、使いたいものを押して選んでください。":" ingredients that are easy to find at Japanese supermarkets and use at home. You can also search by reading, like “tamanegi” or “jagaimo.” Tap ingredients you have at home or want to use to select them.","食材を検索":"Search ingredients","何人分":"Servings","2人分":"2 servings","カテゴリ":"Category","選択中：0種類":"Selected: 0 types","全部外す":"Deselect all","料理候補を見る":"See dish suggestions","冷蔵庫・在庫":"Fridge & stock","家にある食材と賞味期限・消費期限を登録できます。個人用モードではこの端末の在庫、グループモードではグループ全員で共有する在庫を使います。期限が近い食材を使う料理を優先して出します。":"You can register ingredients at home and their best-before / use-by dates. Personal mode uses stock on this device; group mode uses stock shared by the whole group. We'll prioritize dishes that use ingredients expiring soon.","量（g）":"Amount (g)","保存場所":"Storage location","冷蔵":"Fridge","冷凍":"Freezer","常温":"Room temperature","野菜室":"Vegetable drawer","その他":"Other","期限の種類":"Expiry type","賞味期限":"Best-before date","消費期限":"Use-by date","期限なし":"No expiry date","期限日":"Expiry date","メモ":"Note","在庫に追加":"Add to stock","編集をやめる":"Cancel editing","冷蔵庫おまかせ提案":"Fridge-based suggestions","登録した在庫から、期限の近さ・足りない材料の少なさ・代用できるかを見て提案します。AIではなく、決めたルールで並べる提案です。":"Based on your registered stock, we suggest dishes considering how soon ingredients expire, how few ingredients are missing, and whether substitutions are possible. This is not AI; suggestions are ordered by set rules.","‹ 食材":"‹ Ingredients","料理候補":"Dish suggestions","全部そろっていなくても大丈夫です。選んだ食材を使う料理を、足りないものが少ない順に出します。料理名を押すと、作り方まで詳細が開きます。":"It's okay if you don't have everything. We show dishes using your selected ingredients in order of fewest missing items. Tap a dish name to open details including how to make it.","料理名検索":"Search dish names","ジャンル":"Cuisine","すべて":"All","調理法":"Cooking method","調理時間":"Cooking time","15分以内":"15 min or less","30分以内":"30 min or less","じっくり（31分以上）":"Longer (31+ min)","難しさ":"Difficulty","足りない材料":"Missing ingredients","今あるもの":"What you have","代用すれば作れそう":"Likely makeable with substitutions","あと少し（2種類以内）":"Almost there (2 or fewer missing)","栄養の目安":"Estimated nutrition","軽め（450kcal以下）":"Lighter (450 kcal or less)","塩分控えめ（2g以下）":"Low salt (2g or less)","軽め＋塩分控えめ":"Lighter + low salt","絞り込みを全部外す":"Clear all filters","候補をもっと見る":"Show more suggestions","栄養の数値は概算です。実際の材料、切り方、調味料の量で変わります。":"Nutrition values are estimates. They vary depending on actual ingredients, how they're cut, and amounts of seasonings.","1週間献立":"1-week meal plan","日付ごとに保存されます。各日付の「追加」や献立の「編集」から、料理名・日付・人数・メモを変更できます。新しい週は空の状態から新しく入れられます。過去の週も消えません。":"Saved by date. From “Add” on each date or “Edit” on a meal, you can change the dish name, date, servings, and notes. A new week starts empty for you to fill in. Past weeks are not deleted.","予算で1週間献立を作る":"Create a weekly meal plan within a budget","表示中の週に、朝・昼・夜の献立をまとめて作ります。在庫と期限が近い食材を優先し、同じ料理の繰り返しやジャンルの偏りを避けます。費用は食材価格の目安で、店や地域で変わります。予算は今回作る分の買い足し目安で、既存献立の費用は含みません。":"Creates breakfast, lunch, and dinner plans together for the displayed week. It prioritizes stock and ingredients expiring soon, and avoids repeating the same dishes or skewing toward one cuisine. Costs are based on estimated ingredient prices and vary by store and region.","1週間の予算（円）":"Weekly budget (yen)","作り方":"How to create","空いている枠だけ埋める":"Fill only empty slots","選んだ朝・昼・夜を作り直す":"Recreate selected breakfast, lunch, and dinner","不足分を買い物リストへ入れる":"Add missing items to shopping list","買い物リストへ入れない":"Don't add to shopping list","朝":"Breakfast","昼":"Lunch","夜":"Dinner","表示中の週の献立を作る":"Create meal plan for displayed week","まだ作っていません。":"Not created yet.","前週":"Previous week","今週":"This week","翌週":"Next week","足りない材料を追加すると、選んだ人数分の量で合算されます。":"When you add missing ingredients, amounts are totaled for the selected number of servings.","好みや表示を自分に合わせられます。変更は自動で保存されます。":"Customize preferences and display to suit you. Changes are saved automatically.","アレルギー食材を含む料理は候補から外します。ただし加工品や調味料の中に含まれる成分までは判定できないため、表示や原材料を必ず確認してください。":"Dishes containing allergen ingredients are excluded from suggestions. However, ingredients contained in processed foods and seasonings cannot be detected, so always check labels and ingredient lists.","アレルギー食材を追加":"Add allergen ingredient","苦手な食材を追加":"Add disliked ingredient","優先したいこと":"What to prioritize","標準":"Standard","節約":"Budget-friendly","時短":"Time-saving","栄養バランス":"Nutritional balance","辛さの好み":"Spice preference","辛くない方がいい":"Prefer not spicy","辛い方が好き":"Like it spicy","味付けの好み":"Seasoning preference","あっさり":"Light","しっかり味":"Bold flavor","甘め":"Sweeter","酸っぱめ":"Tangier","アレルギー食材":"Allergen ingredients","苦手な食材":"Disliked ingredients","好きな料理ジャンル":"Favorite cuisines","表示・言語・プライバシー":"Display, language & privacy","テーマ":"Theme","ライト":"Light","ダーク":"Dark","文字サイズ":"Text size","小さめ":"Smaller","大きめ":"Larger","言語":"Language","日本語":"Japanese","English（主要画面）":"English","プロフィール公開範囲":"Profile visibility","自分だけ":"Only me","グループ":"Group","公開":"Public","レシピ公開範囲":"Recipe visibility","アプリ内通知":"In-app notifications","英語は主要な見出しの切替です。料理名・手順など未翻訳の範囲があります。公開範囲はこの端末に保存されます。他の人へ公開されることはありません。":"English switches main headings only. Some areas, such as dish names and steps, remain untranslated. Visibility settings are saved on this device. Nothing will be made public to others.","アカウント":"Account","グループ共有":"Group sharing","ヘルプ":"Help","保存データ":"Saved data","詳細設定":"Advanced settings","接続設定":"Connection settings","通常は変更しません。":"Usually no need to change this.","初期値のままで使えます。変更する場合は、公開用の接続情報だけを入れてください。秘密のキーは入れないでください。":"You can use the defaults. If you change them, enter only public connection information. Do not enter secret keys.","設定を保存":"Save settings","初期値に戻す":"Restore defaults","接続確認":"Test connection","ゲ":"G","ゲストモード":"Guest mode","ログインしなくても、食材・献立・買い物・在庫を使えます。データはこの端末に保存されます。":"Even without logging in, you can use ingredients, meal plans, shopping, and stock. Data is saved on this device.","ゲストで続ける":"Continue as guest","グループで献立、買い物リスト、在庫・期限、お気に入りを共有する時だけ、ログインが必要です。":"Login is only required when sharing meal plans, shopping lists, stock and expiry dates, or favorites with a group.","ログイン中":"Logged in","プロフィール編集":"Edit profile","ログアウト":"Log out","アカウント削除について":"About account deletion","アカウント削除":"Delete account","削除する前に確認してください":"Please check before deleting","アカウントを削除すると、グループ共有へログインできなくなります。この画面だけでは削除は完了しません。安全のため、削除手続きはまだアプリ内では行えません。":"If you delete your account, you will no longer be able to log in to group sharing. Deletion is not completed on this screen alone. For safety, the deletion process cannot yet be done in the app.","この端末の個人データだけを消したい場合は、設定の「保存データ」からリセットできます。":"If you only want to delete personal data on this device, you can reset it from “Saved data” in Settings.","保存データを開く":"Open saved data","マイページ":"My page","投稿":"Posts","閲覧履歴・料理履歴":"Viewing history & cooking history","自分のレシピ投稿":"My recipe posts","ログイン中のプロフィールはアカウントに保存されます。お気に入りはグループモードではグループで共有され、個人用モードではこの端末に保存されます。":"Your profile is saved to your account while logged in. Favorites are shared with the group in group mode and saved on this device in personal mode.","プロフィール画像を選ぶ":"Choose profile image","ユーザー名":"Username","自己紹介":"Bio","保存する":"Save","ログイン中は名前・自己紹介・アイコンをアカウントに保存し、次回ログインや別端末でも表示します。ゲスト時はこの端末に保存されます。":"While logged in, your name, bio, and icon are saved to your account and shown on your next login or another device. As a guest, they are saved on this device.","検索":"Search","並び替え":"Sort","新しい順":"Newest first","名前順":"A–Z","短時間順":"Shortest time first","閲覧履歴":"Viewing history","閲覧履歴を消す":"Clear viewing history","料理履歴":"Cooking history","自分の評価・レビュー":"My ratings & reviews","自分のレシピ":"My recipes","投稿は現在この端末だけに保存され、他の人には公開されません。":"Posts are currently saved only on this device and are not made public to others.","料理名":"Dish name","主菜":"Main dish","副菜":"Side dish","ごはん・丼":"Rice & rice bowls","麺":"Noodles","パン・粉もの":"Bread & flour dishes","汁物":"Soups","デザート":"Dessert","公開範囲":"Visibility","材料":"Ingredients","入力を消す":"Clear input","すべて既読":"Mark all as read","期限、今日の献立、買い物リストを確認できます。":"Check expiry dates, today's meal plan, and your shopping list.","通知設定":"Notification settings","期限のお知らせ":"Expiry notifications","ブラウザ通知を許可":"Allow browser notifications","ブラウザ通知は許可がある場合だけ使います。これはWeb Notification（ブラウザ通知）です。アプリを閉じた状態で届く本格プッシュ通知は未実装です。":"Browser notifications are used only with your permission. Push notifications when the app is closed are not supported.","ヘルプ・サポート":"Help","はじめの案内をもう一度見る":"View the introductory guide again","使い方ガイド":"How-to guide","食材を選ぶと作れる候補が出ます。冷蔵庫に在庫と期限を登録すると、期限が近い食材を優先します。献立表では朝・昼・夜を編集でき、買い物リストへ材料をまとめられます。":"Choose ingredients to see dishes you can make. Register stock and expiry dates in the fridge to prioritize ingredients expiring soon. In the meal plan, you can edit breakfast, lunch, and dinner and gather ingredients into your shopping list.","よくある質問":"Frequently asked questions","ログインしなくてもゲストモードで使えます。グループ共有にはログインが必要です。価格と栄養は目安です。":"You can use guest mode without logging in. Group sharing requires login. Prices and nutrition are estimates.","利用規約":"Terms of Use","CULMIOは家庭での献立・買い物・調理補助を目的としています。アレルギーや期限は最終的に商品表示と状態を確認してください。":"CULMIO is intended to help with home meal planning, shopping, and cooking. For allergies and expiry dates, always check product labels and condition as the final check.","プライバシーポリシー":"Privacy Policy","個人データは原則この端末に保存します。ログイン・グループ共有・レシピ保存を使う場合は、アカウント情報、プロフィール、グループの献立、買い物リスト、在庫・期限、お気に入り、保存したレシピなどが接続先へ送られます。パスワードはこの端末に保存しませんが、ログイン状態を保つための認証トークンはこの端末に保存されます。":"Personal data is in principle saved on this device. When you use login, group sharing, or recipe saving, account information, your profile, group meal plans, shopping lists, stock and expiry dates, favorites, saved recipes, and similar data are sent to the connected service. Passwords are not saved on this device, but an authentication token is saved to keep you logged in.","お問い合わせ・不具合報告":"Contact & bug reports","種類":"types","お問い合わせ":"Inquiry","不具合報告":"Bug report","要望":"Request","内容":"Message","内容をコピー":"Copy message","メールアプリを開く":"Open email app","送信先サーバーは未接続です。コピーするか、メールアプリで送信を完了してください。":"No destination server is connected. Please copy the text or finish sending it in your email app.","単位変換":"Unit conversion","量":"Amount","単位":"Unit","大さじ":"Tablespoon","小さじ":"Teaspoon","カップ":"Cup","食材の目安":"Ingredient estimates","水・酒・酢":"Water, sake & vinegar","しょうゆ・みりん":"Soy sauce & mirin","砂糖":"Sugar","小麦粉":"Flour","油":"Oil","塩":"Salt","グラム換算は食材で変わる目安です。正確さが必要な場合は計量してください。":"Gram conversions are estimates that vary by ingredient. Weigh ingredients when accuracy is needed.","データ引き継ぎ":"Data transfer","個人データを書き出す":"Export personal data","個人データを読み込む":"Import personal data","書き出しにはパスワードや認証トークンを含めません。":"Exports do not include passwords or authentication tokens.","ログインすると、週間献立、買い物リスト、在庫・期限、お気に入りをグループで共有できます。ログインしない場合は個人用モードのまま使えます。":"When you log in, you can share weekly meal plans, shopping lists, stock and expiry dates, and favorites with a group. If you don't log in, you can keep using personal mode.","ログインするとグループを使えます。":"Log in to use groups.","ログインが必要です":"Login required","グループ共有を使うにはログインしてください。個人用の献立や買い物リストは、そのまま使えます。":"Please log in to use group sharing. You can keep using your personal meal plans and shopping lists as they are.","表示名":"Display name","表示名を保存":"Save display name","使うモード":"Mode","個人用モード":"Personal mode","今すぐ同期":"Sync now","新しいグループ名":"New group name","招待コードで参加":"Join with invite code","グループを作る":"Create group","招待コードを作る":"Create invite code","グループから抜ける":"Leave group","招待コードをコピー":"Copy invite code","個人用の選択食材、在庫・期限、人数、献立、買い物リスト、お気に入り、登録した料理写真はこの端末のlocalStorageに保存されます。グループモードの献立、買い物リスト、在庫・期限、お気に入りはグループで共有されます。個人用データは端末やブラウザのデータ削除で消えるため、大切なデータはヘルプから書き出して保管してください。":"Personal selected ingredients, stock and expiry dates, servings, meal plans, shopping lists, favorites, and dish photos are saved in this device's localStorage. In group mode, meal plans, shopping lists, stock and expiry dates, and favorites are shared with the group. Personal data disappears if device or browser data is deleted, so export important data from Help.","全部リセット":"Reset everything","料理の作り方とイラストはアプリ内で確認できます。":"You can check how to make dishes and illustrations in the app.","CULMIOアイコン":"CULMIO icon","案内の位置":"Guide position","パスワードを表示":"Show password","8文字以上":"At least 8 characters","もう一度入力":"Enter again","前の画面へ戻る":"Go back to previous screen","通知を開く":"Open notifications","設定を開く":"Open settings","よく使う機能":"Frequently used features","例：たまねぎ、ジャガイモ、とりにく":"e.g. onion, potato, chicken","人数を1人減らす":"Decrease servings by 1","人数を1人増やす":"Increase servings by 1","選択中の食材":"Selected ingredients","例：開封済み":"e.g. Already opened","料理の絞り込み":"Filter dishes","例：カレー、からあげ":"e.g. Curry, karaage","作る食事":"Meal to make","献立表の週を選ぶ":"Choose week for meal plan","マイページへ戻る":"Back to My Page","設定メニュー":"Settings menu","アカウントメニュー":"Account menu","アカウントへ戻る":"Back to account","マイページの件数":"My Page counts","マイページメニュー":"My Page menu","料理名で検索":"Search by dish name","1行に1つ":"One per line","1行に1手順":"One step per line","グループ作成・参加時に使います":"Used when creating or joining a group","例：家ごはん":"e.g. Home meals","招待コード":"Invite code","作った招待コード":"Created invite code","設定へ戻る":"Back to settings","主な画面":"Main screens","保存しました":"Saved","削除":"Delete","編集":"Edit","追加":"Add","キャンセル":"Cancel","期限切れ":"Expired","今日まで":"Expires today","未購入":"Not purchased","ログインしました":"Logged in","通信できませんでした":"Connection failed","削除しました":"Deleted","追加しました":"Added","更新しました":"Updated","作成しました":"Created","コピーしました":"Copied","送信しました":"Sent","完了しました":"Completed","失敗しました":"Failed","エラーが発生しました":"An error occurred","もう一度お試しください":"Please try again","読み込み中…":"Loading…","保存中…":"Saving…","同期中…":"Syncing…","同期しました":"Synced","同期できませんでした":"Couldn't sync","ログアウトしました":"Logged out","登録しました":"Registered","確認してください":"Please check","入力してください":"Please enter","必須です":"Required","選択してください":"Please select","見つかりませんでした":"Not found","結果がありません":"No results","まだありません":"Nothing yet","購入済み":"Purchased","未完了":"Incomplete","完了":"Done","今日":"Today","明日":"Tomorrow","昨日":"Yesterday","あと1日":"1 day left","期限が近い":"Expiring soon","人分":"servings","分":"min","時間":"hours","円":"yen","個":"items","閉じる":"Close","開く":"Open","前へ":"Previous","はい":"Yes","いいえ":"No","削除しますか？":"Delete this?","本当に削除しますか？":"Are you sure you want to delete this?","元に戻せません":"This cannot be undone.","変更を保存":"Save changes","キャンセルしました":"Canceled","お気に入りに追加しました":"Added to favorites","お気に入りから削除しました":"Removed from favorites","買い物リストに追加しました":"Added to shopping list","献立に追加しました":"Added to meal plan","在庫に追加しました":"Added to stock","グループに参加しました":"Joined the group","グループを作成しました":"Created the group","招待コードを作成しました":"Created an invite code","コピーできませんでした":"Couldn't copy","メールを送信しました":"Email sent","パスワードを変更しました":"Password changed","プロフィールを保存しました":"Profile saved","設定を保存しました":"Settings saved","リセットしました":"Reset","すべてリセットしました":"Everything has been reset","通知はありません":"No notifications","既読":"Read","未読":"Unread","朝食":"Breakfast","昼食":"Lunch","夕食":"Dinner","作る":"Cook","作った":"Cooked","評価":"Rating","材料が足りません":"Missing ingredients","全部そろっています":"You have everything","あと少し":"Almost there","買い物完了":"Shopping done","数量":"Quantity","日付":"Date","開始":"Start","一時停止":"Pause","再開":"Resume","終了":"Finish","タイマー":"Timer","残り時間":"Time remaining","手順":"Step","もっと見る":"Show more","絞り込み":"Filter","英語は主要画面と共通の文言を切り替えます。料理名・食材名・手順・入力した内容は日本語のままです。公開範囲はこの端末に保存されます。他の人へ公開されることはありません。":"English translates the main screens and common labels. Dish names, ingredient names, cooking steps, and your own entries remain in Japanese. Visibility settings are stored on this device and are not published to others.","冷蔵庫・在庫と期限":"Fridge & expiry","作れる料理候補":"Recipe ideas","1週間の献立表":"Weekly menu","自分に合わせた設定":"Your settings","ゲストモードです。":"You are in guest mode.","ログアウトしました。":"Logged out.","ログインの有効期限が切れました。もう一度ログインしてください。":"Your session has expired. Please log in again.","メール認証が完了しました。":"Email verification complete.","保存容量が不足しています。設定の保存データから書き出してから、料理写真などを減らしてください。":"Storage is full. Export your data from Settings, then remove some dish photos or other data.","個人データを書き出しました。パスワード、認証トークン、接続設定は含めていません。":"Personal data exported. Passwords, auth tokens, and connection settings are not included.","これはWeb Notification（ブラウザ通知）です。アプリを閉じた状態で届く本格プッシュ通知は未実装です。":"Push notifications while the app is closed are not supported yet."};
     Object.assign(I18N_EN, {
       "アニメーションを減らす":"Reduce animation",
       "現在のパスワード":"Current password",
@@ -7046,7 +7508,7 @@ const RECIPE_ADDITIONS = [
       const map = new Map();
       const todayKey = formatDateKey(new Date());
       const targetDateKey = dateKey || todayKey;
-      state.inventory.forEach(item => {
+      currentInventory().forEach(item => {
         if (item.expiryDate && item.expiryDate < targetDateKey) return;
         map.set(item.ingredientId, (map.get(item.ingredientId) || 0) + item.grams);
       });
@@ -7054,7 +7516,7 @@ const RECIPE_ADDITIONS = [
     }
     function inventoryLots() {
       const todayKey = formatDateKey(new Date());
-      return state.inventory
+      return currentInventory()
         .filter(item => !item.expiryDate || item.expiryDate >= todayKey)
         .map(item => ({ ingredientId: item.ingredientId, grams: item.grams, expiryDate: item.expiryDate || "" }))
         .sort((a, b) => (a.expiryDate || "9999-12-31").localeCompare(b.expiryDate || "9999-12-31"));
@@ -7084,7 +7546,7 @@ const RECIPE_ADDITIONS = [
 
     function urgentInventoryByIngredient() {
       const map = new Map();
-      state.inventory.forEach(item => {
+      currentInventory().forEach(item => {
         const days = expiryDays(item);
         if (days === null || days < 0 || days > 3) return;
         const current = map.get(item.ingredientId);
@@ -7193,7 +7655,7 @@ const RECIPE_ADDITIONS = [
 
     function renderInventory() {
       setupInventoryOptions();
-      const items = [...state.inventory].sort((a, b) => {
+      const items = [...currentInventory()].sort((a, b) => {
         const ad = expiryDays(a);
         const bd = expiryDays(b);
         if (ad === null && bd === null) return 0;
@@ -7262,17 +7724,28 @@ const RECIPE_ADDITIONS = [
         });
         const deleteButton = createElement("button", "icon-button", "削除");
         deleteButton.type = "button";
-        deleteButton.addEventListener("click", () => {
-          if (!window.confirm(ingredient.name + "を在庫から削除しますか？")) return;
-          const before = personalSnapshot();
-          state.inventory = state.inventory.filter(row => row.id !== item.id);
-          recordPersonalChange("inventory", ingredient.name + "を在庫から削除", before);
-          if (els.inventoryEditId.value === item.id) resetInventoryForm();
-          saveState();
-          renderInventory();
-          renderCandidates();
-          setStatus(ingredient.name + "を在庫から削除しました。");
-        });
+        deleteButton.addEventListener("click", () => runOnce("inventory-delete:" + item.id, async () => {
+          if (!window.confirm(ingredient.name + (isGroupMode() ? "をグループ共有の在庫から削除しますか？" : "を在庫から削除しますか？"))) return;
+          try {
+            if (isGroupMode()) {
+              await syncGroupInventoryDelete(item);
+            } else {
+              const before = personalSnapshot();
+              state.inventory = state.inventory.filter(row => row.id !== item.id);
+              recordPersonalChange("inventory", ingredient.name + "を在庫から削除", before);
+              saveState();
+            }
+            if (els.inventoryEditId.value === item.id) resetInventoryForm();
+            renderInventory();
+            renderCandidates();
+            renderHome();
+            renderNotifications();
+            renderMyPage();
+            setStatus(ingredient.name + "を在庫から削除しました。");
+          } catch (error) {
+            setStatus(friendlyErrorMessage(error, "在庫を削除できませんでした。通信を確認してください。"));
+          }
+        }));
         actions.append(useButton, editButton, deleteButton);
         box.appendChild(actions);
         els.inventoryList.appendChild(box);
@@ -7334,7 +7807,7 @@ const RECIPE_ADDITIONS = [
     function renderFridgeSuggestions() {
       const rows = computeFridgeSuggestions();
       els.fridgeSuggestions.replaceChildren();
-      if (!state.inventory.length) {
+      if (!currentInventory().length) {
         els.fridgeSuggestions.appendChild(createElement("p", "empty", "先に在庫を登録してください。"));
         return;
       }
@@ -7433,7 +7906,7 @@ const RECIPE_ADDITIONS = [
         week: formatDateKey(displayedWeekStart),
         groupId: isGroupMode() ? state.activeGroupId : null,
         menu: currentMenu().map(entry => [entry.id, entry.dateKey, entry.mealSlot, entry.version || 0]),
-        inventory: state.inventory.map(item => [item.id, item.ingredientId, item.grams, item.expiryDate]),
+        inventory: currentInventory().map(item => [item.id, item.ingredientId, item.grams, item.expiryDate]),
         preferences: {
           allergies: state.preferences.allergies,
           dislikes: state.preferences.dislikes,
@@ -8042,17 +8515,17 @@ const RECIPE_ADDITIONS = [
       if (favoriteList) {
         const query = normalizeSearchText(document.getElementById("favorite-search")?.value || "");
         const sort = document.getElementById("favorite-sort")?.value || "new";
-        let rows = state.favorites.map(id => ({ recipe: RECIPE_BY_ID.get(id), date: state.favoriteMeta[id] || "" })).filter(row => row.recipe);
+        let rows = currentFavorites().map(id => ({ recipe: RECIPE_BY_ID.get(id), date: currentFavoriteMeta()[id] || "" })).filter(row => row.recipe);
         if (query) rows = rows.filter(row => normalizeSearchText(row.recipe.name).includes(query));
         sortLibraryRows(rows, sort);
         favoriteList.replaceChildren();
-        if (!rows.length) favoriteList.appendChild(createElement("p", "empty", state.favorites.length ? "検索に合うお気に入りはありません。" : "お気に入りはまだありません。料理詳細から追加できます。"));
+        if (!rows.length) favoriteList.appendChild(createElement("p", "empty", currentFavorites().length ? "検索に合うお気に入りはありません。" : "お気に入りはまだありません。料理詳細から追加できます。"));
         rows.forEach(({ recipe, date }) => {
           favoriteList.appendChild(libraryRow(recipe, date ? new Date(date).toLocaleDateString("ja-JP") : "", () => {
-            state.favorites = state.favorites.filter(id => id !== recipe.id);
-            delete state.favoriteMeta[recipe.id];
-            saveState(); renderMyPage(); renderCandidates(); renderHome();
-            setStatus("「" + recipe.name + "」をお気に入りから外しました。");
+            runOnce("favorite:" + recipe.id, async () => {
+              try { await toggleFavorite(recipe); }
+              catch (error) { setStatus(friendlyErrorMessage(error, "お気に入りを外せませんでした。通信を確認してください。")); }
+            });
           }, recipe.name + "をお気に入りから外す"));
         });
       }
@@ -8078,10 +8551,10 @@ const RECIPE_ADDITIONS = [
       if (!preview) return;
       preview.replaceChildren();
       const avatar = createElement("div", "profile-avatar");
-      const effectiveProfileImage = pendingProfileImage !== null ? pendingProfileImage : (profileImageRemoved ? "" : state.profile.image);
-      if (effectiveProfileImage) {
+      const profileImageSrc = effectiveProfileImage();
+      if (profileImageSrc) {
         const image = document.createElement("img");
-        image.src = effectiveProfileImage;
+        image.src = profileImageSrc;
         image.alt = "プロフィール画像";
         avatar.appendChild(image);
       } else {
@@ -8093,6 +8566,9 @@ const RECIPE_ADDITIONS = [
       if (groupSession && identity.email) text.appendChild(createElement("p", "", identity.email));
       if (state.profile.bio) text.appendChild(createElement("p", "", state.profile.bio));
       else if (!groupSession) text.appendChild(createElement("p", "", "ゲストモードで使っています。"));
+      if (groupSession && groupData.profileSyncMessage) {
+        text.appendChild(createElement("p", "small", groupData.profileSyncMessage));
+      }
       preview.append(avatar, text);
       const name = document.getElementById("profile-name");
       const bio = document.getElementById("profile-bio");
@@ -8100,13 +8576,13 @@ const RECIPE_ADDITIONS = [
       if (name && document.activeElement !== name) name.value = typeof draft.name === "string" ? draft.name : state.profile.name;
       if (bio && document.activeElement !== bio) bio.value = typeof draft.bio === "string" ? draft.bio : state.profile.bio;
       const deleteImage = document.getElementById("profile-image-delete");
-      if (deleteImage) deleteImage.disabled = !effectiveProfileImage;
+      if (deleteImage) deleteImage.disabled = !profileImageSrc;
       const photoPreview = document.getElementById("profile-photo-preview");
       if (photoPreview) {
         photoPreview.replaceChildren();
-        if (effectiveProfileImage) {
+        if (profileImageSrc) {
           const image = document.createElement("img");
-          image.src = effectiveProfileImage;
+          image.src = profileImageSrc;
           image.alt = "プロフィール画像";
           photoPreview.appendChild(image);
         } else {
@@ -8118,7 +8594,7 @@ const RECIPE_ADDITIONS = [
       renderProfilePreview();
       const favoriteCount = document.getElementById("mypage-favorite-count");
       if (!favoriteCount) return;
-      favoriteCount.textContent = String(state.favorites.length);
+      favoriteCount.textContent = String(currentFavorites().length);
       document.getElementById("mypage-history-count").textContent = String(state.viewedRecipes.length);
       document.getElementById("mypage-post-count").textContent = String(state.myRecipes.length);
       renderLibraryLists();
@@ -8244,19 +8720,19 @@ const RECIPE_ADDITIONS = [
         reviewList.appendChild(createElement("p", "small",
           review.recipeName + "　" + "★".repeat(review.stars) + (review.comment ? "　" + review.comment : "")));
       });
-      const soon = state.inventory.filter(item => {
+      const soon = currentInventory().filter(item => {
         const days = expiryDays(item);
         return days !== null && days >= 0 && days <= 3;
       }).length;
       document.getElementById("mypage-inventory-summary").textContent =
-        "登録した食材 " + state.inventory.length + "件／期限が3日以内 " + soon + "件";
+        "登録した食材 " + currentInventory().length + "件／期限が3日以内 " + soon + "件";
     }
     function buildNotifications() {
       if (!state.preferences.notifications) return [];
       const settings = state.preferences.notificationSettings || { expiry: true, menu: true, shopping: true };
       const list = [];
       if (settings.expiry) {
-        state.inventory.forEach(item => {
+        currentInventory().forEach(item => {
           const days = expiryDays(item);
           if (days === null || days > 3) return;
           const kind = days < 0 ? "expired" : days === 0 ? "today" : "soon";
@@ -8415,10 +8891,10 @@ const RECIPE_ADDITIONS = [
         document.getElementById("account-email").textContent = identity.email || "グループ共有を利用できます。";
         const avatar = document.getElementById("account-avatar");
         avatar.replaceChildren();
-        const effectiveProfileImage = pendingProfileImage !== null ? pendingProfileImage : (profileImageRemoved ? "" : state.profile.image);
-        if (effectiveProfileImage) {
+        const profileImageSrc = effectiveProfileImage();
+        if (profileImageSrc) {
           const image = document.createElement("img");
-          image.src = effectiveProfileImage;
+          image.src = profileImageSrc;
           image.alt = "プロフィール画像";
           avatar.appendChild(image);
         } else {
@@ -8799,14 +9275,21 @@ const RECIPE_ADDITIONS = [
           const refreshedSession = normalizeSession(reauth);
           if (refreshedSession) saveGroupSession(refreshedSession);
           document.getElementById("account-delete-password").value = "";
+          if (groupData.profileAvatarPath) {
+            await patchOwnProfile(groupData.user.id, { avatar_url: null });
+            await deleteProfileAvatar(groupData.profileAvatarPath, groupData.user.id);
+            groupData.profileAvatarPath = "";
+            groupData.profileAvatarUrl = "";
+          }
           await rpc("delete_my_account", { p_confirmation: confirmation });
+          clearAccountProfileFromDevice();
           invalidateGroupDataView();
           saveGroupSession(null);
           setEntryMode("");
           state.activeGroupId = null;
-          groupData = { user: null, groups: [], members: [], menu: [], shopping: [], lastSync: null, syncing: false, message: "", sharedRecipes: [], recipeSyncMessage: "" };
+          groupData = emptyGroupData();
           saveState();
-          renderGroup(); renderMenu(); renderShopping(); renderAccountStatus(); renderMyPage(); renderHome(); renderNotifications();
+          renderGroup(); renderMenu(); renderShopping(); renderInventory(); renderCandidates(); renderAccountStatus(); renderMyPage(); renderHome(); renderNotifications();
           showScreen("home", { instant: true, replace: true });
           openAuth("login", "home", { initial: true, focus: false });
           setStatus("アカウントを削除しました。この端末だけの個人データは残っています。");
@@ -8819,14 +9302,40 @@ const RECIPE_ADDITIONS = [
     document.getElementById("profile-save").addEventListener("click", async event => {
       const button = event.currentTarget;
       await runOnce("profile-save", button, "保存中…", async () => {
+        const nextProfile = {
+          name: document.getElementById("profile-name").value.trim().slice(0,40),
+          bio: document.getElementById("profile-bio").value.trim().slice(0,300),
+          image: pendingProfileImage !== null ? pendingProfileImage :
+            (profileImageRemoved ? "" : state.profile.image)
+        };
+        const imageAction = pendingProfileImage !== null
+          ? { type: "replace", dataUrl: pendingProfileImage }
+          : profileImageRemoved
+            ? { type: "delete" }
+            : { type: "keep" };
+        let syncedProfile = null;
+        let syncError = null;
+        if (groupSession) {
+          try {
+            syncedProfile = await syncProfileToServer(nextProfile, imageAction);
+          } catch (error) {
+            syncError = error;
+            if (error.partialProfile) syncedProfile = error.partialProfile;
+          }
+          if (!syncedProfile) {
+            const status = document.getElementById("profile-image-status");
+            if (status) status.textContent = "プロフィールをサーバーへ同期できませんでした。入力は残しています。通信を確認して、もう一度保存してください。";
+            setStatus(friendlyErrorMessage(syncError, "プロフィールをサーバーへ同期できませんでした。通信を確認してください。"));
+            renderProfilePreview(); renderAccountStatus();
+            return;
+          }
+        }
         const before = personalSnapshot();
         const previousProfile = cloneJson(state.profile);
         const previousHistory = cloneJson(state.changeHistory);
         const previousUndo = cloneJson(state.undoStack);
-        state.profile.name = document.getElementById("profile-name").value.trim().slice(0,40);
-        state.profile.bio = document.getElementById("profile-bio").value.trim().slice(0,300);
-        if (pendingProfileImage !== null) state.profile.image = pendingProfileImage;
-        else if (profileImageRemoved) state.profile.image = "";
+        state.profile = cloneJson(nextProfile);
+        if (syncedProfile) applySyncedProfileToLocal(syncedProfile, nextProfile);
         recordPersonalChange("profile", "プロフィールを編集", before);
         if (!saveState()) {
           state.profile = previousProfile;
@@ -8841,10 +9350,24 @@ const RECIPE_ADDITIONS = [
         profileImageRemoved = false;
         saveInputDraft("profile", null);
         const status = document.getElementById("profile-image-status");
-        if (status) status.textContent = state.profile.image ? "プロフィール画像を保存しました。" : "プロフィール画像はありません。";
+        if (status) {
+          status.textContent = syncError
+            ? "古いアイコンの削除に失敗しました。通信を確認してください。"
+            : syncedProfile && syncedProfile.signedUrlError
+              ? "プロフィールは保存しましたが、画像表示を取得できませんでした。通信を確認してください。"
+              : groupSession
+                ? "プロフィールをアカウントへ保存しました。次回ログインでも表示されます。"
+                : state.profile.image ? "プロフィール画像をこの端末へ保存しました。" : "プロフィール画像はありません。";
+        }
         renderMyPage(); renderAccountStatus();
-        setStatus("プロフィールを保存しました。");
-        showScreen("mypage");
+        if (syncError) {
+          setStatus(friendlyErrorMessage(syncError, "プロフィールの一部を同期できませんでした。"));
+        } else if (syncedProfile && syncedProfile.signedUrlError) {
+          setStatus("プロフィールは保存しましたが、画像表示を取得できませんでした。通信を確認してください。");
+        } else {
+          setStatus(groupSession ? "プロフィールをアカウントへ保存しました。" : "プロフィールをこの端末へ保存しました。");
+          showScreen("mypage");
+        }
       });
     });
     function restoreMyRecipeDraft() {
@@ -9059,46 +9582,66 @@ const RECIPE_ADDITIONS = [
 
     els.inventoryForm.addEventListener("submit", event => {
       event.preventDefault();
-      if (busyActions.has("inventory-save")) return;
-      busyActions.set("inventory-save", Promise.resolve());
-      window.setTimeout(() => busyActions.delete("inventory-save"), 300);
-      const ingredientId = els.inventoryIngredient.value;
-      const grams = Number(els.inventoryGrams.value);
-      const expiryType = els.inventoryExpiryType.value;
-      const expiryDate = expiryType === "none" ? "" : els.inventoryExpiryDate.value;
-      if (!INGREDIENT_BY_ID.has(ingredientId)) {
-        setStatus("食材を選んでください。");
-        return;
-      }
-      if (!Number.isFinite(grams) || grams <= 0 || grams > 100000) {
-        setStatus("量は0.1g以上で入れてください。");
-        els.inventoryGrams.focus();
-        return;
-      }
-      if (expiryType !== "none" && !parseDateKey(expiryDate)) {
-        setStatus("期限日を選んでください。期限が分からない場合は「期限なし」にしてください。");
-        els.inventoryExpiryDate.focus();
-        return;
-      }
-      const item = {
-        id: els.inventoryEditId.value || makeMenuEntryId(),
-        ingredientId,
-        grams: Math.max(0.1, Math.round(grams * 10) / 10),
-        storage: els.inventoryStorage.value,
-        expiryType,
-        expiryDate,
-        memo: els.inventoryMemo.value.trim().slice(0, 80)
-      };
-      const index = state.inventory.findIndex(row => row.id === item.id);
-      const before = personalSnapshot();
-      if (index >= 0) state.inventory[index] = item;
-      else state.inventory.push(item);
-      recordPersonalChange("inventory", INGREDIENT_BY_ID.get(ingredientId).name + "の在庫を" + (index >= 0 ? "編集" : "追加"), before);
-      saveState();
-      resetInventoryForm();
-      renderInventory();
-      renderCandidates();
-      setStatus(INGREDIENT_BY_ID.get(ingredientId).name + "を在庫に保存しました。");
+      runOnce("inventory-save", els.inventorySave, "保存中…", async () => {
+        const ingredientId = els.inventoryIngredient.value;
+        const grams = Number(els.inventoryGrams.value);
+        const expiryType = els.inventoryExpiryType.value;
+        const expiryDate = expiryType === "none" ? "" : els.inventoryExpiryDate.value;
+        if (!INGREDIENT_BY_ID.has(ingredientId)) {
+          setStatus("食材を選んでください。");
+          return;
+        }
+        if (!Number.isFinite(grams) || grams <= 0 || grams > 100000) {
+          setStatus("量は0.1g以上で入れてください。");
+          els.inventoryGrams.focus();
+          return;
+        }
+        if (expiryType !== "none" && !parseDateKey(expiryDate)) {
+          setStatus("期限日を選んでください。期限が分からない場合は「期限なし」にしてください。");
+          els.inventoryExpiryDate.focus();
+          return;
+        }
+        const editId = els.inventoryEditId.value;
+        const existingGroupItem = isGroupMode()
+          ? groupData.inventory.find(row => row.id === editId) : null;
+        if (isGroupMode() && editId && !existingGroupItem) {
+          setStatus("この在庫はグループで変更または削除されています。再同期してからもう一度編集してください。");
+          await fetchGroupData({ force: true });
+          return;
+        }
+        const item = {
+          id: editId || (isGroupMode() ? makeUuid() : makeMenuEntryId()),
+          ingredientId,
+          grams: Math.max(0.1, Math.round(grams * 10) / 10),
+          storage: els.inventoryStorage.value,
+          expiryType,
+          expiryDate,
+          memo: els.inventoryMemo.value.trim().slice(0, 80),
+          version: existingGroupItem ? existingGroupItem.version : undefined
+        };
+        try {
+          if (isGroupMode()) {
+            if (existingGroupItem) await syncGroupInventoryUpdate(item);
+            else await syncGroupInventoryCreate(item);
+          } else {
+            const index = state.inventory.findIndex(row => row.id === item.id);
+            const before = personalSnapshot();
+            if (index >= 0) state.inventory[index] = item;
+            else state.inventory.push(item);
+            recordPersonalChange("inventory", INGREDIENT_BY_ID.get(ingredientId).name + "の在庫を" + (index >= 0 ? "編集" : "追加"), before);
+            saveState();
+          }
+          resetInventoryForm();
+          renderInventory();
+          renderCandidates();
+          renderHome();
+          renderNotifications();
+          renderMyPage();
+          setStatus(INGREDIENT_BY_ID.get(ingredientId).name + (isGroupMode() ? "をグループの在庫に保存しました。" : "を在庫に保存しました。"));
+        } catch (error) {
+          setStatus(friendlyErrorMessage(error, "在庫を保存できませんでした。入力は残しています。通信を確認してください。"));
+        }
+      });
     });
     els.inventoryCancel.addEventListener("click", resetInventoryForm);
     els.inventoryExpiryType.addEventListener("change", () => {
@@ -9336,7 +9879,7 @@ const RECIPE_ADDITIONS = [
       });
       todayBox.appendChild(mealSlots);
 
-      const urgent = [...state.inventory]
+      const urgent = [...currentInventory()]
         .map(item => ({ item, days: expiryDays(item) }))
         .filter(row => row.days !== null && row.days <= 3)
         .sort((a, b) => {
@@ -9347,7 +9890,7 @@ const RECIPE_ADDITIONS = [
       const expiryBox = document.getElementById("home-expiry");
       expiryBox.replaceChildren();
       if (!urgent.length) {
-        expiryBox.appendChild(createElement("p", "empty", state.inventory.length
+        expiryBox.appendChild(createElement("p", "empty", currentInventory().length
           ? "3日以内に期限が来る食材はありません。"
           : "在庫はまだ登録されていません。冷蔵庫から登録できます。"));
       } else {
@@ -9361,13 +9904,13 @@ const RECIPE_ADDITIONS = [
 
       const fridgeBox = document.getElementById("home-fridge");
       fridgeBox.replaceChildren();
-      const suggestions = state.inventory.length ? computeFridgeSuggestions().slice(0, 1) : [];
+      const suggestions = currentInventory().length ? computeFridgeSuggestions().slice(0, 1) : [];
       if (suggestions.length) {
         const row = suggestions[0];
         fridgeBox.appendChild(homeRecipeButton(row.recipe,
           row.effectiveMissing.length ? "足りないもの" + row.effectiveMissing.length + "種類" : "在庫と代用で作れそう"));
       } else {
-        fridgeBox.appendChild(createElement("p", "empty", state.inventory.length
+        fridgeBox.appendChild(createElement("p", "empty", currentInventory().length
           ? "期限内の在庫で提案できる料理がありません。"
           : "在庫を登録すると、家にあるものから提案できます。"));
       }
@@ -9399,7 +9942,7 @@ const RECIPE_ADDITIONS = [
 
       const favoriteBox = document.getElementById("home-favorites");
       favoriteBox.replaceChildren();
-      const favorites = state.favorites.map(id => RECIPE_BY_ID.get(id)).filter(Boolean).slice(0, 3);
+      const favorites = currentFavorites().map(id => RECIPE_BY_ID.get(id)).filter(Boolean).slice(0, 3);
       if (!favorites.length) {
         favoriteBox.appendChild(createElement("p", "empty", "お気に入りはまだありません。料理詳細から追加できます。"));
       } else {
