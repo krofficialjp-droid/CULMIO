@@ -89,7 +89,7 @@ type Subscription = {
 async function sendToSubscription(
   subscription: Subscription,
   payload: Record<string, string>,
-): Promise<boolean> {
+): Promise<{ ok: boolean; status: number; message: string }> {
   try {
     await webpush.sendNotification(
       {
@@ -99,16 +99,21 @@ async function sendToSubscription(
       JSON.stringify(payload),
       { TTL: 60 * 60 * 12 },
     );
-    return true;
+    return { ok: true, status: 201, message: "" };
   } catch (error) {
     const status = Number((error as { statusCode?: number }).statusCode || 0);
+    const rawMessage = error instanceof Error ? error.message : String(error);
+    const message = rawMessage
+      .replace(/https?:\/\/\S+/g, "[endpoint]")
+      .slice(0, 300);
+    console.error("push send failed", { status, message });
     if (status === 404 || status === 410) {
       await rest(`push_subscriptions?id=eq.${encodeURIComponent(subscription.id)}`, {
         method: "DELETE",
         headers: { Prefer: "return=minimal" },
       }).catch(() => null);
     }
-    return false;
+    return { ok: false, status, message };
   }
 }
 
@@ -242,12 +247,13 @@ async function dailyNotifications(): Promise<{ sent: number; skipped: number }> 
         skipped++;
         continue;
       }
-      const ok = await sendToSubscription(subscription, {
+      const result = await sendToSubscription(subscription, {
         title: message.title,
         body: message.body,
         tag: message.key,
         url: "./",
       });
+      const ok = result.ok;
       if (ok) {
         sent++;
       } else {
@@ -305,17 +311,22 @@ Deno.serve(async (request) => {
         }&limit=20`,
       ) as Subscription[];
       let sent = 0;
+      const failures: Array<{ status: number; message: string }> = [];
       for (const subscription of subscriptions || []) {
-        if (
-          await sendToSubscription(subscription, {
-            title: "CULMIO テスト通知",
-            body: "プッシュ通知が届きました。",
-            tag: "culmio-test",
-            url: "./",
-          })
-        ) sent++;
+        const result = await sendToSubscription(subscription, {
+          title: "CULMIO テスト通知",
+          body: "プッシュ通知が届きました。",
+          tag: "culmio-test",
+          url: "./",
+        });
+        if (result.ok) sent++;
+        else failures.push({ status: result.status, message: result.message });
       }
-      return json(request, { sent });
+      return json(request, {
+        sent,
+        subscriptions: (subscriptions || []).length,
+        failures,
+      });
     }
     return json(request, { error: "unknown action" }, 400);
   } catch (_) {
