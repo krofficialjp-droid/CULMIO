@@ -3490,6 +3490,7 @@ const RECIPE_ADDITIONS = [
     RECIPES.push(...RECIPE_ADDITIONS);
 
     const RECIPE_BY_ID = new Map(RECIPES.map(recipe => [recipe.id, recipe]));
+    RECIPES.forEach(recipe => { recipe.stepsStatus = recipe.stepsStatus || "generated"; recipe.detailMeta = recipe.detailMeta || { englishName: "", prepMinutes: null, tools: "", heat: "", temperature: "", storage: "", freezing: "unknown", source: "", verifiedAt: "" }; });
 
     const RECIPE_GENRES = ["ごはん・丼", "麺", "パン・粉もの", "主菜", "副菜", "汁物", "デザート"];
     const RECIPE_METHODS = ["炒める", "煮る", "焼く", "揚げる", "蒸す", "和える", "茹でる", "混ぜる"];
@@ -3524,7 +3525,9 @@ const RECIPE_ADDITIONS = [
       }));
       ingredient.nutritionKind = ingredient.nutrition && Number.isFinite(ingredient.nutrition.kcal) ? "estimated" : "unknown";
       ingredient.nutritionSource = ingredient.nutritionKind === "estimated" ? "出典未記録の100gあたり概算" : "";
-      ingredient.meta = { englishName: "", season: "", storage: "", origin: "", ediblePart: "", variety: "", part: "", processedState: "" };
+      // PHASE 4 provenance: official only with verified food number/source/date (none recorded yet).
+      ingredient.nutritionProvenance = { kind: ingredient.nutritionKind, foodNumber: "", sourceName: "", sourceUrl: "", verifiedAt: "", basis: "100g", foodState: "不明", ediblePart: "不明" };
+      ingredient.meta = { englishName: "", season: "", storage: "", origin: "", ediblePart: "", variety: "", part: "", processedState: "", description: "", source: "", verifiedAt: "" };
     });
     function recipeAllergens(recipe) {
       const found = new Set(); const unknownIngredients = [];
@@ -4916,7 +4919,7 @@ const RECIPE_ADDITIONS = [
         .filter(item => item.name && item.grams > 0);
       const inventoryIds = new Set(currentInventory().map(item => item.ingredientId));
       const q = String(question || "");
-      const registeredRecipes = RECIPES.map(recipe => {
+      const registeredRecipes = RECIPES.filter(recipe => !(state.preferences.allergenUnknownMode === "exclude" && state.preferences.allergies.length && recipeAllergens(recipe).unknown)).map(recipe => {
         const ingredientNames = recipe.ingredients.map(([id]) => { const ing = INGREDIENT_BY_ID.get(id); return ing ? ing.name : id; });
         let score = recipe.ingredients.filter(([id]) => inventoryIds.has(id)).length * 2;
         if (q && q.includes(recipe.name)) score += 10;
@@ -4929,6 +4932,7 @@ const RECIPE_ADDITIONS = [
         registeredRecipes,
         allergies: aiIngredientNames(state.preferences.allergies),
         dislikes: aiIngredientNames(state.preferences.dislikes),
+        allergenUnknownMode: state.preferences.allergenUnknownMode || "warn",
         favoriteGenres: (state.preferences.favoriteGenres || []).slice(0, 10),
         priority: state.preferences.priority || "standard",
         spice: state.preferences.spice || "standard",
@@ -7308,7 +7312,8 @@ const RECIPE_ADDITIONS = [
           "／英語名：" + (meta.englishName || "不明") +
           "／旬：" + (meta.season || "不明") +
           "／保存：" + (meta.storage || "不明") +
-          "／栄養区分：" + (item.nutritionKind === "estimated" ? "推定値（出典未記録）" : "不明") +
+          "／産地：" + (meta.origin || "不明") + "／可食部：" + (meta.ediblePart || "不明") + "／品種：" + (meta.variety || "不明") + "／部位：" + (meta.part || "不明") + "／加工状態：" + (meta.processedState || "不明") +
+          "／栄養区分：" + (item.nutritionKind === "estimated" ? "推定値（出典未記録・100gあたり・食品番号未収録）" : "不明") + "／出典：" + (meta.source || "未収録") + "／確認日：" + (meta.verifiedAt || "未収録") +
           "／アレルゲン含有（食材名判定）：" + (item.allergens.length ? item.allergens.join("、") : "確認できません") +
           "／その他は未確認（非含有ではありません）"));
       });
@@ -7755,6 +7760,7 @@ const RECIPE_ADDITIONS = [
       detail.appendChild(renderNutrition(nutrition));
       const ra = recipeAllergens(recipe);
       detail.appendChild(createElement("p", "small", "カテゴリー：" + recipeCategories(recipe).join("、")));
+      detail.appendChild(createElement("p", "small", "手順の検証状態：" + (recipe.stepsStatus || "unknown") + "（generatedは自動生成手順で、検証済みではありません）／保存・冷凍：不明（根拠未収録）"));
       detail.appendChild(createElement("p", "small", "アレルゲン情報（判定可能率は安全率ではありません）"));
       detail.appendChild(createElement("p", "small", "含有が確認されたアレルゲン（食材名判定）：" + (ra.contains.length ? ra.contains.join("、") : "材料名からは確認できません")));
       detail.appendChild(createElement("p", "small", "未確認のアレルゲン：" + ra.unconfirmed.join("、") + (ra.unknownIngredients.length ? "（不明な材料：" + ra.unknownIngredients.join("、") + "）" : "")));
