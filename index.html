@@ -8334,6 +8334,30 @@ const RECIPE_ADDITIONS = [
       "お問い合わせを送信しました。": "Support message sent.",
       "送信しました。ありがとうございます。": "Sent. Thank you.",
       "内容を入力してください。": "Please enter a message.",
+      "まだありません。": "Nothing yet.",
+      "まだ決まっていません": "Not decided yet",
+      "まだ選んでいません": "None selected yet",
+      "選んで追加": "Choose to add",
+      "未登録です。": "None registered.",
+      "AIシェフを開く": "Open AI Chef",
+      "同意していません。AIシェフへ質問や在庫などは送られません。": "Not agreed. Questions and stock data are not sent to AI Chef.",
+      "穀類・麺・パン・粉": "Grains, noodles, bread & flour",
+      "いも・こんにゃく": "Potatoes & konnyaku",
+      "葉野菜・香味野菜": "Leafy & aromatic vegetables",
+      "根菜・果菜・その他の野菜": "Root, fruit & other vegetables",
+      "きのこ・海藻": "Mushrooms & seaweed",
+      "果物": "Fruit",
+      "豆・大豆製品": "Beans & soy products",
+      "肉類": "Meat",
+      "魚介": "Seafood",
+      "卵・乳製品": "Eggs & dairy",
+      "冷凍食品": "Frozen foods",
+      "加工品・漬物": "Processed foods & pickles",
+      "缶詰・乾物": "Canned & dried foods",
+      "調味料": "Seasonings",
+      "香辛料・ソース": "Spices & sauces",
+      "餅": "Mochi", "梨": "Pear", "桃": "Peach", "柿": "Persimmon", "栗": "Chestnut",
+      "鮭": "Salmon", "卵": "Egg", "塩": "Salt", "油": "Oil", "酢": "Vinegar",
       "プッシュ通知を有効にしました。": "Push notifications enabled.",
       "テスト通知を送りました。": "Test notification sent.",
       "この端末のプッシュ通知を止めました。": "Push notifications stopped on this device."
@@ -8355,6 +8379,7 @@ const RECIPE_ADDITIONS = [
         .replace(/(\d+)時間/g, "$1 hours")
         .replace(/(\d+)日/g, "$1 days")
         .replace(/(\d+)円/g, "¥$1")
+        .replace(/(\d+)月(\d+)日（([月火水木金土日])）/g, (m,mo,d,w)=>mo+"/"+d+" ("+({月:"Mon",火:"Tue",水:"Wed",木:"Thu",金:"Fri",土:"Sat",日:"Sun"})[w]+")")
         .replace(/(\d+)月(\d+)日/g, "$1/$2")
         .replace(/期限なし/g, "No expiry date")
         .replace(/今日まで/g, "Expires today")
@@ -8401,9 +8426,9 @@ const RECIPE_ADDITIONS = [
           const next = en ? translatedValue(current, true) : (original || translatedValue(current, false));
           if (next !== node.nodeValue) node.nodeValue = next;
         });
-        const elements = root.nodeType === 1 ? [root, ...root.querySelectorAll("[placeholder],[aria-label],[title]")] : [];
+        const elements = root.nodeType === 1 ? [root, ...root.querySelectorAll("[placeholder],[aria-label],[title],[label],[alt]")] : [];
         elements.forEach(element => {
-          ["placeholder","aria-label","title"].forEach(attr => {
+          ["placeholder","aria-label","title","label","alt"].forEach(attr => {
             if (element.hasAttribute && element.hasAttribute(attr)) {
               const current = element.getAttribute(attr);
               let originals = i18nOriginalAttrs.get(element);
@@ -8433,7 +8458,7 @@ const RECIPE_ADDITIONS = [
           });
         });
       });
-      i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder","aria-label","title"] });
+      i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder","aria-label","title","label","alt"] });
     }
 
     function expiryDays(item) {
