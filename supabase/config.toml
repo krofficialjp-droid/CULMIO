@@ -15,3 +15,6 @@ verify_jwt = false
 
 [functions.culmio-support]
 verify_jwt = true
+
+[functions.culmio-admin]
+verify_jwt = true
