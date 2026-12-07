@@ -1570,7 +1570,7 @@
         <h2 id="menu-title">1週間献立</h2>
         <p class="section-lead">朝・昼・夜を日付ごとに決められます。</p>
         <div class="nutrition-balance" id="nutrition-balance" aria-live="polite"></div>
-        <div class="planner-box" aria-labelledby="planner-title">
+        <div class="planner-box"><h3>献立の入れ方</h3><p class="small">自分で追加するか、AIシェフに提案してもらって献立に入れられます。</p><button class="button" type="button" data-go="ai-chef">AIシェフに献立を提案してもらう</button></div><div class="planner-box" aria-labelledby="planner-title" hidden>
           <h3 id="planner-title">1週間献立を自動で作る</h3>
           <details class="planner-details"><summary>予算などの設定</summary>
           <div class="planner-grid">
@@ -4416,7 +4416,7 @@ const RECIPE_ADDITIONS = [
         });
         const read=document.createElement("button");read.className="button secondary";read.type="button";read.textContent="読み上げ";read.addEventListener("click",()=>{if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text));}});
         const good=document.createElement("button");good.className="button secondary";good.type="button";good.textContent="役に立った";good.addEventListener("click",()=>{good.textContent="ありがとう";});
-        actions.append(regen, report, read, good);
+        const toMenu=document.createElement("button");toMenu.className="button secondary";toMenu.type="button";toMenu.textContent="献立に入れる";toMenu.addEventListener("click",()=>{const m=String(text).match(/\*\*([^*]{2,40})\*\*/);let dish=m?m[1].replace(/^\d+[.、]\s*/,"").trim():"";if(!dish)dish=(window.prompt("献立に入れる料理名を入れてください")||"").trim();if(!dish)return;showScreen("menu");startAddMenu(formatDateKey(new Date()),"dinner");if(editingMenuDraft){editingMenuDraft.name=dish;renderMenu();}});actions.append(regen, report, read, good, toMenu);
         message.appendChild(actions);
       }
       if (showFallback) {
