@@ -5977,7 +5977,7 @@ const RECIPE_ADDITIONS = [
       status: document.getElementById("status")
     };
 
-    els.ingredientTotalCount.textContent = String(INGREDIENTS.length);
+    if (els.ingredientTotalCount) els.ingredientTotalCount.textContent = String(INGREDIENTS.length);
     renderCategoryChips();
 
     function renderCategoryChips() {
