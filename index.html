@@ -434,6 +434,7 @@
     .menu-entry:first-of-type { border-top: 0; }
     .menu-entry p { margin: 0; }
     .menu-entry .menu-name { font-weight: 900; overflow-wrap: anywhere; }
+    .menu-entry .menu-name a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
     .menu-memo { white-space: pre-wrap; overflow-wrap: anywhere; }
     .entry-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .day-add-button { margin-left: auto; min-height: 42px; padding: 7px 13px; }
@@ -7529,7 +7530,7 @@ const RECIPE_ADDITIONS = [
     }
 
     async function saveMenuEdit() {
-      if (!editingMenuDraft || busyActions.has("menu-save")) return;
+      if (!editingMenuDraft) return;
       const beforePersonal = isGroupMode() ? null : personalSnapshot();
       const draft = editingMenuDraft;
       const name = draft.name.trim();
@@ -7880,11 +7881,14 @@ const RECIPE_ADDITIONS = [
             return;
           }
 
-          item.appendChild(createElement(
-            "p",
-            "menu-name",
-            entry.name + "（" + entry.servings + "人分）"
-          ));
+          const menuName = createElement("p", "menu-name");
+          const cookpadLink = createElement("a", "", entry.name);
+          cookpadLink.href = "https://cookpad.com/search/" + encodeURIComponent(entry.name);
+          cookpadLink.target = "_blank";
+          cookpadLink.rel = "noopener noreferrer";
+          cookpadLink.setAttribute("aria-label", entry.name + "をクックパッドで検索");
+          menuName.append(cookpadLink, document.createTextNode("（" + entry.servings + "人分）"));
+          item.appendChild(menuName);
 
           if (entry.nutrition) {
             item.appendChild(createElement(
