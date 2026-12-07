@@ -7961,6 +7961,32 @@ const RECIPE_ADDITIONS = [
         return;
       }
 
+      const bulk = createElement("div", "group-actions");
+      const deleteChecked = createElement("button", "button secondary", "チェック済みを削除");
+      deleteChecked.type = "button";
+      deleteChecked.disabled = !currentShopping().some(item => item.checked);
+      const deleteAll = createElement("button", "button secondary", "全部削除");
+      deleteAll.type = "button";
+      const bulkDelete = async (onlyChecked, button) => {
+        const targets = currentShopping().filter(item => !onlyChecked || item.checked);
+        if (!targets.length) return;
+        if (!window.confirm((onlyChecked ? "チェック済みの" : "買い物リストの全部") + targets.length + "件を削除しますか？")) return;
+        await runOnce("shopping-bulk-delete", button, "削除中…", async () => {
+          if (isGroupMode()) {
+            for (const item of targets) await deleteGroupRow("shopping_items", item.serverId, item.version);
+            await fetchGroupData({ force: true });
+          } else {
+            const ids = new Set(targets.map(item => item.ingredientId));
+            state.shopping = state.shopping.filter(item => !ids.has(item.ingredientId));
+            saveState(); renderShopping();
+          }
+          setStatus(targets.length + "件を削除しました。");
+        });
+      };
+      deleteChecked.addEventListener("click", () => bulkDelete(true, deleteChecked));
+      deleteAll.addEventListener("click", () => bulkDelete(false, deleteAll));
+      bulk.append(deleteChecked, deleteAll);
+      els.shoppingArea.appendChild(bulk);
       const storeOrder = {
         "葉野菜・香味野菜": ["野菜", 1], "根菜・果菜・その他の野菜": ["野菜", 1],
         "いも・こんにゃく": ["野菜・いも", 2], "きのこ・海藻": ["きのこ・海藻", 3],
