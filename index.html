@@ -10739,7 +10739,7 @@ const RECIPE_ADDITIONS = [
       await runOnce("support-send", event.currentTarget, "送信中…", async () => {
         try {
           if (!groupData.user) await fetchGroupData({ force: true });
-          const inserted = await restTable("support_messages", "?select=id", {
+          const inserted = await restTable("support_messages", "select=id", {
             method: "POST",
             headers: { Prefer: "return=representation" },
             body: JSON.stringify({
