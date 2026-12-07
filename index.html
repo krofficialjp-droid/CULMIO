@@ -4265,7 +4265,7 @@ const RECIPE_ADDITIONS = [
         throw new Error("通知の宛先を作成できませんでした。");
       }
       if (!groupData.user) await fetchGroupData({ force: true });
-      await restTable("push_subscriptions?on_conflict=user_id,endpoint", {
+      await restTable("push_subscriptions", "on_conflict=user_id,endpoint", {
         method: "POST",
         headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
         body: JSON.stringify({
@@ -4287,7 +4287,8 @@ const RECIPE_ADDITIONS = [
       if (subscription) {
         if (groupSession) {
           await restTable(
-            "push_subscriptions?endpoint=eq." + encodeURIComponent(subscription.endpoint),
+            "push_subscriptions",
+            "endpoint=eq." + encodeURIComponent(subscription.endpoint),
             { method: "DELETE", headers: { Prefer: "return=minimal" } }
           );
         }
@@ -10602,7 +10603,7 @@ const RECIPE_ADDITIONS = [
       await runOnce("support-send", event.currentTarget, "送信中…", async () => {
         try {
           if (!groupData.user) await fetchGroupData({ force: true });
-          await restTable("support_messages", {
+          await restTable("support_messages", "", {
             method: "POST",
             headers: { Prefer: "return=minimal" },
             body: JSON.stringify({
