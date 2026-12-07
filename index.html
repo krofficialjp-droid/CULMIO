@@ -9037,13 +9037,13 @@ const RECIPE_ADDITIONS = [
               const coverage = recipe.ingredients.length ? haveCount / recipe.ingredients.length : 0;
               let score = expiry.score + coverage * 28 - cost.missing.size * 4 + preferenceScore(recipe);
               score += plannerNutritionScore(recipe, slot.mealSlot);
-              score -= (genreCounts.get(meta.genre) || 0) * 7;
-              score -= (mainCounts.get(mainId) || 0) * 12;
+              score -= (genreCounts.get(meta.genre) || 0) * 18;
+              score -= (mainCounts.get(mainId) || 0) * 30;
               if (usedRecipeIds.has(recipe.id)) score -= 1000;
               if (slot.mealSlot !== "dinner" && meta.minutes > 30) score -= 12;
               const slotBudget = settings.budget / Math.max(1, targetSlots.length);
               score -= Math.min(35, cost.purchase / Math.max(100, slotBudget) * 8);
-              score += deterministicUnit(settings.seed, slot.dateKey + "|" + slot.mealSlot, recipe.id) * 3;
+              score += deterministicUnit(settings.seed, slot.dateKey + "|" + slot.mealSlot, recipe.id) * 55;
               return { recipe, cost, expiry, meta, mainId, score };
             })
             .filter(row => purchaseTotal + row.cost.purchase + remainingMinimum <= settings.budget)
