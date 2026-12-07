@@ -10634,9 +10634,9 @@ const RECIPE_ADDITIONS = [
       await runOnce("support-send", event.currentTarget, "送信中…", async () => {
         try {
           if (!groupData.user) await fetchGroupData({ force: true });
-          await restTable("support_messages", "", {
+          const inserted = await restTable("support_messages", "?select=id", {
             method: "POST",
-            headers: { Prefer: "return=minimal" },
+            headers: { Prefer: "return=representation" },
             body: JSON.stringify({
               user_id: groupData.user.id,
               kind,
@@ -10645,6 +10645,15 @@ const RECIPE_ADDITIONS = [
               app_build: APP_INFO.build || ""
             })
           });
+          const messageId = Array.isArray(inserted) && inserted[0] ? inserted[0].id : "";
+          if (messageId) {
+            try {
+              await groupFetch("/functions/v1/culmio-support", {
+                method: "POST",
+                body: JSON.stringify({ message_id: messageId })
+              });
+            } catch (mailError) { /* saved on server even if email relay is not configured yet */ }
+          }
           document.getElementById("support-body").value = "";
           status.textContent = "送信しました。ありがとうございます。";
           setStatus("お問い合わせを送信しました。");
