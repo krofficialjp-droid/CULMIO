@@ -1900,6 +1900,8 @@
           <label><span>今日の献立</span><input id="notify-menu" type="checkbox" class="toggle-input"></label>
           <label><span>買い物リスト</span><input id="notify-shopping" type="checkbox" class="toggle-input"></label>
           <label><span>アプリ内通知</span><input id="notify-app" type="checkbox" class="toggle-input"></label>
+          <label><span>グループのお知らせ</span><input id="notify-group" type="checkbox" class="toggle-input"></label>
+          <label><span>通知の頻度</span><select id="notify-frequency"><option value="daily">毎日</option><option value="important">重要なものだけ</option><option value="off">送らない</option></select></label>
         </div>
         <div class="notification-permission">
           <button class="button secondary" id="browser-notification" type="button">プッシュ通知を有効にする</button>
@@ -2002,7 +2004,7 @@
           </div>
           <h3 class="section-subtitle">献立・在庫などの変更履歴</h3>
           <p class="small">この端末の個人データの履歴です。最新50件まで保存します。グループ共有データの変更は取り消し対象ではありません。</p>
-          <div class="change-history" id="change-history-list"></div>
+          <input id="change-history-search" type="search" placeholder="履歴を検索（例：削除）" style="width:100%;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:14px;margin:8px 0"><div class="change-history" id="change-history-list"></div>
         </div>
       </section>
 
@@ -6143,7 +6145,8 @@ const RECIPE_ADDITIONS = [
         list.appendChild(createElement("p", "empty", "変更履歴はまだありません。"));
         return;
       }
-      state.changeHistory.forEach(item => {
+      const q=(document.getElementById("change-history-search")?.value||"").trim();
+      state.changeHistory.filter(item=>!q||item.label.includes(q)).forEach(item => {
         const row = createElement("div", "change-history-item");
         row.appendChild(createElement("strong", "", item.label));
         row.appendChild(createElement("p", "small", new Date(item.at).toLocaleString("ja-JP")));
@@ -9863,7 +9866,9 @@ const RECIPE_ADDITIONS = [
       const list = document.getElementById("notification-list");
       renderNotificationBadge();
       const settings = state.preferences.notificationSettings || { expiry: true, menu: true, shopping: true };
-      [["notify-expiry", settings.expiry], ["notify-menu", settings.menu], ["notify-shopping", settings.shopping], ["notify-app", state.preferences.notifications]]
+      const freq = document.getElementById("notify-frequency");
+      if (freq) freq.value = settings.frequency || "daily";
+      [["notify-expiry", settings.expiry], ["notify-menu", settings.menu], ["notify-shopping", settings.shopping], ["notify-group", settings.group !== false], ["notify-app", state.preferences.notifications]]
         .forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.checked = Boolean(value); });
       const permissionButton = document.getElementById("browser-notification");
       if (permissionButton) {
@@ -10202,11 +10207,15 @@ const RECIPE_ADDITIONS = [
       state.preferences.notifications = event.target.checked;
       saveState(); renderNotifications();
     });
-    [["notify-expiry","expiry"],["notify-menu","menu"],["notify-shopping","shopping"]].forEach(([id,key]) => {
+    [["notify-expiry","expiry"],["notify-menu","menu"],["notify-shopping","shopping"],["notify-group","group"]].forEach(([id,key]) => {
       document.getElementById(id).addEventListener("change", event => {
         state.preferences.notificationSettings[key] = event.target.checked;
         saveState(); renderNotifications();
       });
+    });
+    document.getElementById("notify-frequency").addEventListener("change", event => {
+      state.preferences.notificationSettings.frequency = event.target.value;
+      saveState(); renderNotifications();
     });
     document.getElementById("notify-app").addEventListener("change", event => {
       state.preferences.notifications = event.target.checked;
@@ -11435,5 +11444,7 @@ const RECIPE_ADDITIONS = [
 document.getElementById('planner-another')?.addEventListener('click',function(){var seed=document.getElementById('planner-seed');seed.value=String((Number(seed.value)||1)+1);document.getElementById('planner-create')?.click();});
 window.addEventListener('offline',function(){var e=document.getElementById('status');if(e)e.textContent='オフラインです。変更は端末に保存されます。';});
 window.addEventListener('online',function(){var e=document.getElementById('status');if(e)e.textContent='オンラインに戻りました。同期を再開します。';});
+</script><script>
+document.getElementById('change-history-search')?.addEventListener('input',function(){if(typeof renderChangeHistory==='function')renderChangeHistory();});
 </script></body>
 </html>
