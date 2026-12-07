@@ -10493,7 +10493,11 @@ const RECIPE_ADDITIONS = [
         try {
           await registerPushSubscription();
           const result = await pushFunction("test");
-          if (!result || !result.sent) throw new Error("テスト通知を送れませんでした。通知設定を確認してください。");
+          if (!result || !result.sent) {
+            const failure = result && Array.isArray(result.failures) ? result.failures[0] : null;
+            const detail = failure ? `（${failure.status || "エラー"}: ${failure.message || "送信失敗"}）` : "";
+            throw new Error(`テスト通知を送れませんでした。${detail}`);
+          }
           renderPushStatus("テスト通知を送りました。届くか確認してください。");
           setStatus("テスト通知を送りました。");
         } catch (error) {
