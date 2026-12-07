@@ -4481,10 +4481,10 @@ const RECIPE_ADDITIONS = [
       if (status === 504 || code === "ai_timeout") {
         return "AIシェフの回答が間に合いませんでした。少し待って試してください。";
       }
-      return friendlyErrorMessage(error, "AIシェフが答えられませんでした。少し待って試してください。") + (code||status ? "（"+(code||status)+"）" : "");
+      return friendlyErrorMessage(error, "AIシェフが答えられませんでした。少し待って試してください。写真と質問は保持されています。") + (code||status ? "（"+(code||status)+"）" : "");
     }
     let lastAiQuestion = "";
-    async function sendAiQuestion(question) {
+    async function sendAiQuestion(question, retryCount) { retryCount = retryCount || 0;
       const text = String(question || "").trim().slice(0, 1000);
       if (!text || aiSending) return;
       renderAiChef();
@@ -4532,6 +4532,7 @@ const RECIPE_ADDITIONS = [
         }
         if (input) input.value = "";
       } catch (error) {
+        if (String((error && error.code) || "").includes("503") && retryCount < 2) { if (pending) pending.textContent = "混み合っているため、もう一度試しています…"; await new Promise(r => setTimeout(r, 2000 * (retryCount + 1))); aiSending = false; return sendAiQuestion(text, retryCount + 1); }
         if (pending) pending.remove();
         appendAiMessage("error", aiErrorMessage(error), true);
         renderAiChef();
