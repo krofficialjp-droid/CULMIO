@@ -5,7 +5,7 @@
 
 const ALLOWED_ORIGIN = "https://krofficialjp-droid.github.io";
 const DAILY_LIMIT = 20;
-const MAX_BODY_BYTES = 32_768;
+const MAX_BODY_BYTES = 4_000_000;
 const MAX_MESSAGE_LENGTH = 1_000;
 const MAX_HISTORY_ITEMS = 6;
 const MAX_INVENTORY_ITEMS = 60;
@@ -368,7 +368,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     })),
     {
       role: "user",
-      parts: [{ text: buildPrompt(message, context) }],
+      parts: [{ text: buildPrompt(message, context) }, ...((payload.image && typeof payload.image === "object" && ["image/jpeg","image/png","image/webp"].includes(String((payload.image as JsonObject).mime)) && typeof (payload.image as JsonObject).data === "string" && String((payload.image as JsonObject).data).length < 3000000) ? [{ inlineData: { mimeType: String((payload.image as JsonObject).mime), data: String((payload.image as JsonObject).data) } }] : [])],
     },
   ];
 
