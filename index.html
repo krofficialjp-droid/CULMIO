@@ -612,6 +612,27 @@
     .shopping-subtotal { margin:7px 0 0; color:var(--muted); font-weight:850; text-align:right; }
     .shopping-total { margin-top:14px; padding:13px; border-radius:15px; background:var(--surface-2); font-weight:950; text-align:right; }
     .cooking-mode.large-text .step-text { font-size:1.55rem; line-height:1.65; }
+    .ai-chef-card { border:1.5px solid var(--accent); background:linear-gradient(145deg,var(--accent-soft),var(--surface)); }
+    .ai-chef-card .button { width:100%; margin-top:10px; }
+    .ai-panel { border:1px solid var(--line); border-radius:18px; background:var(--surface); padding:16px; margin-top:14px; }
+    .ai-panel h3 { margin-top:0; }
+    .ai-consent-list { margin:10px 0; padding-left:1.25rem; }
+    .ai-consent-list li { margin:7px 0; }
+    .ai-examples { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+    .ai-examples button { min-height:44px; border:1.5px solid var(--accent-dark); border-radius:999px; background:var(--accent-soft); color:var(--accent-dark); padding:8px 13px; font-weight:900; cursor:pointer; }
+    .ai-examples button:disabled { opacity:.55; cursor:not-allowed; }
+    .ai-chat { display:grid; gap:10px; min-height:180px; max-height:52vh; overflow:auto; padding:4px 2px 10px; }
+    .ai-message { max-width:92%; border:1px solid var(--line); border-radius:17px; padding:12px 14px; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.65; }
+    .ai-message.user { justify-self:end; background:var(--accent); border-color:var(--accent); color:#fff; }
+    .ai-message.assistant { justify-self:start; background:var(--surface); color:var(--ink); }
+    .ai-message.error { justify-self:start; background:var(--warning-bg); color:var(--warning-ink); }
+    .ai-message .button { margin-top:10px; }
+    .ai-form { display:grid; gap:10px; margin-top:12px; }
+    .ai-form textarea { width:100%; min-height:92px; resize:vertical; border:1.5px solid #8fa198; border-radius:15px; background:#fff; color:var(--ink); padding:12px; font:inherit; font-weight:700; }
+    .ai-form .button { width:100%; }
+    .ai-meta { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+    .ai-consent-setting { display:grid; gap:10px; margin-top:14px; padding:14px; border:1px solid var(--line); border-radius:16px; background:var(--surface); }
+    body[data-theme="dark"] .ai-form textarea { background:#0f1922; color:var(--ink); }
     .cooking-mode.large-text .step-done, .cooking-mode.large-text button { font-size:1.08rem; }
     .cooking-ingredients { display:grid; gap:7px; margin:12px 0; }
     .cooking-ingredients label { display:flex; align-items:center; gap:10px; min-height:44px; padding:8px 10px; border:1px solid var(--line); border-radius:13px; background:#fff; font-weight:800; cursor:pointer; }
@@ -1402,6 +1423,11 @@
           <button type="button" data-go="shopping"><span>✓</span>買い物</button>
         </div>
         <div class="home-grid">
+          <article class="home-card wide ai-chef-card">
+            <div class="card-head"><h3>CULMIO AIシェフ</h3></div>
+            <p>料理専門AIです。在庫・期限・アレルギー・人数を見て、献立・レシピ・材料代用・保存・買い物・栄養の目安・調理手順を提案します。</p>
+            <button class="button" type="button" data-go="ai-chef">AIシェフに相談する</button>
+          </article>
           <article class="home-card wide priority-card">
             <div class="card-head"><h3>今日の献立</h3><button class="card-link" type="button" data-go="menu">献立を見る ›</button></div>
             <div id="home-today-menu"></div>
@@ -1556,6 +1582,54 @@
         <div id="shopping-area"></div>
       </section>
 
+      <section id="ai-chef" class="screen" data-screen="ai-chef" aria-labelledby="ai-chef-title">
+        <div class="screen-head"><button class="screen-back" type="button" data-go="home" aria-label="ホームへ戻る">‹</button><h2 id="ai-chef-title">CULMIO AIシェフ</h2></div>
+        <p class="section-lead">料理専門AIです。献立・レシピ・材料代用・保存・期限・買い物・栄養の目安・調理手順だけを扱います。料理と関係ない質問には答えず、料理の相談へ戻します。</p>
+
+        <div class="ai-panel" id="ai-login-panel" hidden>
+          <h3>ログインが必要です</h3>
+          <p>AIシェフは、利用回数の管理と不正利用防止のため、ログイン中だけ使えます。</p>
+          <div class="group-actions">
+            <button class="button" type="button" data-auth-open="login">ログイン</button>
+            <button class="button secondary" type="button" data-auth-open="signup">新規登録</button>
+          </div>
+          <p class="small">ログインしない場合は、冷蔵庫おまかせのルール提案を使えます。</p>
+          <button class="button secondary" id="ai-login-fallback" type="button">冷蔵庫おまかせを見る</button>
+        </div>
+
+        <div class="ai-panel" id="ai-consent-panel" hidden>
+          <h3>AIシェフを使う前に確認してください</h3>
+          <ul class="ai-consent-list">
+            <li>送るのは、質問と料理に必要な在庫・期限・アレルギー・苦手な食材・好み・人数だけです。</li>
+            <li>名前・メールアドレス・プロフィールは送りません。</li>
+            <li>質問文に名前やメールなどの個人情報を書かないでください。</li>
+            <li>無料枠では、入力内容がGoogleの製品改善に使われる場合があります。</li>
+            <li>同意はこの端末に保存され、設定からいつでも取り消せます。</li>
+          </ul>
+          <button class="button" id="ai-consent-accept" type="button">同意してAIシェフを使う</button>
+          <button class="button secondary" id="ai-consent-fallback" type="button">同意せず冷蔵庫おまかせを見る</button>
+        </div>
+
+        <div class="ai-panel" id="ai-chat-panel" hidden>
+          <div class="ai-meta">
+            <strong>AIシェフに相談</strong>
+            <span class="small" id="ai-remaining">1日20回まで</span>
+          </div>
+          <div class="ai-examples" aria-label="質問の例">
+            <button type="button" data-ai-example="今日の夕飯を提案して">今日の夕飯</button>
+            <button type="button" data-ai-example="期限が近いものを消費できる料理を提案して">期限が近いものを消費</button>
+            <button type="button" data-ai-example="余り物で作れる1品を提案して">余り物で1品</button>
+            <button type="button" data-ai-example="1週間分の献立を提案して">1週間献立</button>
+          </div>
+          <div class="ai-chat" id="ai-chat" aria-live="polite" aria-label="AIシェフとの会話"></div>
+          <form class="ai-form" id="ai-form">
+            <label>質問<textarea id="ai-input" maxlength="1000" placeholder="料理の相談だけ入力できます。例：鶏肉と玉ねぎで、15分くらいで作れる夕飯は？"></textarea></label>
+            <button class="button" id="ai-send" type="submit">AIシェフに聞く</button>
+          </form>
+          <p class="small">AIの回答は目安です。アレルギー成分、期限、食材の状態は商品表示と実物で必ず確認してください。</p>
+        </div>
+      </section>
+
       <section id="preferences" class="screen" data-screen="settings" aria-labelledby="preferences-title">
         <div class="screen-head"><button class="screen-back" type="button" data-go="mypage" aria-label="マイページへ戻る">‹</button><h2 id="preferences-title">設定</h2></div>
         <p class="section-lead">好みや表示を自分に合わせられます。変更は自動で保存されます。</p>
@@ -1584,6 +1658,14 @@
           <label class="settings-field">アニメーションを減らす<input id="setting-reduce-motion" type="checkbox"></label>
         </div>
         <p class="small">英語は主要画面と共通の文言を切り替えます。料理名・食材名・手順・入力した内容は日本語のままです。プロフィール公開範囲はログイン時にサーバーへ保存され、自己紹介などの公開範囲に使われます。グループ内ではメンバー一覧のため表示名だけはメンバーに見えます。レシピ公開範囲は、ログインして保存した自分のレシピに適用されます。ゲストの投稿はこの端末だけに保存され、公開されません。</p>
+        <div class="ai-consent-setting">
+          <strong>CULMIO AIシェフ</strong>
+          <span class="small" id="ai-consent-status">同意していません。</span>
+          <div class="group-actions">
+            <button class="button secondary" type="button" data-go="ai-chef">AIシェフを開く</button>
+            <button class="button secondary" id="ai-consent-revoke" type="button" hidden>同意を取り消す</button>
+          </div>
+        </div>
         <h3 class="settings-group-title">その他</h3>
         <nav class="app-list" aria-label="設定メニュー">
           <button type="button" data-go="account"><span class="app-list-icon">●</span><span>アカウント</span><span class="app-list-arrow">›</span></button>
@@ -1606,6 +1688,7 @@
             <summary>更新内容・変更履歴</summary>
             <h4 data-app-version-label></h4>
             <ul>
+              <li>CULMIO AIシェフを追加（ログイン・同意・1日20回まで）</li>
               <li>プロフィール画像の変更・削除・プレビュー・キャンセルに対応</li>
               <li>週間献立を候補確認してから確定できるようにし、同じ条件・seedで再現できるように改善</li>
               <li>グループ同期の通信間隔、ページネーション、同時編集の競合検知を改善</li>
@@ -1789,7 +1872,7 @@
         <details><summary>使い方ガイド</summary><p>食材を選ぶと作れる候補が出ます。冷蔵庫に在庫と期限を登録すると、期限が近い食材を優先します。献立表では朝・昼・夜を編集でき、買い物リストへ材料をまとめられます。</p></details>
         <details><summary>よくある質問</summary><p>ログインしなくてもゲストモードで使えます。グループ共有にはログインが必要です。価格と栄養は目安です。</p></details>
         <details><summary>利用規約</summary><p>CULMIOは家庭での献立・買い物・調理補助を目的としています。アレルギーや期限は最終的に商品表示と状態を確認してください。</p></details>
-        <details><summary>プライバシーポリシー</summary><p>個人データは原則この端末に保存します。ログイン・グループ共有・レシピ保存を使う場合は、アカウント情報、プロフィール、グループの献立、買い物リスト、在庫・期限、お気に入り、保存したレシピなどが接続先へ送られます。パスワードはこの端末に保存しませんが、ログイン状態を保つための認証トークンはこの端末に保存されます。</p></details>
+        <details><summary>プライバシーポリシー</summary><p>個人データは原則この端末に保存します。ログイン・グループ共有・レシピ保存を使う場合は、アカウント情報、プロフィール、グループの献立、買い物リスト、在庫・期限、お気に入り、保存したレシピなどが接続先へ送られます。AIシェフでは同意した場合だけ、質問と料理に必要な在庫・期限・アレルギー・苦手な食材・好み・人数を送り、名前・メール・プロフィールは送りません。無料枠では入力内容がGoogleの製品改善に使われる場合があります。パスワードはこの端末に保存しませんが、ログイン状態を保つための認証トークンはこの端末に保存されます。</p></details>
         <h3 style="margin-top:16px">お問い合わせ・不具合報告</h3>
         <label class="settings-field">種類<select id="support-kind"><option>お問い合わせ</option><option>不具合報告</option><option>要望</option></select></label>
         <label class="settings-field" style="margin-top:10px">内容<textarea id="support-body" rows="4" maxlength="2000"></textarea></label>
@@ -1901,8 +1984,13 @@
     const APP_INFO_CACHE_KEY = "culmio-app-info-cache-v2";
     const VERSION_BASELINE_UPDATE_COUNT = 15;
     function applyAppInfo(info) {
-      if (!info || typeof info.version !== "string" || typeof info.build !== "string") return;
-      APP_INFO = { ...APP_INFO, version: info.version, build: info.build };
+      if (!info || typeof info.build !== "string") return;
+      const updateCount = Number(info.updateCount);
+      const version = Number.isFinite(updateCount)
+        ? "2.0." + Math.max(0, Math.floor(updateCount) - VERSION_BASELINE_UPDATE_COUNT)
+        : info.version;
+      if (typeof version !== "string") return;
+      APP_INFO = { ...APP_INFO, version, build: info.build };
       renderAppInfo();
     }
     function loadCachedAppInfo() {
@@ -1917,7 +2005,9 @@
     async function refreshAppInfo(cached) {
       try {
         const headers = { "Accept": "application/vnd.github+json" };
-        if (cached && cached.etag) headers["If-None-Match"] = cached.etag;
+        if (cached && cached.etag && Number.isFinite(Number(cached.updateCount))) {
+          headers["If-None-Match"] = cached.etag;
+        }
         const response = await fetch(
           "https://api.github.com/repos/krofficialjp-droid/CULMIO/commits?sha=main&per_page=1",
           { headers, cache: "no-store" }
@@ -1945,6 +2035,7 @@
           version: "2.0." + Math.max(0, updateCount - VERSION_BASELINE_UPDATE_COUNT),
           build: part("year") + part("month") + part("day") + part("hour") + part("minute") +
             "-" + latest.sha.slice(0, 7),
+          updateCount,
           etag: response.headers.get("ETag") || ""
         };
         applyAppInfo(info);
@@ -3799,7 +3890,11 @@ const RECIPE_ADDITIONS = [
         }
         return groupFetch(path, options, false);
       }
-      const response = await fetchWithTimeout(groupApiBase() + path, Object.assign({}, options || {}, { headers }));
+      const response = await fetchWithTimeout(
+        groupApiBase() + path,
+        Object.assign({}, options || {}, { headers }),
+        options && options.timeoutMs
+      );
       if (response.status === 401 && groupSession && retry !== false) {
         try {
           if (await refreshGroupSession()) return groupFetch(path, options, false);
@@ -3819,6 +3914,204 @@ const RECIPE_ADDITIONS = [
 
     function restTable(table, query, options) {
       return groupFetch("/rest/v1/" + table + (query ? "?" + query : ""), options || {});
+    }
+
+    const AI_CONSENT_KEY = "culmio-ai-consent-v1";
+    let aiChatHistory = [];
+    let aiSending = false;
+
+    function hasAiConsent() {
+      try { return Boolean(localStorage.getItem(AI_CONSENT_KEY)); }
+      catch (error) { return false; }
+    }
+    function setAiConsent(accepted) {
+      try {
+        if (accepted) localStorage.setItem(AI_CONSENT_KEY, new Date().toISOString());
+        else localStorage.removeItem(AI_CONSENT_KEY);
+      } catch (error) {}
+      renderAiChef();
+      renderAiConsentSetting();
+    }
+    function renderAiConsentSetting() {
+      const status = document.getElementById("ai-consent-status");
+      const revoke = document.getElementById("ai-consent-revoke");
+      if (!status || !revoke) return;
+      const accepted = hasAiConsent();
+      status.textContent = accepted
+        ? "同意済みです。質問と料理に必要な在庫・期限・アレルギー・苦手・好み・人数だけを送ります。"
+        : "同意していません。AIシェフへ質問や在庫などは送られません。";
+      revoke.hidden = !accepted;
+    }
+    function renderAiChef() {
+      const loginPanel = document.getElementById("ai-login-panel");
+      const consentPanel = document.getElementById("ai-consent-panel");
+      const chatPanel = document.getElementById("ai-chat-panel");
+      if (!loginPanel || !consentPanel || !chatPanel) return;
+      const loggedIn = Boolean(groupSession && groupSession.access_token);
+      const accepted = hasAiConsent();
+      loginPanel.hidden = loggedIn;
+      consentPanel.hidden = !loggedIn || accepted;
+      chatPanel.hidden = !loggedIn || !accepted;
+      renderAiConsentSetting();
+    }
+    function appendAiMessage(role, text, showFallback) {
+      const chat = document.getElementById("ai-chat");
+      if (!chat) return null;
+      const message = createElement("div", "ai-message " + role);
+      const body = createElement("div", "", text);
+      message.appendChild(body);
+      if (showFallback) {
+        const fallback = createElement("button", "button secondary", "冷蔵庫おまかせを見る");
+        fallback.type = "button";
+        fallback.addEventListener("click", () => {
+          showScreen("fridge");
+          renderFridgeSuggestions();
+        });
+        message.appendChild(fallback);
+      }
+      chat.appendChild(message);
+      chat.scrollTop = chat.scrollHeight;
+      return message;
+    }
+    function aiIngredientNames(ids) {
+      return (Array.isArray(ids) ? ids : []).slice(0, 30)
+        .map(id => {
+          const ingredient = INGREDIENT_BY_ID.get(id);
+          return ingredient ? ingredient.name : "";
+        })
+        .filter(Boolean);
+    }
+    function buildAiContext() {
+      const inventory = currentInventory()
+        .slice()
+        .sort((a, b) => String(a.expiryDate || "9999-12-31").localeCompare(String(b.expiryDate || "9999-12-31")))
+        .slice(0, 60)
+        .map(item => {
+          const ingredient = INGREDIENT_BY_ID.get(item.ingredientId);
+          return {
+            name: ingredient ? ingredient.name : String(item.ingredientId || "").slice(0, 40),
+            grams: Math.min(100000, Math.max(0, Number(item.grams) || 0)),
+            storage: item.storage || "冷蔵",
+            expiryType: item.expiryType || "none",
+            expiryDate: item.expiryDate || ""
+          };
+        })
+        .filter(item => item.name && item.grams > 0);
+      return {
+        servings: clampServings(state.servings),
+        inventory,
+        allergies: aiIngredientNames(state.preferences.allergies),
+        dislikes: aiIngredientNames(state.preferences.dislikes),
+        favoriteGenres: (state.preferences.favoriteGenres || []).slice(0, 10),
+        priority: state.preferences.priority || "standard",
+        spice: state.preferences.spice || "standard",
+        taste: state.preferences.taste || "standard"
+      };
+    }
+    function aiErrorMessage(error) {
+      const status = Number(error && error.status);
+      const code = String((error && error.code) || "");
+      if (status === 401 || code === "login_required") {
+        return "ログインの有効期限が切れています。もう一度ログインしてから試してください。";
+      }
+      if (status === 429 || code === "daily_limit" || code === "ai_rate_limited") {
+        return (error && error.message) || "今日のAIシェフ利用上限に達しました。明日また使えます。";
+      }
+      if (status === 503 || code === "ai_not_configured" || code === "server_not_configured") {
+        return "AIシェフはまだ設定中です。設定が終わるまでは冷蔵庫おまかせを使ってください。";
+      }
+      if (status === 504 || code === "ai_timeout") {
+        return "AIシェフの回答が間に合いませんでした。少し待って試してください。";
+      }
+      return friendlyErrorMessage(error, "AIシェフが答えられませんでした。少し待って試してください。");
+    }
+    async function sendAiQuestion(question) {
+      const text = String(question || "").trim().slice(0, 1000);
+      if (!text || aiSending) return;
+      renderAiChef();
+      if (!groupSession || !groupSession.access_token) {
+        appendAiMessage("error", "AIシェフを使うにはログインしてください。", true);
+        return;
+      }
+      if (!hasAiConsent()) {
+        appendAiMessage("error", "AIシェフを使う前に、送信内容への同意が必要です。", true);
+        return;
+      }
+      aiSending = true;
+      const sendButton = document.getElementById("ai-send");
+      const input = document.getElementById("ai-input");
+      if (sendButton) {
+        sendButton.disabled = true;
+        sendButton.textContent = "考え中…";
+      }
+      document.querySelectorAll("[data-ai-example]").forEach(button => { button.disabled = true; });
+      appendAiMessage("user", text, false);
+      const pending = appendAiMessage("assistant", "考え中…", false);
+      try {
+        const data = await groupFetch("/functions/v1/culmio-ai", {
+          method: "POST",
+          timeoutMs: 35000,
+          body: JSON.stringify({
+            message: text,
+            context: buildAiContext(),
+            history: aiChatHistory.slice(-6)
+          })
+        });
+        const answer = data && typeof data.answer === "string" ? data.answer.trim() : "";
+        if (!answer) throw new Error("AIシェフが答えられませんでした。");
+        if (pending) pending.remove();
+        appendAiMessage("assistant", answer.slice(0, 6000), false);
+        aiChatHistory.push(
+          { role: "user", text },
+          { role: "assistant", text: answer.slice(0, 1000) }
+        );
+        aiChatHistory = aiChatHistory.slice(-6);
+        const remaining = document.getElementById("ai-remaining");
+        if (remaining && Number.isFinite(Number(data.remaining))) {
+          remaining.textContent = "今日あと" + Math.max(0, Number(data.remaining)) + "回";
+        }
+        if (input) input.value = "";
+      } catch (error) {
+        if (pending) pending.remove();
+        appendAiMessage("error", aiErrorMessage(error), true);
+        renderAiChef();
+      } finally {
+        aiSending = false;
+        if (sendButton) {
+          sendButton.disabled = false;
+          sendButton.textContent = "AIシェフに聞く";
+        }
+        document.querySelectorAll("[data-ai-example]").forEach(button => { button.disabled = false; });
+      }
+    }
+    function bindAiChefEvents() {
+      const accept = document.getElementById("ai-consent-accept");
+      if (accept) accept.addEventListener("click", () => {
+        setAiConsent(true);
+        setStatus("AIシェフへの送信に同意しました。");
+      });
+      const revoke = document.getElementById("ai-consent-revoke");
+      if (revoke) revoke.addEventListener("click", () => {
+        setAiConsent(false);
+        setStatus("AIシェフへの同意を取り消しました。");
+      });
+      ["ai-login-fallback", "ai-consent-fallback"].forEach(id => {
+        const button = document.getElementById(id);
+        if (button) button.addEventListener("click", () => {
+          showScreen("fridge");
+          renderFridgeSuggestions();
+        });
+      });
+      document.querySelectorAll("[data-ai-example]").forEach(button => {
+        button.addEventListener("click", () => sendAiQuestion(button.dataset.aiExample || button.textContent));
+      });
+      const form = document.getElementById("ai-form");
+      if (form) form.addEventListener("submit", event => {
+        event.preventDefault();
+        const input = document.getElementById("ai-input");
+        sendAiQuestion(input ? input.value : "");
+      });
+      renderAiChef();
     }
 
     function mapGroupMenuRow(row) {
@@ -7447,7 +7740,7 @@ const RECIPE_ADDITIONS = [
       if (reduceMotion) reduceMotion.checked = Boolean(state.preferences.reduceMotion);
       applyLanguage();
     }
-    const I18N_EN = {"アプリ情報":"App information","更新内容・変更履歴":"What's new","CULMIOについて":"About CULMIO","バージョン":"Version","ビルド":"Build","食材から考える料理アプリ":"A cooking app that starts with ingredients","食材":"Ingredients","食材から料理を探す":"Find dishes by ingredient","家にあるものや使いたい食材を選ぶと、作れる料理の候補が出ます。全部そろっていなくても大丈夫です。":"Choose ingredients you have at home or want to use, and we'll suggest dishes you can make. It's okay if you don't have everything.","期限":"Expiry dates","冷蔵庫と期限を管理する":"Manage your fridge and expiry dates","在庫と賞味期限・消費期限を登録できます。期限が近い食材を使う料理を優先して提案します。":"You can register stock and best-before / use-by dates. We'll prioritize dishes that use ingredients expiring soon.","献立":"Meal plan","朝・昼・夜の献立と買い物":"Breakfast, lunch, and dinner plans and shopping","1週間の献立を日付ごとに作れます。足りない材料は、買い物リストへまとめられます。":"Create a week of meal plans by date. Missing ingredients can be gathered into your shopping list.","調理":"Cooking","調理中モードで作る":"Cook with Cooking Mode","手順を1つずつ大きな文字で見ながら、材料チェックやタイマーを使って料理できます。":"Follow steps one by one in large text, using ingredient checklists and timers as you cook.","ログイン":"Log in","新規登録":"Sign up","ゲストではじめる":"Start as guest","戻る":"Back","スキップ":"Skip","次へ":"Next","食材から考える":"Start with ingredients","‹ 戻る":"‹ Back","メールアドレス":"Email address","パスワード":"Password","表示":"Show","パスワードを忘れた":"Forgot password","はじめての方は":"New here?","ゲストで使う":"Use as guest","CULMIOの使い方を見る":"See how to use CULMIO","表示名（任意）":"Display name (optional)","パスワード（確認）":"Confirm password","登録済みの方は":"Already registered?","‹ ログインへ戻る":"‹ Back to log in","パスワード再設定":"Reset password","登録したメールアドレスへ、再設定用のリンクを送ります。":"We'll send a reset link to your registered email address.","再設定メールを送る":"Send reset email","メールを確認してください":"Check your email","確認メールを送りました。メール内のリンクを開くと登録が完了します。":"We've sent a confirmation email. Open the link in the email to complete registration.","ログインへ":"Go to log in","確認メールを再送":"Resend confirmation email","新しいパスワード":"New password","新しいパスワード（確認）":"Confirm new password","パスワードを変更":"Change password","通知":"Notifications","設定":"Settings","使いたい食材を選ぶと、その食材を使う料理の候補が出ます。全部そろっていなくても大丈夫です。足りないものや代用できそうなものも分かります。":"Choose ingredients you want to use, and we'll suggest dishes that use them. It's okay if you don't have everything. You can also see what's missing and what could be substituted.","今日の献立・期限・買い物をひと目で":"Today's meals, expiry dates, and shopping at a glance","ホーム":"Home","今日の献立や、期限が近い食材をここで確認できます。":"Check today's meal plan and ingredients expiring soon here.","食材から探す":"Find by ingredients","冷蔵庫":"Fridge","買い物":"Shopping","今日の献立":"Today's meal plan","献立を見る ›":"View meal plan ›","期限が近い食材":"Ingredients expiring soon","冷蔵庫 ›":"Fridge ›","冷蔵庫おまかせ":"Use what's in the fridge","在庫から提案する":"Suggest from what's in stock","買い物リスト":"Shopping list","開く ›":"Open ›","最近見た料理":"Recently viewed dishes","履歴 ›":"History ›","お気に入り":"Favorites","すべて見る ›":"View all ›","食材を選ぶ":"Choose ingredients","日本のスーパーや家庭で買いやすい食材を":"We've included ","種類入れています。検索は「たまねぎ」「ジャガイモ」のような読み方でも探せます。家にあるもの、使いたいものを押して選んでください。":" ingredients that are easy to find at Japanese supermarkets and use at home. You can also search by reading, like “tamanegi” or “jagaimo.” Tap ingredients you have at home or want to use to select them.","食材を検索":"Search ingredients","何人分":"Servings","2人分":"2 servings","カテゴリ":"Category","選択中：0種類":"Selected: 0 types","全部外す":"Deselect all","料理候補を見る":"See dish suggestions","冷蔵庫・在庫":"Fridge & stock","家にある食材と賞味期限・消費期限を登録できます。個人用モードではこの端末の在庫、グループモードではグループ全員で共有する在庫を使います。期限が近い食材を使う料理を優先して出します。":"You can register ingredients at home and their best-before / use-by dates. Personal mode uses stock on this device; group mode uses stock shared by the whole group. We'll prioritize dishes that use ingredients expiring soon.","量（g）":"Amount (g)","保存場所":"Storage location","冷蔵":"Fridge","冷凍":"Freezer","常温":"Room temperature","野菜室":"Vegetable drawer","その他":"Other","期限の種類":"Expiry type","賞味期限":"Best-before date","消費期限":"Use-by date","期限なし":"No expiry date","期限日":"Expiry date","メモ":"Note","在庫に追加":"Add to stock","編集をやめる":"Cancel editing","冷蔵庫おまかせ提案":"Fridge-based suggestions","登録した在庫から、期限の近さ・足りない材料の少なさ・代用できるかを見て提案します。AIではなく、決めたルールで並べる提案です。":"Based on your registered stock, we suggest dishes considering how soon ingredients expire, how few ingredients are missing, and whether substitutions are possible. This is not AI; suggestions are ordered by set rules.","‹ 食材":"‹ Ingredients","料理候補":"Dish suggestions","全部そろっていなくても大丈夫です。選んだ食材を使う料理を、足りないものが少ない順に出します。料理名を押すと、作り方まで詳細が開きます。":"It's okay if you don't have everything. We show dishes using your selected ingredients in order of fewest missing items. Tap a dish name to open details including how to make it.","料理名検索":"Search dish names","ジャンル":"Cuisine","すべて":"All","調理法":"Cooking method","調理時間":"Cooking time","15分以内":"15 min or less","30分以内":"30 min or less","じっくり（31分以上）":"Longer (31+ min)","難しさ":"Difficulty","足りない材料":"Missing ingredients","今あるもの":"What you have","代用すれば作れそう":"Likely makeable with substitutions","あと少し（2種類以内）":"Almost there (2 or fewer missing)","栄養の目安":"Estimated nutrition","軽め（450kcal以下）":"Lighter (450 kcal or less)","塩分控えめ（2g以下）":"Low salt (2g or less)","軽め＋塩分控えめ":"Lighter + low salt","絞り込みを全部外す":"Clear all filters","候補をもっと見る":"Show more suggestions","栄養の数値は概算です。実際の材料、切り方、調味料の量で変わります。":"Nutrition values are estimates. They vary depending on actual ingredients, how they're cut, and amounts of seasonings.","1週間献立":"1-week meal plan","日付ごとに保存されます。各日付の「追加」や献立の「編集」から、料理名・日付・人数・メモを変更できます。新しい週は空の状態から新しく入れられます。過去の週も消えません。":"Saved by date. From “Add” on each date or “Edit” on a meal, you can change the dish name, date, servings, and notes. A new week starts empty for you to fill in. Past weeks are not deleted.","予算で1週間献立を作る":"Create a weekly meal plan within a budget","表示中の週に、朝・昼・夜の献立をまとめて作ります。在庫と期限が近い食材を優先し、同じ料理の繰り返しやジャンルの偏りを避けます。費用は食材価格の目安で、店や地域で変わります。予算は今回作る分の買い足し目安で、既存献立の費用は含みません。":"Creates breakfast, lunch, and dinner plans together for the displayed week. It prioritizes stock and ingredients expiring soon, and avoids repeating the same dishes or skewing toward one cuisine. Costs are based on estimated ingredient prices and vary by store and region.","1週間の予算（円）":"Weekly budget (yen)","作り方":"How to create","空いている枠だけ埋める":"Fill only empty slots","選んだ朝・昼・夜を作り直す":"Recreate selected breakfast, lunch, and dinner","不足分を買い物リストへ入れる":"Add missing items to shopping list","買い物リストへ入れない":"Don't add to shopping list","朝":"Breakfast","昼":"Lunch","夜":"Dinner","表示中の週の献立を作る":"Create meal plan for displayed week","まだ作っていません。":"Not created yet.","前週":"Previous week","今週":"This week","翌週":"Next week","足りない材料を追加すると、選んだ人数分の量で合算されます。":"When you add missing ingredients, amounts are totaled for the selected number of servings.","好みや表示を自分に合わせられます。変更は自動で保存されます。":"Customize preferences and display to suit you. Changes are saved automatically.","アレルギー食材を含む料理は候補から外します。ただし加工品や調味料の中に含まれる成分までは判定できないため、表示や原材料を必ず確認してください。":"Dishes containing allergen ingredients are excluded from suggestions. However, ingredients contained in processed foods and seasonings cannot be detected, so always check labels and ingredient lists.","アレルギー食材を追加":"Add allergen ingredient","苦手な食材を追加":"Add disliked ingredient","優先したいこと":"What to prioritize","標準":"Standard","節約":"Budget-friendly","時短":"Time-saving","栄養バランス":"Nutritional balance","辛さの好み":"Spice preference","辛くない方がいい":"Prefer not spicy","辛い方が好き":"Like it spicy","味付けの好み":"Seasoning preference","あっさり":"Light","しっかり味":"Bold flavor","甘め":"Sweeter","酸っぱめ":"Tangier","アレルギー食材":"Allergen ingredients","苦手な食材":"Disliked ingredients","好きな料理ジャンル":"Favorite cuisines","表示・言語・プライバシー":"Display, language & privacy","テーマ":"Theme","ライト":"Light","ダーク":"Dark","文字サイズ":"Text size","小さめ":"Smaller","大きめ":"Larger","言語":"Language","日本語":"Japanese","English（主要画面）":"English","プロフィール公開範囲":"Profile visibility","自分だけ":"Only me","グループ":"Group","公開":"Public","レシピ公開範囲":"Recipe visibility","アプリ内通知":"In-app notifications","英語は主要な見出しの切替です。料理名・手順など未翻訳の範囲があります。公開範囲はこの端末に保存されます。他の人へ公開されることはありません。":"English switches main headings only. Some areas, such as dish names and steps, remain untranslated. Visibility settings are saved on this device. Nothing will be made public to others.","アカウント":"Account","グループ共有":"Group sharing","ヘルプ":"Help","保存データ":"Saved data","詳細設定":"Advanced settings","接続設定":"Connection settings","通常は変更しません。":"Usually no need to change this.","初期値のままで使えます。変更する場合は、公開用の接続情報だけを入れてください。秘密のキーは入れないでください。":"You can use the defaults. If you change them, enter only public connection information. Do not enter secret keys.","設定を保存":"Save settings","初期値に戻す":"Restore defaults","接続確認":"Test connection","ゲ":"G","ゲストモード":"Guest mode","ログインしなくても、食材・献立・買い物・在庫を使えます。データはこの端末に保存されます。":"Even without logging in, you can use ingredients, meal plans, shopping, and stock. Data is saved on this device.","ゲストで続ける":"Continue as guest","グループで献立、買い物リスト、在庫・期限、お気に入りを共有する時だけ、ログインが必要です。":"Login is only required when sharing meal plans, shopping lists, stock and expiry dates, or favorites with a group.","ログイン中":"Logged in","プロフィール編集":"Edit profile","ログアウト":"Log out","アカウント削除について":"About account deletion","アカウント削除":"Delete account","削除する前に確認してください":"Please check before deleting","アカウントを削除すると、グループ共有へログインできなくなります。この画面だけでは削除は完了しません。安全のため、削除手続きはまだアプリ内では行えません。":"If you delete your account, you will no longer be able to log in to group sharing. Deletion is not completed on this screen alone. For safety, the deletion process cannot yet be done in the app.","この端末の個人データだけを消したい場合は、設定の「保存データ」からリセットできます。":"If you only want to delete personal data on this device, you can reset it from “Saved data” in Settings.","保存データを開く":"Open saved data","マイページ":"My page","投稿":"Posts","閲覧履歴・料理履歴":"Viewing history & cooking history","自分のレシピ投稿":"My recipe posts","ログイン中のプロフィールはアカウントに保存されます。お気に入りはグループモードではグループで共有され、個人用モードではこの端末に保存されます。":"Your profile is saved to your account while logged in. Favorites are shared with the group in group mode and saved on this device in personal mode.","プロフィール画像を選ぶ":"Choose profile image","ユーザー名":"Username","自己紹介":"Bio","保存する":"Save","ログイン中は名前・自己紹介・アイコンをアカウントに保存し、次回ログインや別端末でも表示します。ゲスト時はこの端末に保存されます。":"While logged in, your name, bio, and icon are saved to your account and shown on your next login or another device. As a guest, they are saved on this device.","検索":"Search","並び替え":"Sort","新しい順":"Newest first","名前順":"A–Z","短時間順":"Shortest time first","閲覧履歴":"Viewing history","閲覧履歴を消す":"Clear viewing history","料理履歴":"Cooking history","自分の評価・レビュー":"My ratings & reviews","自分のレシピ":"My recipes","投稿は現在この端末だけに保存され、他の人には公開されません。":"Posts are currently saved only on this device and are not made public to others.","料理名":"Dish name","主菜":"Main dish","副菜":"Side dish","ごはん・丼":"Rice & rice bowls","麺":"Noodles","パン・粉もの":"Bread & flour dishes","汁物":"Soups","デザート":"Dessert","公開範囲":"Visibility","材料":"Ingredients","入力を消す":"Clear input","すべて既読":"Mark all as read","期限、今日の献立、買い物リストを確認できます。":"Check expiry dates, today's meal plan, and your shopping list.","通知設定":"Notification settings","期限のお知らせ":"Expiry notifications","ブラウザ通知を許可":"Allow browser notifications","ブラウザ通知は許可がある場合だけ使います。これはWeb Notification（ブラウザ通知）です。アプリを閉じた状態で届く本格プッシュ通知は未実装です。":"Browser notifications are used only with your permission. Push notifications when the app is closed are not supported.","ヘルプ・サポート":"Help","はじめの案内をもう一度見る":"View the introductory guide again","使い方ガイド":"How-to guide","食材を選ぶと作れる候補が出ます。冷蔵庫に在庫と期限を登録すると、期限が近い食材を優先します。献立表では朝・昼・夜を編集でき、買い物リストへ材料をまとめられます。":"Choose ingredients to see dishes you can make. Register stock and expiry dates in the fridge to prioritize ingredients expiring soon. In the meal plan, you can edit breakfast, lunch, and dinner and gather ingredients into your shopping list.","よくある質問":"Frequently asked questions","ログインしなくてもゲストモードで使えます。グループ共有にはログインが必要です。価格と栄養は目安です。":"You can use guest mode without logging in. Group sharing requires login. Prices and nutrition are estimates.","利用規約":"Terms of Use","CULMIOは家庭での献立・買い物・調理補助を目的としています。アレルギーや期限は最終的に商品表示と状態を確認してください。":"CULMIO is intended to help with home meal planning, shopping, and cooking. For allergies and expiry dates, always check product labels and condition as the final check.","プライバシーポリシー":"Privacy Policy","個人データは原則この端末に保存します。ログイン・グループ共有・レシピ保存を使う場合は、アカウント情報、プロフィール、グループの献立、買い物リスト、在庫・期限、お気に入り、保存したレシピなどが接続先へ送られます。パスワードはこの端末に保存しませんが、ログイン状態を保つための認証トークンはこの端末に保存されます。":"Personal data is in principle saved on this device. When you use login, group sharing, or recipe saving, account information, your profile, group meal plans, shopping lists, stock and expiry dates, favorites, saved recipes, and similar data are sent to the connected service. Passwords are not saved on this device, but an authentication token is saved to keep you logged in.","お問い合わせ・不具合報告":"Contact & bug reports","種類":"types","お問い合わせ":"Inquiry","不具合報告":"Bug report","要望":"Request","内容":"Message","内容をコピー":"Copy message","メールアプリを開く":"Open email app","送信先サーバーは未接続です。コピーするか、メールアプリで送信を完了してください。":"No destination server is connected. Please copy the text or finish sending it in your email app.","単位変換":"Unit conversion","量":"Amount","単位":"Unit","大さじ":"Tablespoon","小さじ":"Teaspoon","カップ":"Cup","食材の目安":"Ingredient estimates","水・酒・酢":"Water, sake & vinegar","しょうゆ・みりん":"Soy sauce & mirin","砂糖":"Sugar","小麦粉":"Flour","油":"Oil","塩":"Salt","グラム換算は食材で変わる目安です。正確さが必要な場合は計量してください。":"Gram conversions are estimates that vary by ingredient. Weigh ingredients when accuracy is needed.","データ引き継ぎ":"Data transfer","個人データを書き出す":"Export personal data","個人データを読み込む":"Import personal data","書き出しにはパスワードや認証トークンを含めません。":"Exports do not include passwords or authentication tokens.","ログインすると、週間献立、買い物リスト、在庫・期限、お気に入りをグループで共有できます。ログインしない場合は個人用モードのまま使えます。":"When you log in, you can share weekly meal plans, shopping lists, stock and expiry dates, and favorites with a group. If you don't log in, you can keep using personal mode.","ログインするとグループを使えます。":"Log in to use groups.","ログインが必要です":"Login required","グループ共有を使うにはログインしてください。個人用の献立や買い物リストは、そのまま使えます。":"Please log in to use group sharing. You can keep using your personal meal plans and shopping lists as they are.","表示名":"Display name","表示名を保存":"Save display name","使うモード":"Mode","個人用モード":"Personal mode","今すぐ同期":"Sync now","新しいグループ名":"New group name","招待コードで参加":"Join with invite code","グループを作る":"Create group","招待コードを作る":"Create invite code","グループから抜ける":"Leave group","招待コードをコピー":"Copy invite code","個人用の選択食材、在庫・期限、人数、献立、買い物リスト、お気に入り、登録した料理写真はこの端末のlocalStorageに保存されます。グループモードの献立、買い物リスト、在庫・期限、お気に入りはグループで共有されます。個人用データは端末やブラウザのデータ削除で消えるため、大切なデータはヘルプから書き出して保管してください。":"Personal selected ingredients, stock and expiry dates, servings, meal plans, shopping lists, favorites, and dish photos are saved in this device's localStorage. In group mode, meal plans, shopping lists, stock and expiry dates, and favorites are shared with the group. Personal data disappears if device or browser data is deleted, so export important data from Help.","全部リセット":"Reset everything","料理の作り方とイラストはアプリ内で確認できます。":"You can check how to make dishes and illustrations in the app.","CULMIOアイコン":"CULMIO icon","案内の位置":"Guide position","パスワードを表示":"Show password","8文字以上":"At least 8 characters","もう一度入力":"Enter again","前の画面へ戻る":"Go back to previous screen","通知を開く":"Open notifications","設定を開く":"Open settings","よく使う機能":"Frequently used features","例：たまねぎ、ジャガイモ、とりにく":"e.g. onion, potato, chicken","人数を1人減らす":"Decrease servings by 1","人数を1人増やす":"Increase servings by 1","選択中の食材":"Selected ingredients","例：開封済み":"e.g. Already opened","料理の絞り込み":"Filter dishes","例：カレー、からあげ":"e.g. Curry, karaage","作る食事":"Meal to make","献立表の週を選ぶ":"Choose week for meal plan","マイページへ戻る":"Back to My Page","設定メニュー":"Settings menu","アカウントメニュー":"Account menu","アカウントへ戻る":"Back to account","マイページの件数":"My Page counts","マイページメニュー":"My Page menu","料理名で検索":"Search by dish name","1行に1つ":"One per line","1行に1手順":"One step per line","グループ作成・参加時に使います":"Used when creating or joining a group","例：家ごはん":"e.g. Home meals","招待コード":"Invite code","作った招待コード":"Created invite code","設定へ戻る":"Back to settings","主な画面":"Main screens","保存しました":"Saved","削除":"Delete","編集":"Edit","追加":"Add","キャンセル":"Cancel","期限切れ":"Expired","今日まで":"Expires today","未購入":"Not purchased","ログインしました":"Logged in","通信できませんでした":"Connection failed","削除しました":"Deleted","追加しました":"Added","更新しました":"Updated","作成しました":"Created","コピーしました":"Copied","送信しました":"Sent","完了しました":"Completed","失敗しました":"Failed","エラーが発生しました":"An error occurred","もう一度お試しください":"Please try again","読み込み中…":"Loading…","保存中…":"Saving…","同期中…":"Syncing…","同期しました":"Synced","同期できませんでした":"Couldn't sync","ログアウトしました":"Logged out","登録しました":"Registered","確認してください":"Please check","入力してください":"Please enter","必須です":"Required","選択してください":"Please select","見つかりませんでした":"Not found","結果がありません":"No results","まだありません":"Nothing yet","購入済み":"Purchased","未完了":"Incomplete","完了":"Done","今日":"Today","明日":"Tomorrow","昨日":"Yesterday","あと1日":"1 day left","期限が近い":"Expiring soon","人分":"servings","分":"min","時間":"hours","円":"yen","個":"items","閉じる":"Close","開く":"Open","前へ":"Previous","はい":"Yes","いいえ":"No","削除しますか？":"Delete this?","本当に削除しますか？":"Are you sure you want to delete this?","元に戻せません":"This cannot be undone.","変更を保存":"Save changes","キャンセルしました":"Canceled","お気に入りに追加しました":"Added to favorites","お気に入りから削除しました":"Removed from favorites","買い物リストに追加しました":"Added to shopping list","献立に追加しました":"Added to meal plan","在庫に追加しました":"Added to stock","グループに参加しました":"Joined the group","グループを作成しました":"Created the group","招待コードを作成しました":"Created an invite code","コピーできませんでした":"Couldn't copy","メールを送信しました":"Email sent","パスワードを変更しました":"Password changed","プロフィールを保存しました":"Profile saved","設定を保存しました":"Settings saved","リセットしました":"Reset","すべてリセットしました":"Everything has been reset","通知はありません":"No notifications","既読":"Read","未読":"Unread","朝食":"Breakfast","昼食":"Lunch","夕食":"Dinner","作る":"Cook","作った":"Cooked","評価":"Rating","材料が足りません":"Missing ingredients","全部そろっています":"You have everything","あと少し":"Almost there","買い物完了":"Shopping done","数量":"Quantity","日付":"Date","開始":"Start","一時停止":"Pause","再開":"Resume","終了":"Finish","タイマー":"Timer","残り時間":"Time remaining","手順":"Step","もっと見る":"Show more","絞り込み":"Filter","英語は主要画面と共通の文言を切り替えます。料理名・食材名・手順・入力した内容は日本語のままです。公開範囲はこの端末に保存されます。他の人へ公開されることはありません。":"English translates the main screens and common labels. Dish names, ingredient names, cooking steps, and your own entries remain in Japanese. Visibility settings are stored on this device and are not published to others.","冷蔵庫・在庫と期限":"Fridge & expiry","作れる料理候補":"Recipe ideas","1週間の献立表":"Weekly menu","自分に合わせた設定":"Your settings","ゲストモードです。":"You are in guest mode.","ログアウトしました。":"Logged out.","ログインの有効期限が切れました。もう一度ログインしてください。":"Your session has expired. Please log in again.","メール認証が完了しました。":"Email verification complete.","保存容量が不足しています。設定の保存データから書き出してから、料理写真などを減らしてください。":"Storage is full. Export your data from Settings, then remove some dish photos or other data.","個人データを書き出しました。パスワード、認証トークン、接続設定は含めていません。":"Personal data exported. Passwords, auth tokens, and connection settings are not included.","これはWeb Notification（ブラウザ通知）です。アプリを閉じた状態で届く本格プッシュ通知は未実装です。":"Push notifications while the app is closed are not supported yet."};
+    const I18N_EN = {"CULMIO AIシェフ":"CULMIO AI Chef","AIシェフに相談する":"Ask AI Chef","AIシェフに聞く":"Ask AI Chef","今日の夕飯":"Tonight's dinner","余り物で1品":"One leftover dish","1週間献立":"Weekly meal plan","ログインが必要です":"Login required","アプリ情報":"App information","更新内容・変更履歴":"What's new","CULMIOについて":"About CULMIO","バージョン":"Version","ビルド":"Build","食材から考える料理アプリ":"A cooking app that starts with ingredients","食材":"Ingredients","食材から料理を探す":"Find dishes by ingredient","家にあるものや使いたい食材を選ぶと、作れる料理の候補が出ます。全部そろっていなくても大丈夫です。":"Choose ingredients you have at home or want to use, and we'll suggest dishes you can make. It's okay if you don't have everything.","期限":"Expiry dates","冷蔵庫と期限を管理する":"Manage your fridge and expiry dates","在庫と賞味期限・消費期限を登録できます。期限が近い食材を使う料理を優先して提案します。":"You can register stock and best-before / use-by dates. We'll prioritize dishes that use ingredients expiring soon.","献立":"Meal plan","朝・昼・夜の献立と買い物":"Breakfast, lunch, and dinner plans and shopping","1週間の献立を日付ごとに作れます。足りない材料は、買い物リストへまとめられます。":"Create a week of meal plans by date. Missing ingredients can be gathered into your shopping list.","調理":"Cooking","調理中モードで作る":"Cook with Cooking Mode","手順を1つずつ大きな文字で見ながら、材料チェックやタイマーを使って料理できます。":"Follow steps one by one in large text, using ingredient checklists and timers as you cook.","ログイン":"Log in","新規登録":"Sign up","ゲストではじめる":"Start as guest","戻る":"Back","スキップ":"Skip","次へ":"Next","食材から考える":"Start with ingredients","‹ 戻る":"‹ Back","メールアドレス":"Email address","パスワード":"Password","表示":"Show","パスワードを忘れた":"Forgot password","はじめての方は":"New here?","ゲストで使う":"Use as guest","CULMIOの使い方を見る":"See how to use CULMIO","表示名（任意）":"Display name (optional)","パスワード（確認）":"Confirm password","登録済みの方は":"Already registered?","‹ ログインへ戻る":"‹ Back to log in","パスワード再設定":"Reset password","登録したメールアドレスへ、再設定用のリンクを送ります。":"We'll send a reset link to your registered email address.","再設定メールを送る":"Send reset email","メールを確認してください":"Check your email","確認メールを送りました。メール内のリンクを開くと登録が完了します。":"We've sent a confirmation email. Open the link in the email to complete registration.","ログインへ":"Go to log in","確認メールを再送":"Resend confirmation email","新しいパスワード":"New password","新しいパスワード（確認）":"Confirm new password","パスワードを変更":"Change password","通知":"Notifications","設定":"Settings","使いたい食材を選ぶと、その食材を使う料理の候補が出ます。全部そろっていなくても大丈夫です。足りないものや代用できそうなものも分かります。":"Choose ingredients you want to use, and we'll suggest dishes that use them. It's okay if you don't have everything. You can also see what's missing and what could be substituted.","今日の献立・期限・買い物をひと目で":"Today's meals, expiry dates, and shopping at a glance","ホーム":"Home","今日の献立や、期限が近い食材をここで確認できます。":"Check today's meal plan and ingredients expiring soon here.","食材から探す":"Find by ingredients","冷蔵庫":"Fridge","買い物":"Shopping","今日の献立":"Today's meal plan","献立を見る ›":"View meal plan ›","期限が近い食材":"Ingredients expiring soon","冷蔵庫 ›":"Fridge ›","冷蔵庫おまかせ":"Use what's in the fridge","在庫から提案する":"Suggest from what's in stock","買い物リスト":"Shopping list","開く ›":"Open ›","最近見た料理":"Recently viewed dishes","履歴 ›":"History ›","お気に入り":"Favorites","すべて見る ›":"View all ›","食材を選ぶ":"Choose ingredients","日本のスーパーや家庭で買いやすい食材を":"We've included ","種類入れています。検索は「たまねぎ」「ジャガイモ」のような読み方でも探せます。家にあるもの、使いたいものを押して選んでください。":" ingredients that are easy to find at Japanese supermarkets and use at home. You can also search by reading, like “tamanegi” or “jagaimo.” Tap ingredients you have at home or want to use to select them.","食材を検索":"Search ingredients","何人分":"Servings","2人分":"2 servings","カテゴリ":"Category","選択中：0種類":"Selected: 0 types","全部外す":"Deselect all","料理候補を見る":"See dish suggestions","冷蔵庫・在庫":"Fridge & stock","家にある食材と賞味期限・消費期限を登録できます。個人用モードではこの端末の在庫、グループモードではグループ全員で共有する在庫を使います。期限が近い食材を使う料理を優先して出します。":"You can register ingredients at home and their best-before / use-by dates. Personal mode uses stock on this device; group mode uses stock shared by the whole group. We'll prioritize dishes that use ingredients expiring soon.","量（g）":"Amount (g)","保存場所":"Storage location","冷蔵":"Fridge","冷凍":"Freezer","常温":"Room temperature","野菜室":"Vegetable drawer","その他":"Other","期限の種類":"Expiry type","賞味期限":"Best-before date","消費期限":"Use-by date","期限なし":"No expiry date","期限日":"Expiry date","メモ":"Note","在庫に追加":"Add to stock","編集をやめる":"Cancel editing","冷蔵庫おまかせ提案":"Fridge-based suggestions","登録した在庫から、期限の近さ・足りない材料の少なさ・代用できるかを見て提案します。AIではなく、決めたルールで並べる提案です。":"Based on your registered stock, we suggest dishes considering how soon ingredients expire, how few ingredients are missing, and whether substitutions are possible. This is not AI; suggestions are ordered by set rules.","‹ 食材":"‹ Ingredients","料理候補":"Dish suggestions","全部そろっていなくても大丈夫です。選んだ食材を使う料理を、足りないものが少ない順に出します。料理名を押すと、作り方まで詳細が開きます。":"It's okay if you don't have everything. We show dishes using your selected ingredients in order of fewest missing items. Tap a dish name to open details including how to make it.","料理名検索":"Search dish names","ジャンル":"Cuisine","すべて":"All","調理法":"Cooking method","調理時間":"Cooking time","15分以内":"15 min or less","30分以内":"30 min or less","じっくり（31分以上）":"Longer (31+ min)","難しさ":"Difficulty","足りない材料":"Missing ingredients","今あるもの":"What you have","代用すれば作れそう":"Likely makeable with substitutions","あと少し（2種類以内）":"Almost there (2 or fewer missing)","栄養の目安":"Estimated nutrition","軽め（450kcal以下）":"Lighter (450 kcal or less)","塩分控えめ（2g以下）":"Low salt (2g or less)","軽め＋塩分控えめ":"Lighter + low salt","絞り込みを全部外す":"Clear all filters","候補をもっと見る":"Show more suggestions","栄養の数値は概算です。実際の材料、切り方、調味料の量で変わります。":"Nutrition values are estimates. They vary depending on actual ingredients, how they're cut, and amounts of seasonings.","1週間献立":"1-week meal plan","日付ごとに保存されます。各日付の「追加」や献立の「編集」から、料理名・日付・人数・メモを変更できます。新しい週は空の状態から新しく入れられます。過去の週も消えません。":"Saved by date. From “Add” on each date or “Edit” on a meal, you can change the dish name, date, servings, and notes. A new week starts empty for you to fill in. Past weeks are not deleted.","予算で1週間献立を作る":"Create a weekly meal plan within a budget","表示中の週に、朝・昼・夜の献立をまとめて作ります。在庫と期限が近い食材を優先し、同じ料理の繰り返しやジャンルの偏りを避けます。費用は食材価格の目安で、店や地域で変わります。予算は今回作る分の買い足し目安で、既存献立の費用は含みません。":"Creates breakfast, lunch, and dinner plans together for the displayed week. It prioritizes stock and ingredients expiring soon, and avoids repeating the same dishes or skewing toward one cuisine. Costs are based on estimated ingredient prices and vary by store and region.","1週間の予算（円）":"Weekly budget (yen)","作り方":"How to create","空いている枠だけ埋める":"Fill only empty slots","選んだ朝・昼・夜を作り直す":"Recreate selected breakfast, lunch, and dinner","不足分を買い物リストへ入れる":"Add missing items to shopping list","買い物リストへ入れない":"Don't add to shopping list","朝":"Breakfast","昼":"Lunch","夜":"Dinner","表示中の週の献立を作る":"Create meal plan for displayed week","まだ作っていません。":"Not created yet.","前週":"Previous week","今週":"This week","翌週":"Next week","足りない材料を追加すると、選んだ人数分の量で合算されます。":"When you add missing ingredients, amounts are totaled for the selected number of servings.","好みや表示を自分に合わせられます。変更は自動で保存されます。":"Customize preferences and display to suit you. Changes are saved automatically.","アレルギー食材を含む料理は候補から外します。ただし加工品や調味料の中に含まれる成分までは判定できないため、表示や原材料を必ず確認してください。":"Dishes containing allergen ingredients are excluded from suggestions. However, ingredients contained in processed foods and seasonings cannot be detected, so always check labels and ingredient lists.","アレルギー食材を追加":"Add allergen ingredient","苦手な食材を追加":"Add disliked ingredient","優先したいこと":"What to prioritize","標準":"Standard","節約":"Budget-friendly","時短":"Time-saving","栄養バランス":"Nutritional balance","辛さの好み":"Spice preference","辛くない方がいい":"Prefer not spicy","辛い方が好き":"Like it spicy","味付けの好み":"Seasoning preference","あっさり":"Light","しっかり味":"Bold flavor","甘め":"Sweeter","酸っぱめ":"Tangier","アレルギー食材":"Allergen ingredients","苦手な食材":"Disliked ingredients","好きな料理ジャンル":"Favorite cuisines","表示・言語・プライバシー":"Display, language & privacy","テーマ":"Theme","ライト":"Light","ダーク":"Dark","文字サイズ":"Text size","小さめ":"Smaller","大きめ":"Larger","言語":"Language","日本語":"Japanese","English（主要画面）":"English","プロフィール公開範囲":"Profile visibility","自分だけ":"Only me","グループ":"Group","公開":"Public","レシピ公開範囲":"Recipe visibility","アプリ内通知":"In-app notifications","英語は主要な見出しの切替です。料理名・手順など未翻訳の範囲があります。公開範囲はこの端末に保存されます。他の人へ公開されることはありません。":"English switches main headings only. Some areas, such as dish names and steps, remain untranslated. Visibility settings are saved on this device. Nothing will be made public to others.","アカウント":"Account","グループ共有":"Group sharing","ヘルプ":"Help","保存データ":"Saved data","詳細設定":"Advanced settings","接続設定":"Connection settings","通常は変更しません。":"Usually no need to change this.","初期値のままで使えます。変更する場合は、公開用の接続情報だけを入れてください。秘密のキーは入れないでください。":"You can use the defaults. If you change them, enter only public connection information. Do not enter secret keys.","設定を保存":"Save settings","初期値に戻す":"Restore defaults","接続確認":"Test connection","ゲ":"G","ゲストモード":"Guest mode","ログインしなくても、食材・献立・買い物・在庫を使えます。データはこの端末に保存されます。":"Even without logging in, you can use ingredients, meal plans, shopping, and stock. Data is saved on this device.","ゲストで続ける":"Continue as guest","グループで献立、買い物リスト、在庫・期限、お気に入りを共有する時だけ、ログインが必要です。":"Login is only required when sharing meal plans, shopping lists, stock and expiry dates, or favorites with a group.","ログイン中":"Logged in","プロフィール編集":"Edit profile","ログアウト":"Log out","アカウント削除について":"About account deletion","アカウント削除":"Delete account","削除する前に確認してください":"Please check before deleting","アカウントを削除すると、グループ共有へログインできなくなります。この画面だけでは削除は完了しません。安全のため、削除手続きはまだアプリ内では行えません。":"If you delete your account, you will no longer be able to log in to group sharing. Deletion is not completed on this screen alone. For safety, the deletion process cannot yet be done in the app.","この端末の個人データだけを消したい場合は、設定の「保存データ」からリセットできます。":"If you only want to delete personal data on this device, you can reset it from “Saved data” in Settings.","保存データを開く":"Open saved data","マイページ":"My page","投稿":"Posts","閲覧履歴・料理履歴":"Viewing history & cooking history","自分のレシピ投稿":"My recipe posts","ログイン中のプロフィールはアカウントに保存されます。お気に入りはグループモードではグループで共有され、個人用モードではこの端末に保存されます。":"Your profile is saved to your account while logged in. Favorites are shared with the group in group mode and saved on this device in personal mode.","プロフィール画像を選ぶ":"Choose profile image","ユーザー名":"Username","自己紹介":"Bio","保存する":"Save","ログイン中は名前・自己紹介・アイコンをアカウントに保存し、次回ログインや別端末でも表示します。ゲスト時はこの端末に保存されます。":"While logged in, your name, bio, and icon are saved to your account and shown on your next login or another device. As a guest, they are saved on this device.","検索":"Search","並び替え":"Sort","新しい順":"Newest first","名前順":"A–Z","短時間順":"Shortest time first","閲覧履歴":"Viewing history","閲覧履歴を消す":"Clear viewing history","料理履歴":"Cooking history","自分の評価・レビュー":"My ratings & reviews","自分のレシピ":"My recipes","投稿は現在この端末だけに保存され、他の人には公開されません。":"Posts are currently saved only on this device and are not made public to others.","料理名":"Dish name","主菜":"Main dish","副菜":"Side dish","ごはん・丼":"Rice & rice bowls","麺":"Noodles","パン・粉もの":"Bread & flour dishes","汁物":"Soups","デザート":"Dessert","公開範囲":"Visibility","材料":"Ingredients","入力を消す":"Clear input","すべて既読":"Mark all as read","期限、今日の献立、買い物リストを確認できます。":"Check expiry dates, today's meal plan, and your shopping list.","通知設定":"Notification settings","期限のお知らせ":"Expiry notifications","ブラウザ通知を許可":"Allow browser notifications","ブラウザ通知は許可がある場合だけ使います。これはWeb Notification（ブラウザ通知）です。アプリを閉じた状態で届く本格プッシュ通知は未実装です。":"Browser notifications are used only with your permission. Push notifications when the app is closed are not supported.","ヘルプ・サポート":"Help","はじめの案内をもう一度見る":"View the introductory guide again","使い方ガイド":"How-to guide","食材を選ぶと作れる候補が出ます。冷蔵庫に在庫と期限を登録すると、期限が近い食材を優先します。献立表では朝・昼・夜を編集でき、買い物リストへ材料をまとめられます。":"Choose ingredients to see dishes you can make. Register stock and expiry dates in the fridge to prioritize ingredients expiring soon. In the meal plan, you can edit breakfast, lunch, and dinner and gather ingredients into your shopping list.","よくある質問":"Frequently asked questions","ログインしなくてもゲストモードで使えます。グループ共有にはログインが必要です。価格と栄養は目安です。":"You can use guest mode without logging in. Group sharing requires login. Prices and nutrition are estimates.","利用規約":"Terms of Use","CULMIOは家庭での献立・買い物・調理補助を目的としています。アレルギーや期限は最終的に商品表示と状態を確認してください。":"CULMIO is intended to help with home meal planning, shopping, and cooking. For allergies and expiry dates, always check product labels and condition as the final check.","プライバシーポリシー":"Privacy Policy","個人データは原則この端末に保存します。ログイン・グループ共有・レシピ保存を使う場合は、アカウント情報、プロフィール、グループの献立、買い物リスト、在庫・期限、お気に入り、保存したレシピなどが接続先へ送られます。パスワードはこの端末に保存しませんが、ログイン状態を保つための認証トークンはこの端末に保存されます。":"Personal data is in principle saved on this device. When you use login, group sharing, or recipe saving, account information, your profile, group meal plans, shopping lists, stock and expiry dates, favorites, saved recipes, and similar data are sent to the connected service. Passwords are not saved on this device, but an authentication token is saved to keep you logged in.","お問い合わせ・不具合報告":"Contact & bug reports","種類":"types","お問い合わせ":"Inquiry","不具合報告":"Bug report","要望":"Request","内容":"Message","内容をコピー":"Copy message","メールアプリを開く":"Open email app","送信先サーバーは未接続です。コピーするか、メールアプリで送信を完了してください。":"No destination server is connected. Please copy the text or finish sending it in your email app.","単位変換":"Unit conversion","量":"Amount","単位":"Unit","大さじ":"Tablespoon","小さじ":"Teaspoon","カップ":"Cup","食材の目安":"Ingredient estimates","水・酒・酢":"Water, sake & vinegar","しょうゆ・みりん":"Soy sauce & mirin","砂糖":"Sugar","小麦粉":"Flour","油":"Oil","塩":"Salt","グラム換算は食材で変わる目安です。正確さが必要な場合は計量してください。":"Gram conversions are estimates that vary by ingredient. Weigh ingredients when accuracy is needed.","データ引き継ぎ":"Data transfer","個人データを書き出す":"Export personal data","個人データを読み込む":"Import personal data","書き出しにはパスワードや認証トークンを含めません。":"Exports do not include passwords or authentication tokens.","ログインすると、週間献立、買い物リスト、在庫・期限、お気に入りをグループで共有できます。ログインしない場合は個人用モードのまま使えます。":"When you log in, you can share weekly meal plans, shopping lists, stock and expiry dates, and favorites with a group. If you don't log in, you can keep using personal mode.","ログインするとグループを使えます。":"Log in to use groups.","ログインが必要です":"Login required","グループ共有を使うにはログインしてください。個人用の献立や買い物リストは、そのまま使えます。":"Please log in to use group sharing. You can keep using your personal meal plans and shopping lists as they are.","表示名":"Display name","表示名を保存":"Save display name","使うモード":"Mode","個人用モード":"Personal mode","今すぐ同期":"Sync now","新しいグループ名":"New group name","招待コードで参加":"Join with invite code","グループを作る":"Create group","招待コードを作る":"Create invite code","グループから抜ける":"Leave group","招待コードをコピー":"Copy invite code","個人用の選択食材、在庫・期限、人数、献立、買い物リスト、お気に入り、登録した料理写真はこの端末のlocalStorageに保存されます。グループモードの献立、買い物リスト、在庫・期限、お気に入りはグループで共有されます。個人用データは端末やブラウザのデータ削除で消えるため、大切なデータはヘルプから書き出して保管してください。":"Personal selected ingredients, stock and expiry dates, servings, meal plans, shopping lists, favorites, and dish photos are saved in this device's localStorage. In group mode, meal plans, shopping lists, stock and expiry dates, and favorites are shared with the group. Personal data disappears if device or browser data is deleted, so export important data from Help.","全部リセット":"Reset everything","料理の作り方とイラストはアプリ内で確認できます。":"You can check how to make dishes and illustrations in the app.","CULMIOアイコン":"CULMIO icon","案内の位置":"Guide position","パスワードを表示":"Show password","8文字以上":"At least 8 characters","もう一度入力":"Enter again","前の画面へ戻る":"Go back to previous screen","通知を開く":"Open notifications","設定を開く":"Open settings","よく使う機能":"Frequently used features","例：たまねぎ、ジャガイモ、とりにく":"e.g. onion, potato, chicken","人数を1人減らす":"Decrease servings by 1","人数を1人増やす":"Increase servings by 1","選択中の食材":"Selected ingredients","例：開封済み":"e.g. Already opened","料理の絞り込み":"Filter dishes","例：カレー、からあげ":"e.g. Curry, karaage","作る食事":"Meal to make","献立表の週を選ぶ":"Choose week for meal plan","マイページへ戻る":"Back to My Page","設定メニュー":"Settings menu","アカウントメニュー":"Account menu","アカウントへ戻る":"Back to account","マイページの件数":"My Page counts","マイページメニュー":"My Page menu","料理名で検索":"Search by dish name","1行に1つ":"One per line","1行に1手順":"One step per line","グループ作成・参加時に使います":"Used when creating or joining a group","例：家ごはん":"e.g. Home meals","招待コード":"Invite code","作った招待コード":"Created invite code","設定へ戻る":"Back to settings","主な画面":"Main screens","保存しました":"Saved","削除":"Delete","編集":"Edit","追加":"Add","キャンセル":"Cancel","期限切れ":"Expired","今日まで":"Expires today","未購入":"Not purchased","ログインしました":"Logged in","通信できませんでした":"Connection failed","削除しました":"Deleted","追加しました":"Added","更新しました":"Updated","作成しました":"Created","コピーしました":"Copied","送信しました":"Sent","完了しました":"Completed","失敗しました":"Failed","エラーが発生しました":"An error occurred","もう一度お試しください":"Please try again","読み込み中…":"Loading…","保存中…":"Saving…","同期中…":"Syncing…","同期しました":"Synced","同期できませんでした":"Couldn't sync","ログアウトしました":"Logged out","登録しました":"Registered","確認してください":"Please check","入力してください":"Please enter","必須です":"Required","選択してください":"Please select","見つかりませんでした":"Not found","結果がありません":"No results","まだありません":"Nothing yet","購入済み":"Purchased","未完了":"Incomplete","完了":"Done","今日":"Today","明日":"Tomorrow","昨日":"Yesterday","あと1日":"1 day left","期限が近い":"Expiring soon","人分":"servings","分":"min","時間":"hours","円":"yen","個":"items","閉じる":"Close","開く":"Open","前へ":"Previous","はい":"Yes","いいえ":"No","削除しますか？":"Delete this?","本当に削除しますか？":"Are you sure you want to delete this?","元に戻せません":"This cannot be undone.","変更を保存":"Save changes","キャンセルしました":"Canceled","お気に入りに追加しました":"Added to favorites","お気に入りから削除しました":"Removed from favorites","買い物リストに追加しました":"Added to shopping list","献立に追加しました":"Added to meal plan","在庫に追加しました":"Added to stock","グループに参加しました":"Joined the group","グループを作成しました":"Created the group","招待コードを作成しました":"Created an invite code","コピーできませんでした":"Couldn't copy","メールを送信しました":"Email sent","パスワードを変更しました":"Password changed","プロフィールを保存しました":"Profile saved","設定を保存しました":"Settings saved","リセットしました":"Reset","すべてリセットしました":"Everything has been reset","通知はありません":"No notifications","既読":"Read","未読":"Unread","朝食":"Breakfast","昼食":"Lunch","夕食":"Dinner","作る":"Cook","作った":"Cooked","評価":"Rating","材料が足りません":"Missing ingredients","全部そろっています":"You have everything","あと少し":"Almost there","買い物完了":"Shopping done","数量":"Quantity","日付":"Date","開始":"Start","一時停止":"Pause","再開":"Resume","終了":"Finish","タイマー":"Timer","残り時間":"Time remaining","手順":"Step","もっと見る":"Show more","絞り込み":"Filter","英語は主要画面と共通の文言を切り替えます。料理名・食材名・手順・入力した内容は日本語のままです。公開範囲はこの端末に保存されます。他の人へ公開されることはありません。":"English translates the main screens and common labels. Dish names, ingredient names, cooking steps, and your own entries remain in Japanese. Visibility settings are stored on this device and are not published to others.","冷蔵庫・在庫と期限":"Fridge & expiry","作れる料理候補":"Recipe ideas","1週間の献立表":"Weekly menu","自分に合わせた設定":"Your settings","ゲストモードです。":"You are in guest mode.","ログアウトしました。":"Logged out.","ログインの有効期限が切れました。もう一度ログインしてください。":"Your session has expired. Please log in again.","メール認証が完了しました。":"Email verification complete.","保存容量が不足しています。設定の保存データから書き出してから、料理写真などを減らしてください。":"Storage is full. Export your data from Settings, then remove some dish photos or other data.","個人データを書き出しました。パスワード、認証トークン、接続設定は含めていません。":"Personal data exported. Passwords, auth tokens, and connection settings are not included.","これはWeb Notification（ブラウザ通知）です。アプリを閉じた状態で届く本格プッシュ通知は未実装です。":"Push notifications while the app is closed are not supported yet."};
     Object.assign(I18N_EN, {
       "アニメーションを減らす":"Reduce animation",
       "現在のパスワード":"Current password",
@@ -9818,13 +10111,13 @@ const RECIPE_ADDITIONS = [
       menu: "menu", shopping: "shopping", preferences: "settings", reset: "reset",
       settings: "settings", account: "account", "account-delete": "account-delete", mypage: "mypage",
       "profile-edit": "profile-edit", favorites: "favorites", history: "history", posts: "posts",
-      notifications: "notifications", help: "help", group: "group"
+      notifications: "notifications", help: "help", group: "group", "ai-chef": "ai-chef"
     };
     const NAV_BY_SCREEN = {
       home: "home", ingredients: "ingredients", candidates: "ingredients", fridge: "ingredients", menu: "menu",
       shopping: "shopping", mypage: "mypage", settings: "mypage", account: "mypage",
       "account-delete": "mypage", "profile-edit": "mypage", favorites: "mypage",
-      history: "mypage", posts: "mypage", notifications: "mypage", help: "mypage", group: "mypage", reset: "mypage"
+      history: "mypage", posts: "mypage", notifications: "mypage", help: "mypage", group: "mypage", reset: "mypage", "ai-chef": "home"
     };
     const MAIN_SCREENS = ["home", "ingredients", "menu", "shopping", "mypage"];
     let currentScreen = "home";
@@ -9864,6 +10157,7 @@ const RECIPE_ADDITIONS = [
       if (nextScreen === "account") renderAccountStatus();
       if (nextScreen === "notifications") renderNotifications();
       if (nextScreen === "group") renderGroup();
+      if (nextScreen === "ai-chef") renderAiChef();
       const targetId = options.targetId || "";
       const hash = targetId || nextScreen;
       const historyState = { culmio: true, screen: nextScreen, targetId, stack: [...screenStack], depth: navigationDepth };
@@ -10204,6 +10498,7 @@ const RECIPE_ADDITIONS = [
       renderNotifications();
       renderAccountStatus();
       renderGroup();
+      renderAiChef();
       renderUndoPanel();
       renderChangeHistory();
     }
@@ -10214,6 +10509,7 @@ const RECIPE_ADDITIONS = [
     });
     bindGroupEvents();
     bindAuthEvents();
+    bindAiChefEvents();
     setupScreenNavigation();
     let lastKnownDateKey = formatDateKey(new Date());
     window.setInterval(() => {
