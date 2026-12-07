@@ -9043,7 +9043,7 @@ const RECIPE_ADDITIONS = [
               if (slot.mealSlot !== "dinner" && meta.minutes > 30) score -= 12;
               const slotBudget = settings.budget / Math.max(1, targetSlots.length);
               score -= Math.min(35, cost.purchase / Math.max(100, slotBudget) * 8);
-              score += deterministicUnit(settings.seed, slot.dateKey + "|" + slot.mealSlot, recipe.id) * 55;
+              score += deterministicUnit(settings.seed, slot.dateKey + "|" + slot.mealSlot, recipe.id) * 140;
               return { recipe, cost, expiry, meta, mainId, score };
             })
             .filter(row => purchaseTotal + row.cost.purchase + remainingMinimum <= settings.budget)
@@ -9106,7 +9106,13 @@ const RECIPE_ADDITIONS = [
       generated.forEach(entry => {
         const row = createElement("div", "planner-preview-item");
         row.appendChild(createElement("span", "", formatShortDateLabel(parseDateKey(entry.dateKey)) + " " + MEAL_LABELS[entry.mealSlot]));
-        row.appendChild(createElement("strong", "", entry.name));
+        const previewName = createElement("strong");
+        const previewLink = createElement("a", "", entry.name);
+        previewLink.href = "https://cookpad.com/search/" + encodeURIComponent(entry.name);
+        previewLink.target = "_blank";
+        previewLink.rel = "noopener noreferrer";
+        previewName.appendChild(previewLink);
+        row.appendChild(previewName);
         row.appendChild(createElement("span", "small", entry.nutrition ? Math.round(entry.nutrition.kcal) + "kcal目安" : ""));
         list.appendChild(row);
       });
@@ -9119,7 +9125,7 @@ const RECIPE_ADDITIONS = [
       another.type = "button";
       another.addEventListener("click", () => {
         const seedInput = document.getElementById("planner-seed");
-        seedInput.value = String(((Number(seedInput.value) || 0) + 1) % 1000000);
+        seedInput.value = String(Math.floor(Math.random() * 1000000));
         createWeeklyPlan();
       });
       const cancel = createElement("button", "button secondary", "やめる");
