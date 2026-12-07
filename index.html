@@ -3456,6 +3456,7 @@ const RECIPE_ADDITIONS = [
     const GROUP_SESSION_KEY = "kondate-pocket-supabase-session-v1";
     let groupData = {
       user: null,
+      profileDisplayName: "",
       groups: [],
       members: [],
       menu: [],
@@ -3844,6 +3845,7 @@ const RECIPE_ADDITIONS = [
         try {
           const ownProfiles = await restTable("profiles", "select=id,display_name,bio,profile_visibility&id=eq." + encodeURIComponent(user.id));
           const ownProfile = Array.isArray(ownProfiles) ? ownProfiles[0] : null;
+          groupData.profileDisplayName = ownProfile && typeof ownProfile.display_name === "string" ? ownProfile.display_name : "";
           if (ownProfile && ["private","group","public"].includes(ownProfile.profile_visibility) &&
               state.preferences.profileVisibility !== ownProfile.profile_visibility) {
             state.preferences.profileVisibility = ownProfile.profile_visibility;
@@ -4108,6 +4110,15 @@ const RECIPE_ADDITIONS = [
       await fetchGroupData({ force: true });
     }
 
+    function currentAccountIdentity() {
+      const user = groupData.user || (groupSession && groupSession.user) || {};
+      const email = typeof user.email === "string" ? user.email : "";
+      const metadataName = user.user_metadata && typeof user.user_metadata.display_name === "string"
+        ? user.user_metadata.display_name.trim() : "";
+      const serverName = typeof groupData.profileDisplayName === "string" ? groupData.profileDisplayName.trim() : "";
+      const displayName = state.profile.name || serverName || metadataName || (email ? email.split("@")[0] : "");
+      return { user, email, displayName };
+    }
     function renderGroupStatus() {
       const status = document.getElementById("group-sync-status");
       if (!status) return;
@@ -4149,6 +4160,10 @@ const RECIPE_ADDITIONS = [
       }
       authBox.hidden = Boolean(groupSession);
       loggedInBox.hidden = !groupSession;
+      const groupDisplayNameInput = document.getElementById("group-display-name-logged-in");
+      if (groupDisplayNameInput && document.activeElement !== groupDisplayNameInput && !groupDisplayNameInput.value) {
+        groupDisplayNameInput.value = currentAccountIdentity().displayName;
+      }
       const currentValue = state.activeGroupId || "";
       groupSelect.replaceChildren();
       const personal = document.createElement("option");
@@ -8070,11 +8085,14 @@ const RECIPE_ADDITIONS = [
         image.alt = "プロフィール画像";
         avatar.appendChild(image);
       } else {
-        avatar.textContent = (state.profile.name || (groupSession ? "●" : "ゲ")).slice(0, 1);
+        avatar.textContent = (currentAccountIdentity().displayName || (groupSession ? "●" : "ゲ")).slice(0, 1);
       }
+      const identity = currentAccountIdentity();
       const text = createElement("div");
-      text.appendChild(createElement("strong", "", state.profile.name || (groupSession ? "ログイン中" : "ゲスト")));
-      text.appendChild(createElement("p", "", state.profile.bio || (groupSession ? "プロフィールを編集できます。" : "ゲストモードで使っています。")));
+      text.appendChild(createElement("strong", "", identity.displayName || (groupSession ? "ログイン中" : "ゲスト")));
+      if (groupSession && identity.email) text.appendChild(createElement("p", "", identity.email));
+      if (state.profile.bio) text.appendChild(createElement("p", "", state.profile.bio));
+      else if (!groupSession) text.appendChild(createElement("p", "", "ゲストモードで使っています。"));
       preview.append(avatar, text);
       const name = document.getElementById("profile-name");
       const bio = document.getElementById("profile-bio");
@@ -8391,10 +8409,10 @@ const RECIPE_ADDITIONS = [
       guest.hidden = isLoggedIn;
       logged.hidden = !isLoggedIn;
       if (isLoggedIn) {
-        const user = groupData.user || groupSession.user || {};
-        const displayName = state.profile.name || (user.user_metadata && user.user_metadata.display_name) || "ログイン中";
+        const identity = currentAccountIdentity();
+        const displayName = identity.displayName || "ログイン中";
         document.getElementById("account-display-name").textContent = displayName;
-        document.getElementById("account-email").textContent = user.email || "グループ共有を利用できます。";
+        document.getElementById("account-email").textContent = identity.email || "グループ共有を利用できます。";
         const avatar = document.getElementById("account-avatar");
         avatar.replaceChildren();
         const effectiveProfileImage = pendingProfileImage !== null ? pendingProfileImage : (profileImageRemoved ? "" : state.profile.image);
