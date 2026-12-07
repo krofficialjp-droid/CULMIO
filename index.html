@@ -1258,6 +1258,10 @@
     button, .button { min-height:48px; }
     input, select, textarea { font-size:16px; }
     .meal-slot-head button { min-height:48px; padding-inline:16px; }
+        .planner-details summary { min-height:48px; display:flex; align-items:center; font-weight:800; cursor:pointer; }
+    .week-controls { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:8px; }
+    .week-range { text-align:center; font-weight:800; overflow-wrap:anywhere; }
+    @media (max-width:560px){ .week-controls{grid-template-columns:auto minmax(0,1fr) auto;} #next-week{grid-column:3;} }
     </style>
   <script>
     window.CULMIO_APP_INFO = Object.freeze({
@@ -1558,11 +1562,11 @@
 
       <section id="menu" class="screen" data-screen="menu" aria-labelledby="menu-title">
         <h2 id="menu-title">1週間献立</h2>
-        <p class="section-lead">日付ごとに保存されます。各日付の「追加」や献立の「編集」から、料理名・日付・人数・メモを変更できます。新しい週は空の状態から新しく入れられます。過去の週も消えません。</p>
+        <p class="section-lead">朝・昼・夜を日付ごとに決められます。</p>
         <div class="nutrition-balance" id="nutrition-balance" aria-live="polite"></div>
         <div class="planner-box" aria-labelledby="planner-title">
-          <h3 id="planner-title">予算で1週間献立を作る</h3>
-          <p class="small">表示中の週に、朝・昼・夜の献立をまとめて作ります。在庫と期限が近い食材を優先し、同じ料理の繰り返しやジャンルの偏りを避けます。費用は食材価格の目安で、店や地域で変わります。予算は今回作る分の買い足し目安で、既存献立の費用は含みません。</p>
+          <h3 id="planner-title">1週間献立を自動で作る</h3>
+          <details class="planner-details"><summary>予算などの設定</summary>
           <div class="planner-grid">
             <label class="planner-field">1週間の予算（円）<input id="planner-budget" type="number" min="0" max="1000000" step="100" inputmode="numeric" value="10000"></label>
             <label class="planner-field">何人分<input id="planner-servings" type="number" min="1" max="20" step="1" inputmode="numeric" value="2"></label>
@@ -1574,9 +1578,10 @@
             <label><input id="planner-lunch" type="checkbox">昼</label>
             <label><input id="planner-dinner" type="checkbox" checked>夜</label>
           </div>
-          <label class="planner-field">候補番号（同じ条件・同じ番号なら同じ候補）<input id="planner-seed" type="number" min="0" max="999999" step="1" inputmode="numeric" value="1"></label>
-          <div class="planner-actions"><button class="button" id="planner-create" type="button">献立候補を確認する</button></div>
-          <div class="planner-result" id="planner-result" aria-live="polite">まだ作っていません。候補を確認してから確定します。</div>
+          </details>
+          <input id="planner-seed" type="hidden" value="1">
+          <div class="planner-actions"><button class="button" id="planner-create" type="button">献立を作る</button></div>
+          <div class="planner-result" id="planner-result" aria-live="polite">ボタンを押すと候補が出ます。</div>
           <div class="planner-preview" id="planner-preview" hidden></div>
         </div>
         <div class="week-controls" aria-label="献立表の週を選ぶ">
@@ -8181,7 +8186,7 @@ const RECIPE_ADDITIONS = [
       "ゲストモードです。ログインしなくても使えます。":"You are in guest mode. You can use the app without logging in.",
       "候補番号（同じ条件・同じ番号なら同じ候補）":"Candidate number (same conditions and number give the same candidates)",
       "献立候補を確認する":"Review meal-plan candidates",
-      "まだ作っていません。候補を確認してから確定します。":"Not created yet. Review candidates before confirming.",
+      "ボタンを押すと候補が出ます。":"Not created yet. Review candidates before confirming.",
       "この候補で確定":"Confirm these candidates",
       "別の候補":"Different candidates",
       "やめる":"Cancel",
@@ -8324,7 +8329,7 @@ const RECIPE_ADDITIONS = [
       "候補番号（同じ条件・同じ番号なら同じ候補）":
         "Candidate number (same settings and number give the same candidates)",
       "献立候補を確認する": "Review meal-plan candidates",
-      "まだ作っていません。候補を確認してから確定します。":
+      "ボタンを押すと候補が出ます。":
         "Not created yet. Review the candidates before confirming.",
       "みんなの公開・グループ限定レシピ": "Public and group-only recipes",
       "ログイン時に、全体公開と参加グループ限定のレシピだけを表示します。":
