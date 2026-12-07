@@ -1512,6 +1512,7 @@
           <div class="selected-chip-row" id="selected-chip-row"></div>
         </div>
 
+        <div id="ingredient-detail" class="small" aria-live="polite"></div>
         <div id="frequent-ingredients"></div>
         <div id="ingredient-categories"></div>
       </section>
@@ -1551,6 +1552,7 @@
           <div class="recipe-filter-grid">
             <label>料理名検索<input id="recipe-search" type="search" autocomplete="off" placeholder="例：カレー、からあげ"></label>
             <label>ジャンル<select id="recipe-genre-filter"><option value="">すべて</option></select></label>
+            <label>カテゴリー2（両方に一致）<select id="recipe-genre2-filter"><option value="">すべて</option></select></label>
             <label>調理法<select id="recipe-method-filter"><option value="">すべて</option></select></label>
             <label>調理時間<select id="recipe-time-filter"><option value="">すべて</option><option value="15">15分以内</option><option value="30">30分以内</option><option value="slow">じっくり（31分以上）</option></select></label>
             <label>難しさ<select id="recipe-difficulty-filter"><option value="">すべて</option></select></label>
@@ -1563,7 +1565,7 @@
         <div class="more-wrap">
           <button class="button secondary" id="toggle-more-candidates" type="button" hidden>候補をもっと見る</button>
         </div>
-        <p class="notice">栄養の数値は概算です。実際の材料、切り方、調味料の量で変わります。</p>
+        <p class="notice">栄養は区分（公的資料由来／登録レシピ計算値／AI推定値／不明）を表示します。登録レシピ計算値も材料の栄養目安から計算した概算で、実際の材料・切り方・調味料で変わります。</p>
       </section>
 
       <section id="menu" class="screen" data-screen="menu" aria-labelledby="menu-title">
@@ -1664,10 +1666,11 @@
       <section id="preferences" class="screen" data-screen="settings" aria-labelledby="preferences-title">
         <div class="screen-head"><button class="screen-back" type="button" data-go="mypage" aria-label="マイページへ戻る">‹</button><h2 id="preferences-title">設定</h2></div>
         <p class="section-lead">好みや表示を自分に合わせられます。変更は自動で保存されます。</p>
-        <p class="notice">アレルギー食材を含む料理は候補から外します。ただし加工品や調味料の中に含まれる成分までは判定できないため、表示や原材料を必ず確認してください。</p>
+        <p class="notice">アレルギー食材を含む料理は候補から外します。アレルゲン判定は安全率ではありません。加工品・調味料など不明なものは安全と扱わず、商品ラベル・メーカー情報を必ず確認してください。</p>
         <div class="settings-grid">
           <label class="settings-field">アレルギー食材を追加<select id="allergy-ingredient"></select></label>
           <label class="settings-field">苦手な食材を追加<select id="dislike-ingredient"></select></label>
+          <label class="settings-field">アレルゲン不明の材料<select id="allergen-unknown-mode"><option value="warn">警告して表示</option><option value="exclude">候補から除外</option></select></label>
           <label class="settings-field">優先したいこと<select id="preference-priority"><option value="standard">標準</option><option value="save">節約</option><option value="quick">時短</option><option value="nutrition">栄養バランス</option></select></label>
           <label class="settings-field">辛さの好み<select id="preference-spice"><option value="standard">標準</option><option value="mild">辛くない方がいい</option><option value="spicy">辛い方が好き</option></select></label>
           <label class="settings-field">味付けの好み<select id="preference-taste"><option value="standard">標準</option><option value="light">あっさり</option><option value="rich">しっかり味</option><option value="sweet">甘め</option><option value="sour">酸っぱめ</option></select></label>
@@ -3511,12 +3514,42 @@ const RECIPE_ADDITIONS = [
       const cleanName = ingredient.name.replace(/【[^】]*】/g, "");
       ingredient.allergens = ALLERGEN_DEFS.filter(([, pattern]) => pattern.test(cleanName)).map(([name]) => name);
       ingredient.allergenUnknown = ALLERGEN_UNKNOWN_CATEGORIES.has(ingredient.category);
+      // PHASE 3: present only when name clearly indicates it; never infer absent.
+      ingredient.allergenInfo = ALLERGEN_DEFS.map(([name]) => ({
+        allergen: name,
+        status: ingredient.allergens.includes(name) ? "present" : "unknown",
+        evidenceSource: ingredient.allergens.includes(name) ? "食材名からの判定（出典資料なし）" : "",
+        sourceUrl: "", verifiedAt: "", confidence: ingredient.allergens.includes(name) ? "name-only" : "unknown",
+        crossContact: "unknown"
+      }));
+      ingredient.nutritionKind = ingredient.nutrition && Number.isFinite(ingredient.nutrition.kcal) ? "estimated" : "unknown";
+      ingredient.nutritionSource = ingredient.nutritionKind === "estimated" ? "出典未記録の100gあたり概算" : "";
       ingredient.meta = { englishName: "", season: "", storage: "", origin: "", ediblePart: "", variety: "", part: "", processedState: "" };
     });
     function recipeAllergens(recipe) {
-      const found = new Set(); let unknown = false;
-      recipe.ingredients.forEach(([id]) => { const ing = INGREDIENT_BY_ID.get(id); if (!ing) { unknown = true; return; } (ing.allergens || []).forEach(a => found.add(a)); if (ing.allergenUnknown) unknown = true; });
-      return { contains: [...found], unknown };
+      const found = new Set(); const unknownIngredients = [];
+      recipe.ingredients.forEach(([id]) => {
+        const ing = INGREDIENT_BY_ID.get(id);
+        if (!ing) { unknownIngredients.push(id); return; }
+        (ing.allergens || []).forEach(a => found.add(a));
+        if (ing.allergenUnknown) unknownIngredients.push(ing.name);
+      });
+      const contains = [...found];
+      return {
+        contains,
+        unknown: unknownIngredients.length > 0,
+        unknownIngredients,
+        unconfirmed: ALLERGEN_DEFS.map(([name]) => name).filter(name => !found.has(name)),
+        absentConfirmed: [],
+        evidenceSource: "食材名・カテゴリからの判定のみ（出典資料なし）",
+        verifiedAt: ""
+      };
+    }
+    const NUTRITION_KIND_LABELS = { official: "公的資料由来", calculated: "登録レシピ計算値", estimated: "AI推定値", unknown: "不明" };
+    function nutritionKindLabel(kind) { return NUTRITION_KIND_LABELS[kind] || "不明"; }
+    function taggedNutrition(nutrition, kind) {
+      if (!nutrition || typeof nutrition !== "object") return null;
+      return { ...nutrition, kind: NUTRITION_KIND_LABELS[kind] ? kind : (NUTRITION_KIND_LABELS[nutrition.kind] ? nutrition.kind : "unknown") };
     }
     const RECIPE_CATEGORIES40 = ["和食","郷土料理","家庭料理","洋食","イタリア料理","フランス料理","スペイン料理","中華料理","韓国料理","タイ料理","インド料理","ベトナム料理","メキシコ料理","アメリカ料理","世界料理","麺料理","ご飯料理","丼料理","汁物","鍋料理","焼き物","揚げ物","蒸し料理","煮物","炒め物","サラダ","お弁当","おつまみ","パン","ピザ","パスタ","ケーキ","焼き菓子","和菓子","デザート","アイス・冷菓","ドリンク","発酵料理","保存食","介護食"];
     function recipeCategories(recipe) {
@@ -3549,7 +3582,10 @@ const RECIPE_ADDITIONS = [
       if (/ケーキ|ガトー|シフォン/.test(name)) cats.add("ケーキ");
       if (/クッキー|マフィン|ドーナツ/.test(name)) cats.add("焼き菓子");
       if (/どら焼き|大福|団子|たい焼き|羊羹|わらび餅|白玉|おはぎ|まんじゅう/.test(name)) cats.add("和菓子");
-      if (/アイス|シャーベット|かき氷/.test(name)) cats.add("アイス・冷菓");
+      if (/アイス|シャーベット|かき氷|プリン|ヨーグルト|スムージー/.test(name)) cats.add("アイス・冷菓");
+      if (/ゴーヤチャンプルー|豚玉お好み焼き|たこ焼き|もんじゃ焼き|チキン南蛮|たいめし/.test(name)) cats.add("郷土料理");
+      if (/ロコモコ|ジャンバラヤ|シーザーサラダ|コールスロー|ベーグルサンド/.test(name)) cats.add("アメリカ料理");
+      if (/茶碗蒸し|ポタージュ|豆腐とわかめのみそ汁|冷奴|めかぶ豆腐/.test(name)) cats.add("介護食");
       if (/茶|コーヒー|ラテ|レモネード|ジュース|スムージー/.test(name)) cats.add("ドリンク");
       if (/味噌|みそ|納豆|キムチ|漬け|甘酒|塩麹/.test(name)) cats.add("発酵料理");
       if (/佃煮|ジャム|ピクルス|干し/.test(name)) cats.add("保存食");
@@ -3570,9 +3606,9 @@ const RECIPE_ADDITIONS = [
       const num = pattern => { const m = t.match(pattern); return m ? Number(m[1]) : null; };
       const kcal = num(/(\d+(?:\.\d+)?)\s*(?:kcal|キロカロリー|カロリー)/i);
       if (kcal === null) return null;
-      return { kcal, protein: num(/たんぱく質[^0-9]*(\d+(?:\.\d+)?)\s*g/) || 0, fat: 0, carbs: 0, sugar: 0,
-        fiber: num(/食物繊維[^0-9]*(\d+(?:\.\d+)?)\s*g/) || 0,
-        salt: num(/塩分[^0-9]*(\d+(?:\.\d+)?)\s*g/) || 0, iron: 0, calcium: 0 };
+      return { kcal, protein: num(/たんぱく質[^0-9]*(\d+(?:\.\d+)?)\s*g/), fat: null, carbs: null, sugar: null,
+        fiber: num(/食物繊維[^0-9]*(\d+(?:\.\d+)?)\s*g/),
+        salt: num(/塩分[^0-9]*(\d+(?:\.\d+)?)\s*g/), iron: null, calcium: null, kind: "estimated" };
     }
 
 
@@ -4082,7 +4118,7 @@ const RECIPE_ADDITIONS = [
       inventory: [],
       planner: { budget: 10000, servings: 2, meals: ["dinner"], mode: "empty", shopping: "add", seed: 1 },
       preferences: {
-        allergies: [], dislikes: [], favoriteGenres: [],
+        allergies: [], dislikes: [], favoriteGenres: [], allergenUnknownMode: "warn",
         priority: "standard", spice: "standard", taste: "standard",
         theme: "light", fontSize: "standard", language: "ja",
         profileVisibility: "private", recipeVisibility: "private", notifications: true,
@@ -5017,11 +5053,10 @@ const RECIPE_ADDITIONS = [
         recipeId: recipe ? recipe.id : null,
         name: row.dish_name,
         servings: clampServings(row.servings),
-        nutrition: recipe ? calculateNutrition(recipe) : null,
+        nutrition: normalizeStoredNutrition(row.nutrition) || (recipe ? calculateNutrition(recipe) : null),
         requested: Boolean(row.requested),
         memo: row.memo || "",
         cookpadUrl: row.cookpad_url || "",
-        nutrition: row.nutrition || null,
         version: Number(row.version || 1),
         updatedAt: row.updated_at || ""
       };
@@ -6371,7 +6406,7 @@ const RECIPE_ADDITIONS = [
       });
     }
 
-    const recipeFilters = { search: "", genre: "", method: "", time: "", difficulty: "", missing: "", nutrition: "" };
+    const recipeFilters = { search: "", genre: "", genre2: "", method: "", time: "", difficulty: "", missing: "", nutrition: "" };
 
     const els = {
       search: document.getElementById("ingredient-search"),
@@ -6429,6 +6464,7 @@ const RECIPE_ADDITIONS = [
       plannerResult: document.getElementById("planner-result"),
       recipeSearch: document.getElementById("recipe-search"),
       recipeGenreFilter: document.getElementById("recipe-genre-filter"),
+      recipeGenre2Filter: document.getElementById("recipe-genre2-filter"),
       recipeMethodFilter: document.getElementById("recipe-method-filter"),
       recipeTimeFilter: document.getElementById("recipe-time-filter"),
       recipeDifficultyFilter: document.getElementById("recipe-difficulty-filter"),
@@ -6857,6 +6893,7 @@ const RECIPE_ADDITIONS = [
       return {
         allergies: ids(value.allergies),
         dislikes: ids(value.dislikes),
+        allergenUnknownMode: value.allergenUnknownMode === "exclude" ? "exclude" : "warn",
         favoriteGenres: Array.isArray(value.favoriteGenres) ? value.favoriteGenres.filter(g => genres.includes(g)) : [],
         priority: ["standard","save","quick","nutrition"].includes(value.priority) ? value.priority : "standard",
         spice: ["standard","mild","spicy"].includes(value.spice) ? value.spice : "standard",
@@ -6983,10 +7020,12 @@ const RECIPE_ADDITIONS = [
       const normalized = {};
       let hasValue = false;
       NUTRITION_FIELDS.forEach(([key]) => {
-        const value = Number(nutrition[key]);
-        normalized[key] = Number.isFinite(value) ? value : 0;
+        const raw = nutrition[key];
+        const value = raw === null || raw === undefined || raw === "" ? NaN : Number(raw);
+        normalized[key] = Number.isFinite(value) ? value : null;
         if (Number.isFinite(value)) hasValue = true;
       });
+      normalized.kind = NUTRITION_KIND_LABELS[nutrition.kind] ? nutrition.kind : "unknown";
       return hasValue ? normalized : null;
     }
 
@@ -7004,9 +7043,10 @@ const RECIPE_ADDITIONS = [
       const recipe = typeof entry.recipeId === "string"
         ? RECIPE_BY_ID.get(entry.recipeId)
         : null;
-      const nutrition = recipe
-        ? calculateNutrition(recipe)
-        : normalizeStoredNutrition(entry.nutrition);
+      const storedNutrition = normalizeStoredNutrition(entry.nutrition);
+      const nutrition = storedNutrition && storedNutrition.kind !== "unknown"
+        ? storedNutrition
+        : (recipe ? calculateNutrition(recipe) : storedNutrition);
       const normalized = {
         id: entry.id,
         dateKey,
@@ -7016,7 +7056,8 @@ const RECIPE_ADDITIONS = [
         servings: clampServings(entry.servings),
         nutrition,
         requested: Boolean(entry.requested),
-        memo: typeof entry.memo === "string" ? entry.memo.slice(0, 500) : ""
+        memo: typeof entry.memo === "string" ? entry.memo.slice(0, 500) : "",
+        cookpadUrl: typeof entry.cookpadUrl === "string" ? entry.cookpadUrl.slice(0, 500) : ""
       };
 
       if (
@@ -7150,30 +7191,37 @@ const RECIPE_ADDITIONS = [
         kcal: 0, protein: 0, fat: 0, carbs: 0,
         salt: 0, fiber: 0, iron: 0, calcium: 0
       };
+      let known = 0;
       recipe.ingredients.forEach(([ingredientId, grams]) => {
         const ingredient = INGREDIENT_BY_ID.get(ingredientId);
-        if (!ingredient) return;
+        if (!ingredient || !Number.isFinite(ingredient.nutrition.kcal)) return;
+        known += 1;
         Object.keys(total).forEach(key => {
-          total[key] += (Number(ingredient.nutrition[key]) || 0) * grams / 100;
+          const value = Number(ingredient.nutrition[key]);
+          if (Number.isFinite(value)) total[key] += value * grams / 100;
         });
       });
+      total.kind = known ? "calculated" : "unknown";
+      total.knownIngredients = known;
+      total.totalIngredients = recipe.ingredients.length;
       return total;
     }
 
     function nutritionText(nutrition) {
+      if (!nutrition) return "不明";
       return NUTRITION_FIELDS.map(([key, label, unit, digits]) =>
-        label + " " + formatNumber(nutrition[key], digits) + unit
-      ).join(" / ");
+        label + " " + (Number.isFinite(nutrition[key]) ? formatNumber(nutrition[key], digits) + unit : "不明")
+      ).join(" / ") + "（区分：" + nutritionKindLabel(nutrition.kind) + "）";
     }
 
     function renderNutrition(nutrition) {
       const box = createElement("div", "nutrition");
-      box.appendChild(createElement("h4", "", "1人分の栄養目安（栄養不明の材料は含みません）"));
+      box.appendChild(createElement("h4", "", "1人分の栄養目安（区分：" + nutritionKindLabel(nutrition && nutrition.kind) + "／栄養不明の材料は含みません）"));
       const grid = createElement("div", "nutrition-grid");
       NUTRITION_FIELDS.forEach(([key, label, unit, digits]) => {
         const item = createElement("div", "nutrition-item");
         item.appendChild(createElement("span", "", label));
-        item.appendChild(createElement("strong", "", formatNumber(nutrition[key], digits) + unit));
+        item.appendChild(createElement("strong", "", Number.isFinite(nutrition[key]) ? formatNumber(nutrition[key], digits) + unit : "不明"));
         grid.appendChild(item);
       });
       box.appendChild(grid);
@@ -7245,6 +7293,26 @@ const RECIPE_ADDITIONS = [
       });
     }
 
+    function renderIngredientDetail() {
+      const box = document.getElementById("ingredient-detail");
+      if (!box) return;
+      box.replaceChildren();
+      const items = state.selected.map(id => INGREDIENT_BY_ID.get(id)).filter(Boolean);
+      if (!items.length) return;
+      box.appendChild(createElement("p", "small", "選択中の食材詳細（不明は不明と表示します）"));
+      items.forEach(item => {
+        const meta = item.meta || {};
+        box.appendChild(createElement("p", "small",
+          item.name + "／" + item.category +
+          "／別名：" + (item.aliases || "不明") +
+          "／英語名：" + (meta.englishName || "不明") +
+          "／旬：" + (meta.season || "不明") +
+          "／保存：" + (meta.storage || "不明") +
+          "／栄養区分：" + (item.nutritionKind === "estimated" ? "推定値（出典未記録）" : "不明") +
+          "／アレルゲン含有（食材名判定）：" + (item.allergens.length ? item.allergens.join("、") : "確認できません") +
+          "／その他は未確認（非含有ではありません）"));
+      });
+    }
     function renderFrequentIngredients(selected, hasFilter) {
       els.frequentIngredients.replaceChildren();
       if (hasFilter) return;
@@ -7304,6 +7372,7 @@ const RECIPE_ADDITIONS = [
         ? visibleCount + "種類が見つかりました"
         : "全" + INGREDIENTS.length + "種類";
       renderSelectedIngredients(selected);
+      renderIngredientDetail();
       renderFrequentIngredients(selected, Boolean(query || categoryFilter));
     }
 
@@ -7376,7 +7445,8 @@ const RECIPE_ADDITIONS = [
           ].join(" "));
           if (!searchText.includes(search)) return false;
         }
-        if (recipeFilters.genre && meta.genre !== recipeFilters.genre && !recipeCategories(recipe).includes(recipeFilters.genre)) return false;
+        if (recipeFilters.genre && meta.genre !== recipeFilters.genre && !recipeCategories(row.recipe).includes(recipeFilters.genre)) return false;
+        if (recipeFilters.genre2 && meta.genre !== recipeFilters.genre2 && !recipeCategories(row.recipe).includes(recipeFilters.genre2)) return false;
         if (recipeFilters.method && meta.method !== recipeFilters.method) return false;
         if (recipeFilters.time === "15" && meta.minutes > 15) return false;
         if (recipeFilters.time === "30" && meta.minutes > 30) return false;
@@ -7509,6 +7579,7 @@ const RECIPE_ADDITIONS = [
       } else {
         summaryParts.push("材料" + recipe.ingredients.length + "種類");
       }
+      if (state.preferences.allergies.length && recipeAllergens(recipe).unknown) summaryParts.push("アレルゲン未確認の材料あり（安全とは限りません）");
       cardMain.appendChild(createElement("p", "candidate-summary", summaryParts.join(" ／ ")));
       if (row.expiry.items.length) {
         cardMain.appendChild(createElement("span", "expiry-reason",
@@ -7544,6 +7615,11 @@ const RECIPE_ADDITIONS = [
       detail.appendChild(detailVisual);
       const detailMeta = row.meta || recipeMeta(recipe);
       detail.appendChild(createElement("p", "small", detailMeta.genre + "／" + detailMeta.method + "／約" + detailMeta.minutes + "分／" + detailMeta.difficulty + "／道具：" + detailMeta.tools));
+      detail.appendChild(createElement("p", "small",
+        "人数：材料は1人分（表示は" + state.servings + "人分）／下準備時間：不明（手順参照）／合計時間：約" + detailMeta.minutes + "分" +
+        "／火加減・温度：個別データ未収録（手順内の記載を参照）／保存方法・冷蔵期間・冷凍可否：不明" +
+        "／失敗しやすいポイント：" + (RECIPE_CUSTOM_NOTES[recipe.id] || recipe.note || "不明")));
+      if (recipeCategories(recipe).includes("介護食")) detail.appendChild(createElement("p", "small", "介護食はやわらかい料理の目安です。嚥下・体調に合うかは状態に合わせて確認してください。"));
       detail.appendChild(createElement("h4", "", "作り方"));
       const stepsList = createElement("ol", "cooking-steps");
       recipeSteps(recipe).forEach(step => stepsList.appendChild(createElement("li", "", step)));
@@ -7678,7 +7754,12 @@ const RECIPE_ADDITIONS = [
 
       detail.appendChild(renderNutrition(nutrition));
       const ra = recipeAllergens(recipe);
-      detail.appendChild(createElement("p", "small", "カテゴリー：" + recipeCategories(recipe).join("、") + "／アレルゲン：" + (ra.contains.length ? ra.contains.join("、") : "材料名からは確認できません") + (ra.unknown ? "（加工品など不明な材料を含むため、表示を確認してください）" : "")));
+      detail.appendChild(createElement("p", "small", "カテゴリー：" + recipeCategories(recipe).join("、")));
+      detail.appendChild(createElement("p", "small", "アレルゲン情報（判定可能率は安全率ではありません）"));
+      detail.appendChild(createElement("p", "small", "含有が確認されたアレルゲン（食材名判定）：" + (ra.contains.length ? ra.contains.join("、") : "材料名からは確認できません")));
+      detail.appendChild(createElement("p", "small", "未確認のアレルゲン：" + ra.unconfirmed.join("、") + (ra.unknownIngredients.length ? "（不明な材料：" + ra.unknownIngredients.join("、") + "）" : "")));
+      detail.appendChild(createElement("p", "small", "非含有を確認できたアレルゲン：なし（出典資料による確認は未収録）／確認日：未収録／出典：" + ra.evidenceSource));
+      detail.appendChild(createElement("p", "small", "この情報だけで食物アレルギーの安全性を保証するものではありません。必ず商品ラベル・メーカー情報を確認してください。"));
 
       const actions = createElement("div", "candidate-actions");
       const daySelect = document.createElement("select");
@@ -7800,7 +7881,7 @@ const RECIPE_ADDITIONS = [
         recipeId: recipe.id,
         name: recipe.name,
         servings: state.servings,
-        nutrition,
+        nutrition: taggedNutrition(nutrition, nutrition && nutrition.kind),
         requested: false,
         memo: ""
       };
@@ -7945,7 +8026,8 @@ const RECIPE_ADDITIONS = [
         servings: entry.servings,
         requested: Boolean(entry.requested),
         memo: typeof entry.memo === "string" ? entry.memo : "",
-        cookpadUrl: typeof entry.cookpadUrl === "string" ? entry.cookpadUrl : ""
+        cookpadUrl: typeof entry.cookpadUrl === "string" ? entry.cookpadUrl : "",
+        nutrition: entry.nutrition || null
       });
     }
 
@@ -7960,8 +8042,9 @@ const RECIPE_ADDITIONS = [
     function scaledNutrition(nutrition, servings) {
       const scaled = {};
       NUTRITION_FIELDS.forEach(([key]) => {
-        scaled[key] = Number(nutrition[key] || 0) * servings;
+        scaled[key] = Number.isFinite(nutrition[key]) ? nutrition[key] * servings : null;
       });
+      scaled.kind = nutrition.kind || "unknown";
       return scaled;
     }
 
@@ -8250,15 +8333,20 @@ const RECIPE_ADDITIONS = [
       if (!box) return;
       box.replaceChildren();
       box.appendChild(createElement("h3", "", "栄養バランスの目安"));
-      const entries = currentMenu().filter(entry =>
-        dates.some(date => formatDateKey(date) === entry.dateKey) && entry.nutrition
-      );
+      const weekEntries = currentMenu().filter(entry => dates.some(date => formatDateKey(date) === entry.dateKey));
+      const entries = weekEntries.filter(entry => entry.nutrition && entry.nutrition.kind !== "unknown" && Number.isFinite(entry.nutrition.kcal));
+      const unknownCount = weekEntries.length - entries.length;
       if (!entries.length) {
-        box.appendChild(createElement("p", "small", "献立を入れると、1日と1週間の栄養目安を表示します。自由入力で栄養不明の献立は含みません。"));
+        box.appendChild(createElement("p", "small", "献立を入れると、1日と1週間の栄養目安を表示します。栄養不明の献立は0として計算せず、合計に含みません。"));
         return;
       }
+      const kindCounts = entries.reduce((acc, entry) => { const k = entry.nutrition.kind || "unknown"; acc[k] = (acc[k] || 0) + 1; return acc; }, {});
+      box.appendChild(createElement("p", "small",
+        "栄養区分：" + Object.entries(kindCounts).map(([k, v]) => nutritionKindLabel(k) + " " + v + "件").join("／") +
+        (unknownCount ? "／不明 " + unknownCount + "件（0として計算していません）" : "") +
+        "。AI推定値と登録レシピ計算値は区別しています。"));
       const sum = list => list.reduce((total, entry) => {
-        Object.keys(total).forEach(key => { total[key] += Number(entry.nutrition[key]) || 0; });
+        Object.keys(total).forEach(key => { if (Number.isFinite(entry.nutrition[key])) total[key] += entry.nutrition[key]; });
         return total;
       }, { kcal:0, protein:0, fat:0, carbs:0, sugar:0, fiber:0, salt:0 });
       const todayKey = formatDateKey(new Date());
@@ -8367,7 +8455,7 @@ const RECIPE_ADDITIONS = [
             item.appendChild(createElement(
               "p",
               "small",
-              "栄養目安：不明（自由入力のため）"
+              "栄養目安：不明（区分：不明。0として計算しません）"
             ));
           }
 
@@ -8588,7 +8676,9 @@ const RECIPE_ADDITIONS = [
       const allergenNames = new Set();
       allergies.forEach(id => { const ing = INGREDIENT_BY_ID.get(id); if (ing) (ing.allergens || []).forEach(a => allergenNames.add(a)); });
       if (!allergenNames.size) return false;
-      return recipeAllergens(recipe).contains.some(a => allergenNames.has(a));
+      const ra = recipeAllergens(recipe);
+      if (ra.contains.some(a => allergenNames.has(a))) return true;
+      return state.preferences.allergenUnknownMode === "exclude" && ra.unknown;
     }
     function preferenceScore(recipe) {
       if (recipeHasAllergy(recipe)) return -100000;
@@ -8669,6 +8759,8 @@ const RECIPE_ADDITIONS = [
       };
       renderList(els.allergyList, "allergies", "未登録です。");
       renderList(els.dislikeList, "dislikes", "未登録です。");
+      const unknownMode = document.getElementById("allergen-unknown-mode");
+      if (unknownMode) unknownMode.value = state.preferences.allergenUnknownMode || "warn";
       els.preferencePriority.value = state.preferences.priority;
       els.preferenceSpice.value = state.preferences.spice;
       els.preferenceTaste.value = state.preferences.taste;
@@ -9578,7 +9670,7 @@ const RECIPE_ADDITIONS = [
         previewLink.rel = "noopener noreferrer";
         previewName.appendChild(previewLink);
         row.appendChild(previewName);
-        row.appendChild(createElement("span", "small", entry.nutrition ? Math.round(entry.nutrition.kcal) + "kcal目安" : ""));
+        row.appendChild(createElement("span", "small", entry.nutrition && Number.isFinite(entry.nutrition.kcal) ? Math.round(entry.nutrition.kcal) + "kcal目安（" + nutritionKindLabel(entry.nutrition.kind) + "）" : "栄養不明"));
         list.appendChild(row);
       });
       box.appendChild(list);
@@ -10598,6 +10690,7 @@ const RECIPE_ADDITIONS = [
         });
       };
       addOptions(els.recipeGenreFilter, [...RECIPE_GENRES, ...RECIPE_CATEGORIES40]);
+      if (els.recipeGenre2Filter) addOptions(els.recipeGenre2Filter, [...RECIPE_GENRES, ...RECIPE_CATEGORIES40]);
       addOptions(els.recipeMethodFilter, RECIPE_METHODS);
       addOptions(els.recipeDifficultyFilter, RECIPE_DIFFICULTIES);
       const bind = (element, key) => {
@@ -10616,6 +10709,7 @@ const RECIPE_ADDITIONS = [
       };
       bind(els.recipeSearch, "search");
       bind(els.recipeGenreFilter, "genre");
+      if (els.recipeGenre2Filter) bind(els.recipeGenre2Filter, "genre2");
       bind(els.recipeMethodFilter, "method");
       bind(els.recipeTimeFilter, "time");
       bind(els.recipeDifficultyFilter, "difficulty");
@@ -10625,6 +10719,7 @@ const RECIPE_ADDITIONS = [
         Object.keys(recipeFilters).forEach(key => { recipeFilters[key] = ""; });
         els.recipeSearch.value = "";
         els.recipeGenreFilter.value = "";
+        if (els.recipeGenre2Filter) els.recipeGenre2Filter.value = "";
         els.recipeMethodFilter.value = "";
         els.recipeTimeFilter.value = "";
         els.recipeDifficultyFilter.value = "";
@@ -10645,6 +10740,11 @@ const RECIPE_ADDITIONS = [
         }
         select.value = "";
       });
+    });
+    const allergenUnknownModeSelect = document.getElementById("allergen-unknown-mode");
+    if (allergenUnknownModeSelect) allergenUnknownModeSelect.addEventListener("change", () => {
+      state.preferences.allergenUnknownMode = allergenUnknownModeSelect.value === "exclude" ? "exclude" : "warn";
+      saveState(); renderCandidates();
     });
     [[els.preferencePriority, "priority"], [els.preferenceSpice, "spice"], [els.preferenceTaste, "taste"]].forEach(([select, key]) => {
       select.addEventListener("change", () => {
@@ -11422,6 +11522,7 @@ const RECIPE_ADDITIONS = [
       Object.keys(recipeFilters).forEach(key => { recipeFilters[key] = ""; });
       els.recipeSearch.value = "";
       els.recipeGenreFilter.value = "";
+        if (els.recipeGenre2Filter) els.recipeGenre2Filter.value = "";
       els.recipeMethodFilter.value = "";
       els.recipeTimeFilter.value = "";
       els.recipeDifficultyFilter.value = "";
