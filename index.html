@@ -1323,7 +1323,7 @@
     <div class="splash-version" data-app-version-label></div>
   </div>
   <script>
-    (function(){var l=document.querySelector('link[rel="icon"]');var i=document.getElementById('splash-icon');if(l&&i)i.src=l.href;})();
+    (function(){var l=document.querySelector('link[rel="icon"]');var i=document.getElementById('splash-icon');if(l&&i)i.src=l.href;setTimeout(function(){var s=document.getElementById('splash');if(s)s.classList.add('hide');},2500);})();
   </script>
 
   <div class="auth-overlay" id="auth-overlay" role="dialog" aria-modal="true" aria-label="ログイン・新規登録" hidden>
