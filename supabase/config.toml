@@ -9,3 +9,6 @@ enable_confirmations = true
 
 [functions.culmio-ai]
 verify_jwt = true
+
+[functions.culmio-push]
+verify_jwt = false
