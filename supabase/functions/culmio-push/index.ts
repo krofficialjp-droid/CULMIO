@@ -1,4 +1,18 @@
-import webpush from "npm:web-push@3.6.7";
+// PHASE G-12: web-push is loaded lazily. A static top-level import made the
+// whole function fail with BOOT_ERROR in environments that cannot fetch npm
+// packages, including auth/config requests that never send a notification.
+type WebPushModule = {
+  setVapidDetails: (subject: string, publicKey: string, privateKey: string) => void;
+  sendNotification: (subscription: unknown, payload: string, options: unknown) => Promise<unknown>;
+};
+let webpushModule: WebPushModule | null = null;
+async function loadWebPush(): Promise<WebPushModule> {
+  if (!webpushModule) {
+    const mod = await import("npm:web-push@3.6.7");
+    webpushModule = (mod.default || mod) as WebPushModule;
+  }
+  return webpushModule;
+}
 
 const allowedOrigins = new Set([
   "https://krofficialjp-droid.github.io",
@@ -70,12 +84,14 @@ function vapidReady(): boolean {
   );
 }
 
-function configureWebPush(): void {
+async function configureWebPush(): Promise<WebPushModule> {
+  const webpush = await loadWebPush();
   webpush.setVapidDetails(
     Deno.env.get("VAPID_SUBJECT") || "",
     Deno.env.get("VAPID_PUBLIC_KEY") || "",
     Deno.env.get("VAPID_PRIVATE_KEY") || "",
   );
+  return webpush;
 }
 
 type Subscription = {
@@ -91,6 +107,7 @@ async function sendToSubscription(
   payload: Record<string, string>,
 ): Promise<{ ok: boolean; status: number; message: string }> {
   try {
+    const webpush = await configureWebPush();
     await webpush.sendNotification(
       {
         endpoint: subscription.endpoint,
@@ -128,7 +145,7 @@ function japanDate(offsetDays = 0): string {
 }
 
 async function dailyNotifications(): Promise<{ sent: number; skipped: number }> {
-  configureWebPush();
+  await configureWebPush();
   const today = japanDate(0);
   const tomorrow = japanDate(1);
   const subscriptions = await rest(
@@ -293,6 +310,7 @@ Deno.serve(async (request) => {
         return json(request, { error: "unauthorized" }, 401);
       }
       if (!vapidReady()) return json(request, { error: "push not configured" }, 503);
+      try { await configureWebPush(); } catch { return json(request, { error: "push_unavailable" }, 503); }
       return json(request, await dailyNotifications());
     }
 
@@ -304,7 +322,7 @@ Deno.serve(async (request) => {
     }
     if (body.action === "test") {
       if (!vapidReady()) return json(request, { error: "push not configured" }, 503);
-      configureWebPush();
+      try { await configureWebPush(); } catch { return json(request, { error: "push_unavailable" }, 503); }
       const subscriptions = await rest(
         `push_subscriptions?select=id,user_id,endpoint,p256dh,auth&enabled=eq.true&user_id=eq.${
           encodeURIComponent(user.id)

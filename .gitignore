@@ -1,0 +1,9 @@
+# 秘密情報・テスト環境接続情報（絶対にコミットしない）
+.env
+.env.test
+.env.*
+!.env.test.example
+# バックアップダンプ
+*.dump
+backup-*.sql
+culmio-test-backups/
