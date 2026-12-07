@@ -965,10 +965,10 @@
     .home-quick span { font-size:1.25rem; line-height:1; }
     .home-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .meal-slots { display:grid; gap:8px; }
-    .meal-slot { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; background:var(--surface-2); }
-    .meal-slot strong { color:var(--accent-dark); }
-    .meal-slot span { min-width:0; overflow-wrap:anywhere; }
-    .meal-slot button { border:0; background:transparent; color:var(--accent-dark); font-weight:900; cursor:pointer; white-space:nowrap; }
+    .meal-slot-row { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; background:var(--surface-2); }
+    .meal-slot-row strong { color:var(--accent-dark); }
+    .meal-slot-row span { min-width:0; overflow-wrap:anywhere; }
+    .meal-slot-row button { border:0; background:transparent; color:var(--accent-dark); font-weight:900; cursor:pointer; white-space:nowrap; }
     .home-recipe-row, .library-row {
       width:100%; display:grid; grid-template-columns:64px minmax(0,1fr) auto; gap:12px; align-items:center;
       text-align:left; border:1px solid rgba(8,119,95,.18); border-radius:16px; background:#fff;
@@ -1252,7 +1252,13 @@
       .candidate-card-top { grid-template-columns:88px minmax(0,1fr); }
       .profile-stats span { white-space:normal; }
     }
-  </style>
+      .quick-add { display:grid; grid-template-columns:minmax(0,1fr) 92px auto; gap:8px; margin:12px 0 16px; }
+    .quick-add input { min-height:52px; padding:0 14px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--text); font:inherit; }
+    .quick-add .button { min-height:52px; padding-inline:20px; }
+    button, .button { min-height:48px; }
+    input, select, textarea { font-size:16px; }
+    .meal-slot-head button { min-height:48px; padding-inline:16px; }
+    </style>
   <script>
     window.CULMIO_APP_INFO = Object.freeze({
       name: "CULMIO",
@@ -1584,7 +1590,13 @@
 
       <section id="shopping" class="screen" data-screen="shopping" aria-labelledby="shopping-title">
         <h2 id="shopping-title">買い物リスト</h2>
-        <p class="section-lead">足りない材料を追加すると、選んだ人数分の量で合算されます。</p>
+        <p class="section-lead">買うものを直接追加できます。料理の足りない材料もここに入ります。</p>
+        <div class="quick-add">
+          <input id="shopping-manual-name" list="shopping-ingredients" placeholder="例：牛乳" autocomplete="off">
+          <datalist id="shopping-ingredients"></datalist>
+          <input id="shopping-manual-grams" type="number" min="1" step="10" value="100" aria-label="量（g）">
+          <button class="button" id="shopping-manual-add" type="button">追加</button>
+        </div>
         <div id="shopping-area"></div>
       </section>
 
@@ -10622,6 +10634,34 @@ const RECIPE_ADDITIONS = [
         }
       });
     });
+    const shoppingDatalist = document.getElementById("shopping-ingredients");
+    if (shoppingDatalist) INGREDIENTS.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.name;
+      shoppingDatalist.appendChild(option);
+    });
+    document.getElementById("shopping-manual-add").addEventListener("click", async event => {
+      const nameInput = document.getElementById("shopping-manual-name");
+      const gramsInput = document.getElementById("shopping-manual-grams");
+      const name = nameInput.value.trim();
+      const grams = Math.max(1, Number(gramsInput.value) || 100);
+      const ingredient = INGREDIENTS.find(item => item.name === name) ||
+        INGREDIENTS.find(item => item.name.includes(name));
+      if (!ingredient) { setStatus("食材名を選んでください。"); nameInput.focus(); return; }
+      await runOnce("shopping-manual-add", event.currentTarget, "追加中…", async () => {
+        if (isGroupMode()) {
+          await syncGroupShoppingAdd([{ ingredientId: ingredient.id, grams }]);
+        } else {
+          const existing = state.shopping.find(item => item.ingredientId === ingredient.id);
+          if (existing) { existing.grams += grams; existing.checked = false; }
+          else state.shopping.push({ ingredientId: ingredient.id, grams, checked: false });
+          saveState();
+          renderShopping();
+        }
+        nameInput.value = "";
+        setStatus(ingredient.name + "を買い物リストに追加しました。");
+      });
+    });
     document.getElementById("support-send").addEventListener("click", async event => {
       const kind = document.getElementById("support-kind").value;
       const body = document.getElementById("support-body").value.trim();
@@ -10981,7 +11021,7 @@ const RECIPE_ADDITIONS = [
       const mealSlots = createElement("div", "meal-slots");
       MEAL_SLOTS.forEach(([slot, label]) => {
         const entries = todayMenu.filter(entry => (entry.mealSlot || "dinner") === slot);
-        const row = createElement("div", "meal-slot");
+        const row = createElement("div", "meal-slot-row");
         row.appendChild(createElement("strong", "", label));
         row.appendChild(createElement("span", "", entries.length ? entries.map(entry => entry.name).join("、") : "まだ決まっていません"));
         const action = createElement("button", "", entries.length ? "見る" : "追加");
