@@ -10495,14 +10495,16 @@ const RECIPE_ADDITIONS = [
           const result = await pushFunction("test");
           if (!result || !result.sent) {
             const failure = result && Array.isArray(result.failures) ? result.failures[0] : null;
-            const detail = failure ? `（${failure.status || "エラー"}: ${failure.message || "送信失敗"}）` : "";
+            const detail = failure
+              ? `（${failure.status || "エラー"}: ${failure.message || "送信失敗"}）`
+              : `（宛先 ${result && Number.isFinite(result.subscriptions) ? result.subscriptions : "不明"}件）`;
             throw new Error(`テスト通知を送れませんでした。${detail}`);
           }
           renderPushStatus("テスト通知を送りました。届くか確認してください。");
           setStatus("テスト通知を送りました。");
         } catch (error) {
-          renderPushStatus(friendlyErrorMessage(error, error && error.message ? error.message : "テスト通知を送れませんでした。"));
-          setStatus(friendlyErrorMessage(error, "テスト通知を送れませんでした。"));
+          renderPushStatus(error && error.message ? error.message : "テスト通知を送れませんでした。");
+          setStatus("テスト通知を送れませんでした。");
         }
       });
     });
